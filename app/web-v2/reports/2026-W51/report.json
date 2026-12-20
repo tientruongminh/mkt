@@ -1,0 +1,2065 @@
+{
+ "id": "2026-W51",
+ "kind": "week",
+ "number": 1,
+ "title": "Toàn cảnh cạnh tranh tài chính tiêu dùng Việt Nam, tháng 12/2026",
+ "period_label": "Tuần 15–21/12/2026",
+ "period_start": "2026-12-15",
+ "period_end": "2026-12-21",
+ "published": "2026-12-21",
+ "headline": "Ba đối thủ đều đang đổi chủ hoặc đổi người, nợ xấu ngành quay đầu tăng, và đối thủ tăng nhanh nhất lại nằm ngoài danh sách theo dõi. Năm 2027 áp lực giá từ FE thấp; rủi ro thật nằm ở thu nợ và ở nhóm công ty độc lập",
+ "disclaimer": "Tài liệu phân tích từ 50 nguồn công khai, không phải công bố chính thức của Home Credit. Số liệu lấy từ nguồn, chưa được kiểm toán độc lập; nhận định của người viết gắn nhãn SUY LUẬN.",
+ "summary": [
+  {
+   "claim": "FE còn thiếu 868 tỷ so với kế hoạch lợi nhuận 2026",
+   "rest": "nhưng Tết này cạnh tranh bằng quà, không bằng lãi suất. Giữ giá, khảo sát bí mật 10 đại lý trước 28/12.",
+   "owner": "Kinh doanh"
+  },
+  {
+   "claim": "NHNN chỉ ra 4 khâu sai của HD SAISON",
+   "rest": "về thu nợ gốc, lãi quá hạn, lãi chậm trả và hợp đồng. Tự rà đúng 4 khâu đó trước hết Q1/2027.",
+   "owner": "Rủi ro · Pháp chế"
+  },
+  {
+   "claim": "Dự thảo nâng trần vay lên 400 triệu và ngưỡng 30 triệu",
+   "rest": "mở chỗ cho vay tiền mặt và điểm giới thiệu ở khu công nghiệp, bệnh viện. Gửi góp ý.",
+   "owner": "Chiến lược"
+  },
+  {
+   "claim": "Cả ba đối thủ đang đổi chủ hoặc đổi người:",
+   "rest": "SMBC tiến tới khoảng 59% lợi ích kinh tế tại FE, HDBank lên 75% HD SAISON, TGĐ Mcredit về MB.",
+   "owner": "Chiến lược"
+  },
+  {
+   "claim": "Đối thủ tăng nhanh nhất không phải FE:",
+   "rest": "VietCredit lãi trước thuế 9T gấp 5 lần FE, đổi lại nợ xấu lên 8,21%. Đưa vào danh sách theo dõi từ 01/2027.",
+   "owner": "Chiến lược"
+  }
+ ],
+ "decisions": [
+  {
+   "owner": "Kinh doanh",
+   "due": "trước 28/12/2026",
+   "question": "Giữ hay giảm lãi suất trả góp xe máy mùa Tết?",
+   "advice": "Giữ; chỉ điều chỉnh nếu khảo sát 10 đại lý cho thấy FE giảm lãi suất thật."
+  },
+  {
+   "owner": "Chiến lược · Pháp chế",
+   "due": "khi có hạn góp ý",
+   "question": "Góp ý dự thảo thông tư cho vay tiêu dùng (trần 400 triệu)",
+   "advice": "Ủng hộ ngưỡng 30 triệu; đề nghị làm rõ phạm vi \"chi phí sinh hoạt\"."
+  },
+  {
+   "owner": "Rủi ro",
+   "due": "trước 31/03/2027",
+   "question": "Mở đợt tự rà 4 khâu thu nợ và hợp đồng?",
+   "advice": "Làm ngay, theo đúng danh mục NHNN nêu với HD SAISON."
+  },
+  {
+   "owner": "Rủi ro · Tài chính",
+   "due": "trước chốt ngân sách 2027",
+   "question": "Đưa kịch bản nợ xấu tăng khi tăng trưởng chậm vào kế hoạch 2027?",
+   "advice": "Có; chạy phân tích theo lớp vay 2025–H1/2026 trước."
+  }
+ ],
+ "stories": [
+  {
+   "company": "FE CREDIT",
+   "confidence": 3,
+   "status": "Mới",
+   "title": "FE dồn lực vào 50 hệ thống đại lý xe máy và 2.700 phiên livestream Tết, trong khi còn thiếu 868 tỷ lợi nhuận so với kế hoạch",
+   "stat": "868 tỷ",
+   "stat_label": "lợi nhuận FE còn thiếu so với kế hoạch 2026",
+   "what": [
+    "Chương trình \"Tính đủ, Tết vui\" chạy 01/12/2026–28/02/2027, toàn quốc [22]",
+    "Kênh: 25 phiên bán hàng lưu động, 10 hội chợ Tết, hơn 2.700 phiên livestream, hơn 50 hệ thống cửa hàng xe máy liên kết [22]",
+    "Ưu đãi là quà: quay số 5 xe máy điện, e-voucher cho khách vay tiền mặt, tổng hơn 2,5 tỷ đồng; bài không nêu lãi suất [22]",
+    "LNTT 9T/2026: 311 tỷ, đạt 26% kế hoạch 1.179 tỷ [1][15]"
+   ],
+   "calc": "1.179 − 311 = 868 tỷ; tiến độ 311 ÷ 1.179 = 26% (đúng tiến độ sau 9T là 75%)",
+   "sowhat": [
+    {
+     "text": "Đại lý xe máy là mặt trận chính của FE mùa Tết, cũng là nơi Home Credit cạnh tranh trực tiếp.",
+     "inference": false
+    },
+    {
+     "text": "FE chưa dùng lãi suất làm vũ khí, nên Home Credit chưa cần giảm giá đồng loạt; nên cạnh tranh bằng tốc độ duyệt và quan hệ đại lý.",
+     "inference": true
+    },
+    {
+     "text": "FE cần doanh số Q4; nếu chiến dịch không đủ, FE có thể nới điều kiện tại đại lý sát Tết. Cần theo dõi ở điểm bán, không chỉ trên báo.",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Kinh doanh",
+     "task": "Khảo sát bí mật 10 đại lý xe máy của FE: lãi, phí, thời gian duyệt",
+     "due": "28/12/2026"
+    },
+    {
+     "owner": "Kinh doanh",
+     "task": "Giữ giá Tết; chỉ điều chỉnh nếu FE giảm lãi suất thật",
+     "due": "28/02/2027"
+    }
+   ],
+   "sources": "[1] VietnamBiz 30/11 · [8] 24hMoney 18/12 · [15] Stockbiz 06/12 · [22] 24h 14/12",
+   "confidence_note": "số liệu khớp ở 3 nguồn độc lập",
+   "bottom_line": "giữ giá mùa Tết, cạnh tranh bằng tốc độ duyệt và quan hệ đại lý.",
+   "progress": 26,
+   "target": 75,
+   "change": [
+    "Khảo sát thấy FE giảm lãi suất hoặc phí tại đại lý: đổi khuyến nghị \"giữ giá\".",
+    "VPBank công bố FE đạt trên 60% kế hoạch cả năm: áp lực Q4 thấp hơn ước tính."
+   ]
+  },
+  {
+   "company": "HD SAISON",
+   "confidence": 3,
+   "status": "Mới",
+   "title": "NHNN chỉ ra sai phạm ở 4 khâu thu nợ và hợp đồng của HD SAISON, kèm 8 kiến nghị",
+   "stat": "8",
+   "stat_label": "kiến nghị thanh tra, báo cáo NHNN mỗi quý",
+   "what": [
+    "Chánh Thanh tra NHNN ban hành Kết luận 68/KL-TTNH5 ngày 03/12/2026 [27]",
+    "Tồn tại: thu nợ gốc quá hạn, thu lãi quá hạn, lãi chậm trả, lập hợp đồng tín dụng [27]",
+    "8 kiến nghị; báo cáo NHNN ngày 10 tháng đầu mỗi quý; không công bố mức phạt hay nội dung từng kiến nghị [27]",
+    "Bối cảnh: 28.998 điểm giới thiệu tại 34 tỉnh, thành (31/7/2026) [27]"
+   ],
+   "calc": "",
+   "sowhat": [
+    {
+     "text": "Bốn khâu bị nêu là quy trình chung của mọi công ty tài chính tiêu dùng, kể cả Home Credit.",
+     "inference": false
+    },
+    {
+     "text": "Đợt thanh tra tiếp theo ở công ty khác nhiều khả năng hỏi đúng những điểm này.",
+     "inference": true
+    },
+    {
+     "text": "Nếu phải sửa cách tính lãi quá hạn và lãi chậm trả, thu nhập phí phạt của HD SAISON giảm và họ phải thu nợ thận trọng hơn năm 2027.",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Rủi ro · Pháp chế",
+     "task": "Tự rà 4 khâu: thu gốc, lãi quá hạn, công thức lãi chậm trả, mẫu hợp đồng",
+     "due": "31/03/2027"
+    },
+    {
+     "owner": "Thu hồi nợ",
+     "task": "Kiểm tra kịch bản gọi đòi theo đúng các khâu NHNN đã nêu",
+     "due": "31/03/2027"
+    }
+   ],
+   "sources": "[27] tctd.vn 08/12",
+   "confidence_note": "có số và ngày của kết luận thanh tra; nội dung từng kiến nghị không công bố",
+   "bottom_line": "tự rà đúng 4 khâu NHNN nêu trước khi đến lượt mình.",
+   "change": [
+    "NHNN công bố mức phạt hoặc nội dung 8 kiến nghị khác với 4 khâu đã nêu.",
+    "Đợt thanh tra tiếp theo ở công ty khác tập trung vào khâu khác."
+   ]
+  },
+  {
+   "company": "Quy định",
+   "confidence": 2,
+   "status": "Mới",
+   "title": "Dự thảo nâng trần vay tại một công ty tài chính từ 100 lên 400 triệu đồng, cho mở điểm giới thiệu ở khu công nghiệp và bệnh viện",
+   "stat": "400 triệu",
+   "stat_label": "trần dư nợ mỗi khách theo dự thảo (hiện 100 triệu)",
+   "what": [
+    "Trần dư nợ mỗi khách tại một công ty tài chính: 100 triệu (từ 2016) lên 400 triệu đồng [4]",
+    "Giữ trần 30% dư nợ giải ngân trực tiếp, nhưng chỉ tính khách có dư nợ trên 30 triệu (thay vì 20 triệu) [4]",
+    "Mở nhu cầu vay sang chi phí sinh hoạt hằng ngày; mua, xây, thuê nhà vẫn loại trừ [4]",
+    "Cho mở điểm giới thiệu ở trường đại học, trường nghề, bệnh viện, khu công nghiệp, chợ; chỉ giới thiệu và thu thập nhu cầu [4]",
+    "Trả lời khiếu nại từ 48 giờ lên 7 ngày làm việc; khiếu nại đòi nợ người không có nghĩa vụ được nêu đích danh [4]"
+   ],
+   "calc": "",
+   "sowhat": [
+    {
+     "text": "Ngưỡng 30 triệu nới chỗ cho vay tiền mặt khoản nhỏ.",
+     "inference": true
+    },
+    {
+     "text": "Khoản vay lớn hơn thì bên vốn rẻ thắng: chi phí vốn của Home Credit khoảng 7,1% so với 8,3% bình quân ngành [47].",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Chiến lược · Pháp chế",
+     "task": "Lấy toàn văn dự thảo, gửi góp ý",
+     "due": "khi có hạn"
+    },
+    {
+     "owner": "Tài chính",
+     "task": "Mô phỏng tỷ lệ giải ngân trực tiếp theo ngưỡng mới",
+     "due": "15/01/2027"
+    },
+    {
+     "owner": "Kinh doanh",
+     "task": "Lập danh sách khu công nghiệp và bệnh viện ưu tiên mở điểm giới thiệu",
+     "due": "khi dự thảo được ban hành"
+    }
+   ],
+   "sources": "[4] Tuổi Trẻ 18/12 · [47] Investing 09/07 (mốc)",
+   "confidence_note": "chỉ một nguồn; dự thảo chưa có số hiệu và hạn góp ý",
+   "bottom_line": "tham gia góp ý ngay và chuẩn bị danh sách điểm giới thiệu.",
+   "change": [
+    "Bản chính thức bỏ hoặc hạ trần 400 triệu.",
+    "Ngưỡng 30 triệu bị giữ ở mức 20 triệu."
+   ]
+  },
+  {
+   "company": "FE CREDIT",
+   "confidence": 2,
+   "status": "Cập nhật",
+   "title": "SMBC tiến tới khoảng 59% lợi ích kinh tế tại FE: năm 2027 FE có thể vận hành theo ưu tiên của chủ Nhật",
+   "stat": "59%",
+   "stat_label": "lợi ích kinh tế ước tính của nhóm SMBC tại FE",
+   "what": [
+    "Chủ tịch VPBank: đang đàm phán nâng sở hữu của SMBC từ 15% lên 20%, kèm phát hành riêng lẻ 624.367.250 cổ phiếu [16]",
+    "SMBCCF giữ 49% FE từ 2021; VPBank giữ 50% [16]",
+    "30/11/2026: HĐQT VPBank thông qua NDA với SMBC và SMBCCF; văn bản không nêu giao dịch cụ thể [17]",
+    "Bối cảnh (11/2025): SMFG từng ghi giảm khoản đầu tư FE 75 tỷ yên; ưu tiên: chi phí tín dụng, chi phí vốn, chỉ tăng trưởng mảng có lãi [20]"
+   ],
+   "calc": "49% + 20% × 50% = 59% (hiện 49% + 15% × 50% = 56,5%)",
+   "sowhat": [
+    {
+     "text": "Ngắn hạn áp lực giá từ FE thấp; trung hạn FE vốn dày và sạch nợ hơn.",
+     "inference": true
+    },
+    {
+     "text": "Giá SMBC trả cho cổ phần VPBank sẽ là mốc định giá mới cho ngành; mốc gần nhất của Home Credit là 20.973 tỷ cho 100% vốn (thương vụ SCB, đã huỷ 3/2026) [46].",
+     "inference": false
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Chiến lược",
+     "task": "Theo dõi công bố sau NDA; cập nhật mốc định giá khi có giá phát hành",
+     "due": "liên tục"
+    },
+    {
+     "owner": "Kinh doanh",
+     "task": "Trong kế hoạch 2027 không giả định FE mở cuộc chiến giá; theo dõi chính sách duyệt vay của FE tại điểm bán",
+     "due": "kế hoạch 2027"
+    }
+   ],
+   "sources": "[16] VietnamBiz 13/11 · [17] VPBank 30/11 · [20] SMFG 11/2025 (mốc)",
+   "confidence_note": "hai bên đang đàm phán; mức 59% là ước tính của bài báo",
+   "bottom_line": "không giả định FE mở cuộc chiến giá trong kế hoạch 2027.",
+   "change": [
+    "SMBC được thêm quyền điều hành tại FE sau NDA, hoặc giao dịch bị huỷ.",
+    "FE công bố kế hoạch tăng trưởng 2027 cao bất thường."
+   ]
+  },
+  {
+   "company": "HD SAISON",
+   "confidence": 3,
+   "status": "Mới",
+   "title": "HDBank lên 75% HD SAISON, Credit Saison lùi về 20%: HD SAISON thành công ty con thật sự của ngân hàng và đang chuẩn bị IPO",
+   "stat": "75%",
+   "stat_label": "sở hữu của HDBank tại HD SAISON (12/2026), từ 50%",
+   "what": [
+    "Tháng 3/2026, HDBank công bố kế hoạch nâng sở hữu từ 50% lên 75% để tăng kiểm soát, hợp nhất lợi ích, tích hợp dữ liệu và bán chéo cho hơn 34 triệu khách [26]",
+    "18/12/2026: HD SAISON công bố cổ đông: HDBank 75%, Credit Saison 20%, hai cá nhân khoảng 5% [24]",
+    "NHNN chấp thuận nguyên tắc chuyển thành công ty cổ phần ngày 28/8/2026 [25]; HD SAISON nằm trong kế hoạch IPO, chưa nêu thời điểm [24]",
+    "Mâu thuẫn nguồn: một số bài viết HDBank đã lên 75% \"tháng 3/2026\" [2][7][8]; nhưng tháng 3 mới công bố kế hoạch [26] và tại 31/7 vẫn là 50% [27]"
+   ],
+   "calc": "",
+   "sowhat": [
+    {
+     "text": "Khi ngân hàng mẹ nắm quyền quyết định, lợi thế lớn nhất của HD SAISON là dữ liệu và kênh bán chéo từ hơn 34 triệu khách HDBank [26]; Home Credit không có thứ này.",
+     "inference": true
+    },
+    {
+     "text": "Công ty sắp IPO thường ưu tiên tăng trưởng và lợi nhuận dễ nhìn: HD SAISON có thể đẩy mạnh kênh xe máy (thị phần 35%) và điện máy (25%) năm 2025 [29].",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Kinh doanh",
+     "task": "Rà hợp đồng đại lý xe máy và chuỗi điện máy sắp gia hạn trong 2027; chuẩn bị phương án nếu HD SAISON tăng hoa hồng",
+     "due": "31/03/2027"
+    },
+    {
+     "owner": "Chiến lược",
+     "task": "Theo dõi bản cáo bạch IPO của HD SAISON khi công bố",
+     "due": "liên tục"
+    }
+   ],
+   "sources": "[24] Tin nhanh chứng khoán 18/12 · [25] VnExpress 07/09 · [26] VietnamPlus 03/2026 (mốc) · [27] tctd.vn 08/12 · [29] BCTN HDBank 2025 (mốc)",
+   "confidence_note": "cơ cấu sở hữu từ công bố của công ty và kết luận thanh tra; giá và ngày hoàn tất chưa công bố",
+   "bottom_line": "chuẩn bị cho một HD SAISON tăng tốc ở kênh xe máy và điện máy trước IPO.",
+   "change": [
+    "Bản cáo bạch IPO cho thấy HD SAISON ưu tiên lợi nhuận hơn tăng trưởng.",
+    "Credit Saison mua lại hoặc HDBank giảm sở hữu."
+   ]
+  },
+  {
+   "company": "Mcredit",
+   "confidence": 2,
+   "status": "Mới",
+   "title": "Tổng giám đốc Mcredit về MB, công ty đổi nhà xếp hạng, IPO lùi về \"trung hạn\": Mcredit đang ở thế phòng thủ",
+   "stat": "21,1%",
+   "stat_label": "nợ xấu sau điều chỉnh của Mcredit (6T/2026)",
+   "what": [
+    "TGĐ Đinh Quang Huy làm Phó TGĐ MB từ 10/12/2026, giao nhiệm vụ 6–12 tháng; chưa nêu người thay tại Mcredit [40]",
+    "VIS Rating rút hạng A- theo yêu cầu của Mcredit (11/06/2026) [35]; TMR xếp lần đầu A- (12/06) [37] và giữ nguyên 14/12/2026 [36]",
+    "TMR: năng lực tín dụng độc lập ở mức trung bình; nợ xấu sau điều chỉnh 21,1% (6T/2026) [36]",
+    "Chủ tịch MB: IPO Mcredit diễn ra trong trung hạn, sau khi có mô hình kinh doanh bền vững [38]"
+   ],
+   "calc": "",
+   "sowhat": [
+    {
+     "text": "Thiếu TGĐ chính thức 6–12 tháng cùng tài sản yếu: áp lực vay tiền mặt từ Mcredit năm 2027 thấp.",
+     "inference": true
+    },
+    {
+     "text": "Đổi nhà xếp hạng nhưng giữ A- cho thấy Mcredit cần giữ hạng để phát hành trái phiếu, không nhắm hạng cao hơn.",
+     "inference": true
+    },
+    {
+     "text": "Nợ xấu điều chỉnh 21,1% nghĩa là tập khách vay tiền mặt của Mcredit rủi ro hơn nhiều so với số báo cáo [36].",
+     "inference": false
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Rủi ro",
+     "task": "Tách hồ sơ đang có dư nợ tại Mcredit, theo dõi tỷ lệ quá hạn nhóm này",
+     "due": "31/01/2027"
+    },
+    {
+     "owner": "Chiến lược",
+     "task": "Theo dõi việc bổ nhiệm TGĐ mới và thay đổi đối tác, kênh bán của Mcredit",
+     "due": "6–12 tháng"
+    }
+   ],
+   "sources": "[35] VIS 11/06 · [36] TMR 14/12 · [37] TMR 12/06 · [38] VietnamBiz 02/2026 (mốc) · [40] Mekong ASEAN 12/12",
+   "confidence_note": "các sự kiện có nguồn; lý do đổi nhà xếp hạng không công bố",
+   "bottom_line": "áp lực từ Mcredit năm 2027 thấp, nhưng soi kỹ khách đang nợ ở Mcredit.",
+   "change": [
+    "MB bổ nhiệm TGĐ mới sớm và công bố kế hoạch mở rộng.",
+    "Nợ xấu điều chỉnh của Mcredit giảm rõ trong báo cáo cuối năm."
+   ]
+  },
+  {
+   "company": "Toàn ngành",
+   "confidence": 3,
+   "status": "Mới",
+   "title": "Nợ xấu ngành quay đầu tăng lên 9,0%; khoảng 58.700 tỷ dư nợ mới sẽ quyết định chất lượng tài sản năm 2027",
+   "stat": "9,0%",
+   "stat_label": "nợ xấu 16 công ty tài chính, 6T/2026 (từ 8,6%)",
+   "what": [
+    "Nợ xấu tăng 14,9%, nhanh hơn dư nợ (+9,6%) [6]",
+    "Nhóm do ngân hàng trong nước chi phối: nợ xấu 13,4%, chiếm khoảng 92% mức tăng [6]",
+    "Khoảng 58.700 tỷ dư nợ mới (18,6% danh mục) trong 1H2025–1H2026 [6][2]",
+    "FiinRatings dự báo 2027 tăng trưởng ổn định nhưng phân hoá sâu hơn; lợi nhuận nhóm độc lập chịu rủi ro giảm lớn nhất [2]"
+   ],
+   "calc": "Dư nợ HC 30/6/2026 ≈ 32.583 × 1,17 ≈ 38.120 tỷ; cuối 2024 ≈ 32.583 ÷ 1,374 ≈ 23.710 tỷ [46][2]. Tỷ trọng dư nợ mới 18 tháng ≈ (38.120 − 23.710) ÷ 38.120 ≈ 38%, so với ngành 18,6% [6]. Khung thời gian không trùng hẳn: so sánh thô.",
+   "sowhat": [
+    {
+     "text": "Nợ xấu 1,5% của Home Credit đo trên danh mục còn rất trẻ: gần 4/10 đồng dư nợ chưa đi hết một chu kỳ trả nợ. Khi tăng trưởng chậm lại, tỷ lệ có thể nhích lên dù chất lượng từng lớp vay không đổi.",
+     "inference": true
+    },
+    {
+     "text": "Năm 2027 nhóm ngân hàng chi phối (FE, Mcredit, HD SAISON) phải siết duyệt vay; khách bị từ chối sẽ tìm nơi khác: vừa là cơ hội, vừa là rủi ro chọn lọc ngược.",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Rủi ro",
+     "task": "Phân tích theo lớp vay (vintage) các khoản giải ngân 2025–H1/2026",
+     "due": "trước chốt ngân sách 2027"
+    },
+    {
+     "owner": "Tài chính",
+     "task": "Đưa kịch bản nợ xấu tăng khi tốc độ tăng dư nợ chậm lại vào kế hoạch 2027",
+     "due": "kế hoạch 2027"
+    }
+   ],
+   "sources": "[2] VietnamBiz 17/12 · [6] CafeF 19/12",
+   "confidence_note": "một báo cáo FiinRatings được nhiều báo đăng lại, số khớp nhau",
+   "bottom_line": "đưa kịch bản nợ xấu tăng khi tăng trưởng chậm vào kế hoạch 2027.",
+   "change": [
+    "Nợ xấu ngành H2/2026 giảm trở lại.",
+    "Phân tích vintage của HC cho thấy các lớp vay mới tốt hơn lớp cũ."
+   ]
+  },
+  {
+   "company": "Toàn ngành",
+   "confidence": 3,
+   "status": "Mới",
+   "title": "Đối thủ tăng nhanh nhất không nằm trong danh sách theo dõi: VietCredit lãi trước thuế 9T/2026 gần 1.559 tỷ, gấp 5 lần FE",
+   "stat": "×5",
+   "stat_label": "LNTT 9T/2026 của VietCredit so với FE CREDIT",
+   "what": [
+    "VietCredit LNTT 9T/2026 gần 1.559 tỷ, gấp đôi cùng kỳ; dư nợ +40,8% so với đầu năm [1]",
+    "Chi phí dự phòng 9T gấp hơn 4 lần cùng kỳ; nợ xấu 6,88% lên 8,21%; nợ nhóm 2 tăng gần 96% [1]",
+    "Thị phần nhóm độc lập: 13,2% (2021) lên 28,4% (cuối Q2/2026) [3]"
+   ],
+   "calc": "1.559 ÷ 311 ≈ 5 lần",
+   "sowhat": [
+    {
+     "text": "Áp lực giành khách mới không đến từ FE hay Mcredit mà từ nhóm độc lập.",
+     "inference": false
+    },
+    {
+     "text": "VietCredit đang mua tăng trưởng bằng rủi ro; có thể phải phanh gấp trong 2027.",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Chiến lược",
+     "task": "Đưa VietCredit vào danh sách theo dõi chính thức",
+     "due": "01/2027"
+    },
+    {
+     "owner": "Kinh doanh",
+     "task": "Tìm hiểu sản phẩm, kênh và lãi suất của VietCredit (chưa có trong nguồn)",
+     "due": "02/2027"
+    }
+   ],
+   "sources": "[1] VietnamBiz 30/11 · [3] Thời báo Ngân hàng 16/12 · [10] Tuổi Trẻ 06/09 (mốc)",
+   "confidence_note": "số VietCredit từ một bài chi tiết, khớp số H1 ở nguồn khác",
+   "bottom_line": "đối thủ cần theo dõi năm 2027 là nhóm độc lập, không chỉ 3 công ty quen.",
+   "change": [
+    "VietCredit công bố nợ xấu quý 4 giảm trong khi vẫn tăng trưởng nhanh.",
+    "Thị phần nhóm độc lập ngừng tăng."
+   ]
+  },
+  {
+   "company": "Home Credit",
+   "confidence": 2,
+   "status": "Mới",
+   "title": "Vụ giả CCCD ký trả góp ở Đồng Nai đưa tên Home Credit lên tiêu đề báo, cùng FE CREDIT và Mcredit",
+   "stat": "3",
+   "stat_label": "công ty bị mạo danh khách hàng trong cùng một vụ",
+   "what": [
+    "Công an TP. Đồng Nai bắt một đối tượng dùng CMND/CCCD giả (ảnh của đối tượng, thông tin của người khác) để ký trả góp với FE CREDIT, Mcredit và Home Credit rồi chiếm đoạt hàng hoá [9]",
+    "Người bị lấy thông tin bị ghi nhận khoản nợ mình không vay, có thể rơi vào nợ xấu [9]",
+    "Tiêu đề bài nhắc việc người không vay vẫn bị các công ty gọi đòi hằng ngày [9]"
+   ],
+   "calc": "",
+   "sowhat": [
+    {
+     "text": "Home Credit là bên bị hại, nhưng câu chuyện công chúng nhớ là \"không vay vẫn bị đòi\" [9].",
+     "inference": false
+    },
+    {
+     "text": "Rủi ro uy tín đến từ cách xử lý người bị mạo danh, không chỉ từ khoản lỗ; gian lận diễn ra tại điểm bán trả góp, đúng kênh đông nhất mùa Tết.",
+     "inference": true
+    }
+   ],
+   "todo": [
+    {
+     "owner": "Rủi ro (chống gian lận)",
+     "task": "Kiểm tra tỷ lệ hồ sơ tại điểm bán được đối chiếu khuôn mặt với chip CCCD, ưu tiên điện thoại và điện máy",
+     "due": "trước Tết"
+    },
+    {
+     "owner": "Thu hồi nợ · Pháp chế",
+     "task": "Khi người bị gọi đòi nói mình không vay: dừng gọi đòi trong thời gian xác minh, trả lời bằng văn bản",
+     "due": "ngay"
+    },
+    {
+     "owner": "Truyền thông",
+     "task": "Chuẩn bị bộ hỏi–đáp về mạo danh vay vốn",
+     "due": "15/01/2027"
+    }
+   ],
+   "sources": "[9] CafeF 11/11",
+   "confidence_note": "một nguồn, không có số vụ hay số tiền",
+   "bottom_line": "siết đối chiếu khuôn mặt với chip CCCD tại điểm bán và có quy trình riêng cho người bị mạo danh.",
+   "change": [
+    "Công an công bố số vụ lớn, có dấu hiệu đường dây tại nhiều điểm bán.",
+    "Dự thảo thông tư siết nghĩa vụ xử lý khiếu nại đòi nợ nhầm người [4]."
+   ]
+  }
+ ],
+ "scorecard": {
+  "companies": [
+   "FE CREDIT",
+   "HD SAISON",
+   "Mcredit",
+   "Home Credit"
+  ],
+  "npl": [
+   15,
+   6.9,
+   7.6,
+   1.5
+  ],
+  "npl_period": [
+   "Q3/2026",
+   "2025",
+   "6T/2026",
+   "6T/2026"
+  ],
+  "loan_growth_h1": [
+   5.3,
+   15.3,
+   1.8,
+   17
+  ],
+  "pbt_h1": [
+   153,
+   804,
+   100,
+   1680
+  ],
+  "rows": [
+   [
+    "LNTT 9T/2026",
+    "311 tỷ (−35,6%) [1][15]",
+    "1.184 tỷ (+8,7%) [1][8]",
+    "không có trong nguồn",
+    "không có trong nguồn"
+   ],
+   [
+    "LNTT H1/2026",
+    "153 tỷ (−42,8%) [10]",
+    "804 tỷ (+13,4%) [25]",
+    "hơn 100 tỷ (+67%) [33]",
+    "gần 1.680 tỷ (+15,2%) [44][10]"
+   ],
+   [
+    "LNTT Q3/2026",
+    "khoảng 158 tỷ [1]",
+    "khoảng 380 tỷ (ước tính) [1]",
+    "không có trong nguồn",
+    "không có trong nguồn"
+   ],
+   [
+    "LNST kỳ gần nhất",
+    "không có trong nguồn",
+    "không có trong nguồn",
+    "gần 80 tỷ (H1/2026) [33]",
+    "1.343 tỷ (H1/2026) [44]"
+   ],
+   [
+    "LNTT FY2025 (mốc)",
+    "611 tỷ [13]",
+    "1.390 tỷ [29]",
+    "120,4 tỷ (LNST 93,6 tỷ) [34]",
+    "2.601 tỷ (LNST 2.077 tỷ) [42][46]"
+   ],
+   [
+    "Kế hoạch LNTT 2026",
+    "1.179 tỷ; đạt 26% sau 9T [1][15]",
+    "không có trong nguồn",
+    "không có trong nguồn",
+    "không có trong nguồn"
+   ],
+   [
+    "Dư nợ cho vay",
+    "~64.368 tỷ (31/12/2025, ước tính) [13]",
+    "25.500 tỷ (30/6/2026) [25]",
+    "~28.862 tỷ (30/6/2026) [33]",
+    "32.583 tỷ (31/12/2025) [46]"
+   ],
+   [
+    "Tăng dư nợ H1/2026",
+    "+5,3% [2]",
+    "+15,3% [2]",
+    "+1,8% [2]",
+    "+17% [2]"
+   ],
+   [
+    "Tổng tài sản",
+    "70.163 tỷ (31/12/2025) [13]",
+    "24.253 tỷ (31/12/2025) [29]",
+    "~48.332 tỷ (30/6/2026) [33]",
+    "37.390 tỷ (31/12/2025) [42]"
+   ],
+   [
+    "Tỷ lệ nợ xấu",
+    "15% (cuối Q3/2026) [8]; 15,3% (2025) [14]",
+    "6,9% (2025) [29]",
+    "7,6% (6T/2026); điều chỉnh 21,1% [36]",
+    "1,5% (6T/2026) [6]; 1,66% (2025) [43]"
+   ],
+   [
+    "Chi phí dự phòng",
+    "6.158 tỷ = 97,6% LN trước DP (H1/2026) [10]",
+    "không có trong nguồn",
+    "2.182 tỷ = 95,6% LN trước DP (H1/2026) [33]",
+    "2.180 tỷ (FY2025) [46]"
+   ],
+   [
+    "Vốn chủ sở hữu",
+    "≈ 11.176 tỷ, tự tính TS − nợ phải trả (31/12/2025) [13]",
+    "không nêu; vốn điều lệ 2.350 tỷ [24]",
+    "~3.205 tỷ (30/6/2026) [33]",
+    "8.281 tỷ (31/12/2025) [42]"
+   ],
+   [
+    "CAR",
+    "không có trong nguồn",
+    "24,3% (2025) [29]",
+    "11,17% (30/6/2026) [33]",
+    "23,3% (2025) [43]"
+   ],
+   [
+    "ROA / ROE",
+    "không có trong nguồn",
+    "ROA 4,6% (H1/2026) [2]; ROE ~21% [8]",
+    "ROAA 0,33% (6T/2026) [36]",
+    "ROE ~13,8% (H1/2026) [44]"
+   ],
+   [
+    "Xếp hạng tín nhiệm",
+    "không có trong nguồn (Ba2 của Moody's là của VPBank [18])",
+    "không có trong nguồn",
+    "A-, Ổn định, TMR (14/12/2026) [36]; VIS rút hạng 11/6/2026 [35]",
+    "không có trong nguồn"
+   ],
+   [
+    "Cơ cấu sở hữu",
+    "VPBank 50%, SMBCCF 49%, khác 1% [16]",
+    "HDBank 75%, Credit Saison 20%, 2 cá nhân ~5% (12/2026) [24]",
+    "MB 50%, SBI Shinsei 49% [35]",
+    "Home Credit Group; bán cho SCB đã huỷ 3/2026 [45]"
+   ]
+  ],
+  "headline": "Home Credit có nợ xấu thấp nhất và tăng dư nợ nhanh nhất; HD SAISON là đối thủ duy nhất vừa lãi vừa tăng"
+ },
+ "theses": [
+  {
+   "company": "FE CREDIT",
+   "trend": "▲ mạnh lên",
+   "text": "Phòng thủ: làm sạch nợ, không đua giá dưới ưu tiên của SMBC"
+  },
+  {
+   "company": "HD SAISON",
+   "trend": "● mới",
+   "text": "Tăng tốc trước IPO, dựa vào 34 triệu khách HDBank"
+  },
+  {
+   "company": "Mcredit",
+   "trend": "▼ yếu đi",
+   "text": "Khó mở rộng 2027: thiếu TGĐ, nợ xấu điều chỉnh 21,1%"
+  },
+  {
+   "company": "VietCredit",
+   "trend": "● mới theo dõi",
+   "text": "Tăng nhanh nhất ngành, đổi lại rủi ro tăng"
+  }
+ ],
+ "calendar": [
+  [
+   "10/01/2027",
+   "HD SAISON gửi báo cáo quý đầu về 8 kiến nghị thanh tra [27]"
+  ],
+  [
+   "11/01/2027",
+   "Hết ưu đãi vay qua ứng dụng của Cathay United Bank; quay số 21/01 [11]"
+  ],
+  [
+   "cuối 01/2027",
+   "VPBank, HDBank, MB công bố Q4/2026: FE so với 1.179 tỷ; dự phòng HD SAISON; Mcredit cả năm (mốc theo thông lệ)"
+  ],
+  [
+   "28/02/2027",
+   "Hết chiến dịch Tết \"Tính đủ, Tết vui\" của FE [22]"
+  ],
+  [
+   "6–12 tháng",
+   "Mcredit bổ nhiệm TGĐ mới [40]"
+  ],
+  [
+   "chưa có ngày",
+   "SMBC nâng sở hữu VPBank lên 20% (phát hành riêng lẻ 624.367.250 cổ phiếu) [16][17]"
+  ],
+  [
+   "chưa có ngày",
+   "Hạn góp ý và ngày hiệu lực dự thảo trần 400 triệu [4]"
+  ],
+  [
+   "chưa có ngày",
+   "IPO HD SAISON [24][25]; IPO Mcredit trong trung hạn [38]"
+  ]
+ ],
+ "source_log": "50 nguồn: đọc được 43 · không mở được 7 · tin cũ chỉ làm mốc 16 · bỏ qua vì trùng, vụn hoặc không liên quan 6",
+ "news": {
+  "headline": "8 sự kiện trong 14 ngày qua, gom từ 13 bài báo",
+  "filtered": [
+   "61 tin đăng trước 07/12",
+   "40 tin không rõ ngày đăng",
+   "3 tin giải thưởng, ESG",
+   "17 bài đăng lại cùng sự kiện"
+  ],
+  "groups": [
+   [
+    "fe",
+    "FE CREDIT"
+   ],
+   [
+    "hds",
+    "HD SAISON"
+   ],
+   [
+    "mc",
+    "Mcredit"
+   ],
+   [
+    "reg",
+    "Quy định"
+   ],
+   [
+    "ind",
+    "Toàn ngành"
+   ],
+   [
+    "oth",
+    "Khác"
+   ]
+  ],
+  "events": [
+   {
+    "group": "ind",
+    "tag": "Toàn ngành",
+    "topic": "Chất lượng tài sản",
+    "date": "19/12",
+    "ago": "2 ngày trước",
+    "title": "Nợ xấu 16 công ty tài chính tăng 14,9% trong 6 tháng, nhanh hơn tăng dư nợ",
+    "publishers": "CafeF · VietnamBiz · VNBizNews",
+    "n": 3,
+    "story": 6
+   },
+   {
+    "group": "reg",
+    "tag": "Quy định",
+    "topic": "Dự thảo thông tư",
+    "date": "18/12",
+    "ago": "3 ngày trước",
+    "title": "NHNN đề xuất nâng trần vay tiêu dùng tại một công ty tài chính lên 400 triệu đồng/người",
+    "publishers": "Tuổi Trẻ · Thanh Niên · ĐTTC",
+    "n": 3,
+    "story": 2
+   },
+   {
+    "group": "hds",
+    "tag": "HD SAISON",
+    "topic": "Sở hữu",
+    "date": "18/12",
+    "ago": "3 ngày trước",
+    "title": "HD SAISON công bố cổ đông: HDBank 75%, Credit Saison 20%",
+    "publishers": "Tin nhanh chứng khoán · VNinfor",
+    "n": 2,
+    "story": 4
+   },
+   {
+    "group": "mc",
+    "tag": "Mcredit",
+    "topic": "Xếp hạng tín nhiệm",
+    "date": "14/12",
+    "ago": "7 ngày trước",
+    "title": "TMR giữ hạng A- cho Mcredit; năng lực tín dụng độc lập ở mức trung bình",
+    "publishers": "Thiên Minh Rating",
+    "n": 1,
+    "story": 5
+   },
+   {
+    "group": "fe",
+    "tag": "FE CREDIT",
+    "topic": "Bán hàng",
+    "date": "14/12",
+    "ago": "7 ngày trước",
+    "title": "FE CREDIT chạy chiến dịch Tết qua 50 hệ thống xe máy và 2.700 phiên livestream",
+    "publishers": "24h.com.vn",
+    "n": 1,
+    "story": 0
+   },
+   {
+    "group": "oth",
+    "tag": "Ngân hàng",
+    "topic": "Sản phẩm",
+    "date": "14/12",
+    "ago": "7 ngày trước",
+    "title": "Cathay United Bank TP.HCM ưu đãi vay qua ứng dụng đến 11/01/2027",
+    "publishers": "VnExpress",
+    "n": 1,
+    "story": null
+   },
+   {
+    "group": "mc",
+    "tag": "Mcredit",
+    "topic": "Nhân sự",
+    "date": "12/12",
+    "ago": "9 ngày trước",
+    "title": "Tổng giám đốc Mcredit được bổ nhiệm Phó Tổng giám đốc MB từ 10/12",
+    "publishers": "Mekong ASEAN",
+    "n": 1,
+    "story": 5
+   },
+   {
+    "group": "hds",
+    "tag": "HD SAISON",
+    "topic": "Thanh tra",
+    "date": "08/12",
+    "ago": "13 ngày trước",
+    "title": "Thanh tra NHNN chỉ ra tồn tại về thu nợ, thu lãi, hợp đồng; 8 kiến nghị",
+    "publishers": "tctd.vn",
+    "n": 1,
+    "story": 1
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "kind": "Số 1 · FE CREDIT",
+   "text": "Sau 9 tháng 2026, FE CREDIT đạt bao nhiêu % kế hoạch lợi nhuận năm?",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "unit": "%",
+   "answer": 26,
+   "why": "311 tỷ trên kế hoạch 1.179 tỷ. Quý 4 phải làm ra 868 tỷ, gần gấp 3 cả 9 tháng.",
+   "src": "[1] [15]",
+   "story": 0
+  },
+  {
+   "kind": "Số 1 · Toàn ngành",
+   "text": "Tỷ lệ nợ xấu của 16 công ty tài chính cuối tháng 6/2026 là bao nhiêu?",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "unit": "%",
+   "answer": 9,
+   "why": "Tăng từ 8,6% lên 9,0%. Nhóm do ngân hàng trong nước chi phối chiếm khoảng 92% mức tăng.",
+   "src": "[6]",
+   "story": 6
+  },
+  {
+   "kind": "Số 1 · Quy định",
+   "text": "Dự thảo của NHNN nâng trần vay tại một công ty tài chính lên bao nhiêu triệu đồng?",
+   "min": 100,
+   "max": 1000,
+   "step": 50,
+   "unit": " triệu",
+   "answer": 400,
+   "why": "Từ 100 triệu (áp dụng từ 2016) lên 400 triệu; vẫn giữ trần 30% giải ngân trực tiếp.",
+   "src": "[4]",
+   "story": 2
+  },
+  {
+   "kind": "Số 1 · Home Credit (mốc)",
+   "review": false,
+   "text": "Dư nợ Home Credit tăng bao nhiêu % trong 6 tháng đầu 2026?",
+   "min": 0,
+   "max": 40,
+   "step": 1,
+   "unit": "%",
+   "answer": 17,
+   "why": "Nhanh nhất trong 4 công ty; HD SAISON +15,3%, FE +5,3%, Mcredit +1,8%.",
+   "src": "[2]",
+   "story": null
+  },
+  {
+   "kind": "Số 1 · Mcredit",
+   "text": "Nợ xấu sau điều chỉnh của Mcredit (6T/2026, theo TMR) là bao nhiêu?",
+   "min": 0,
+   "max": 30,
+   "step": 0.5,
+   "unit": "%",
+   "answer": 21.1,
+   "why": "Số báo cáo chỉ 7,6%; TMR điều chỉnh lên 21,1%. Tập khách vay tiền mặt của Mcredit rủi ro hơn nhiều so với số báo cáo.",
+   "src": "[36]",
+   "story": 5
+  },
+  {
+   "kind": "Số 1 · Toàn ngành",
+   "text": "Thị phần nhóm công ty tài chính độc lập cuối Q2/2026 là bao nhiêu?",
+   "min": 0,
+   "max": 60,
+   "step": 1,
+   "unit": "%",
+   "answer": 28.4,
+   "why": "Từ 13,2% năm 2021 lên 28,4%: áp lực giành khách mới đến từ nhóm độc lập, không phải FE hay Mcredit.",
+   "src": "[3]",
+   "story": 7
+  }
+ ],
+ "edition": "Báo cáo nền",
+ "audience": "Ban điều hành và các khối Chiến lược, Kinh doanh, Rủi ro, Tài chính của Home Credit Việt Nam",
+ "overview": {
+  "headline": "Ngành tăng trưởng chậm lại trong khi nợ xấu tăng nhanh hơn dư nợ; vốn Nhật và ngân hàng mẹ đang định hình lại ai làm chủ cuộc chơi",
+  "kpis": [
+   {
+    "v": "9,0%",
+    "l": "nợ xấu 16 công ty tài chính, 6T/2026 (từ 8,6%)",
+    "src": "[6]"
+   },
+   {
+    "v": "+14,9%",
+    "l": "nợ xấu tăng trong 6T/2026, nhanh hơn dư nợ (+9,6%)",
+    "src": "[6]"
+   },
+   {
+    "v": "13,4%",
+    "l": "nợ xấu nhóm do ngân hàng trong nước chi phối; chiếm khoảng 92% mức tăng",
+    "src": "[6]"
+   },
+   {
+    "v": "~58.700 tỷ",
+    "l": "dư nợ mới 1H2025–1H2026 (18,6% danh mục) quyết định chất lượng 2027",
+    "src": "[6][2]"
+   },
+   {
+    "v": "28,4%",
+    "l": "thị phần nhóm công ty độc lập cuối Q2/2026 (13,2% năm 2021)",
+    "src": "[3]"
+   },
+   {
+    "v": "400 triệu",
+    "l": "trần dư nợ mỗi khách theo dự thảo của NHNN (hiện 100 triệu)",
+    "src": "[4]"
+   }
+  ],
+  "trends": [
+   {
+    "title": "Tái cấu trúc sở hữu: vốn Nhật và ngân hàng mẹ",
+    "points": [
+     {
+      "text": "SMBC đàm phán nâng sở hữu VPBank từ 15% lên 20%; lợi ích kinh tế của nhóm Nhật tại FE có thể lên khoảng 59% [16].",
+      "inference": false
+     },
+     {
+      "text": "HDBank lên 75% HD SAISON, Credit Saison lùi về 20% (công bố 18/12/2026) [24].",
+      "inference": false
+     },
+     {
+      "text": "SHB Finance thuộc sở hữu toàn phần của Krungsri (MUFG), đổi tên thành SFinance từ 10/2026 [7].",
+      "inference": false
+     },
+     {
+      "text": "Thương vụ bán Home Credit Việt Nam cho SCB (Thái Lan) đã huỷ tháng 3/2026 [45].",
+      "inference": false
+     },
+     {
+      "text": "Chủ mới thường ưu tiên làm sạch nợ trước khi tăng trưởng: áp lực giá năm 2027 từ nhóm này thấp, nhưng họ sẽ có vốn rẻ và dày hơn.",
+      "inference": true
+     }
+    ]
+   },
+   {
+    "title": "Chất lượng tài sản phân hoá",
+    "points": [
+     {
+      "text": "Nợ xấu ngành từ 8,6% lên 9,0% trong 6T/2026 [6].",
+      "inference": false
+     },
+     {
+      "text": "FiinRatings dự báo năm 2027 tăng trưởng ổn định nhưng phân hoá sâu hơn; lợi nhuận nhóm độc lập chịu rủi ro giảm lớn nhất [2].",
+      "inference": false
+     },
+     {
+      "text": "FE: nợ xấu 15% cuối Q3/2026 [8]; dự phòng H1/2026 bằng 97,6% lợi nhuận trước dự phòng [10].",
+      "inference": false
+     },
+     {
+      "text": "Mcredit: nợ xấu báo cáo 7,6%, sau điều chỉnh 21,1% (6T/2026) [36].",
+      "inference": false
+     }
+    ]
+   },
+   {
+    "title": "Nhóm độc lập giành thị phần",
+    "points": [
+     {
+      "text": "Thị phần nhóm độc lập: 13,2% (2021) lên 28,4% (cuối Q2/2026) [3].",
+      "inference": false
+     },
+     {
+      "text": "VietCredit: LNTT 9T/2026 gần 1.559 tỷ, gấp đôi cùng kỳ; dư nợ +40,8% so với đầu năm [1].",
+      "inference": false
+     },
+     {
+      "text": "FE (+5,3%) và Mcredit (+1,8%) gần như đứng yên về dư nợ trong H1/2026 [2].",
+      "inference": false
+     }
+    ]
+   },
+   {
+    "title": "Quy định: nới trần vay, siết hành vi thu nợ",
+    "points": [
+     {
+      "text": "Dự thảo thông tư: trần 400 triệu, ngưỡng tính giải ngân trực tiếp từ 20 lên 30 triệu, điểm giới thiệu ở trường, bệnh viện, khu công nghiệp, chợ [4].",
+      "inference": false
+     },
+     {
+      "text": "Thời hạn trả lời khiếu nại từ 48 giờ lên 7 ngày làm việc; khiếu nại đòi nợ người không có nghĩa vụ trả nợ được nêu đích danh [4].",
+      "inference": false
+     },
+     {
+      "text": "Kết luận thanh tra 68/KL-TTNH5 với HD SAISON nêu 4 khâu thu nợ và hợp đồng, kèm 8 kiến nghị [27].",
+      "inference": false
+     }
+    ]
+   },
+   {
+    "title": "Gian lận danh tính và \"bùng nợ\"",
+    "points": [
+     {
+      "text": "Vụ dùng CCCD giả ký trả góp với FE CREDIT, Mcredit và Home Credit ở Đồng Nai [9].",
+      "inference": false
+     },
+     {
+      "text": "FE CREDIT cảnh báo hội nhóm mạng xã hội hướng dẫn \"bùng nợ\", \"né nợ\" (20/11/2026) [23].",
+      "inference": false
+     },
+     {
+      "text": "Hai hiện tượng cùng đánh vào khâu thu hồi nợ của cả ngành, đúng lúc nợ xấu đang tăng.",
+      "inference": true
+     }
+    ]
+   }
+  ]
+ },
+ "landscape": {
+  "headline": "Home Credit đứng một mình ở góc tăng nhanh, nợ xấu thấp; HD SAISON là đối thủ duy nhất vừa tăng trên 15% vừa có nợ xấu dưới 7%",
+  "note": "Trục ngang: tăng dư nợ H1/2026 [2]. Trục dọc: tỷ lệ nợ xấu, kỳ gần nhất có trong nguồn. Kỳ khác nhau được ghi cạnh tên. VietCredit dùng số 9T/2026 so với đầu năm [1], nên vẽ chấm rỗng nét đứt.",
+  "points": [
+   {
+    "name": "Home Credit",
+    "x": 17,
+    "y": 1.5,
+    "period": "H1 · 6T/2026",
+    "hc": true
+   },
+   {
+    "name": "HD SAISON",
+    "x": 15.3,
+    "y": 6.9,
+    "period": "H1/2026 · 2025"
+   },
+   {
+    "name": "Mcredit",
+    "x": 1.8,
+    "y": 7.6,
+    "period": "H1 · 6T/2026"
+   },
+   {
+    "name": "FE CREDIT",
+    "x": 5.3,
+    "y": 15,
+    "period": "H1/2026 · Q3/2026"
+   },
+   {
+    "name": "VietCredit",
+    "x": 40.8,
+    "y": 8.21,
+    "period": "9T/2026",
+    "other_period": true
+   }
+  ],
+  "groups": [
+   {
+    "name": "Do ngân hàng trong nước chi phối",
+    "members": "FE CREDIT (VPBank), HD SAISON (HDBank), Mcredit (MB)",
+    "text": "Nợ xấu bình quân nhóm 13,4%, chiếm khoảng 92% mức tăng nợ xấu ngành [6]. Lợi thế: dữ liệu và kênh của ngân hàng mẹ."
+   },
+   {
+    "name": "Độc lập (không có ngân hàng mẹ trong nước)",
+    "members": "Home Credit, VietCredit và các công ty khác",
+    "text": "Thị phần 28,4% cuối Q2/2026 [3]; lợi nhuận chịu rủi ro giảm lớn nhất năm 2027 theo FiinRatings [2]. Việc xếp Home Credit vào nhóm này là cách phân nhóm của người viết."
+   }
+  ]
+ },
+ "profiles": [
+  {
+   "company": "FE CREDIT",
+   "trend": "▲ mạnh lên",
+   "owner": "VPBank 50%, SMBCCF 49% [16]",
+   "business": "Công ty tài chính tiêu dùng có dư nợ và tổng tài sản lớn nhất trong nhóm theo dõi (dư nợ khoảng 64.368 tỷ, tổng tài sản 70.163 tỷ, 31/12/2025) [13].",
+   "metrics": [
+    [
+     "LNTT 9T/2026",
+     "311 tỷ (−35,6%) [1][15]"
+    ],
+    [
+     "Kế hoạch LNTT 2026",
+     "1.179 tỷ; đạt 26% sau 9T [1][15]"
+    ],
+    [
+     "Tăng dư nợ H1/2026",
+     "+5,3% [2]"
+    ],
+    [
+     "Nợ xấu",
+     "15% (cuối Q3/2026) [8]"
+    ],
+    [
+     "Dự phòng H1/2026",
+     "6.158 tỷ = 97,6% LN trước DP [10]"
+    ]
+   ],
+   "strengths": [
+    {
+     "text": "Quy mô lớn nhất nhóm; mạng lưới hơn 50 hệ thống đại lý xe máy liên kết [22].",
+     "inference": false
+    },
+    {
+     "text": "Cổ đông Nhật SMBC/SMBCCF, đang tiến tới khoảng 59% lợi ích kinh tế [16].",
+     "inference": false
+    }
+   ],
+   "weaknesses": [
+    {
+     "text": "Nợ xấu 15%, cao nhất nhóm [8].",
+     "inference": false
+    },
+    {
+     "text": "Dự phòng gần như ăn hết lợi nhuận trước dự phòng (97,6%, H1/2026) [10].",
+     "inference": false
+    }
+   ],
+   "strategy": [
+    {
+     "text": "Ưu tiên SMFG đặt ra: kiểm soát chi phí tín dụng, tối ưu chi phí vốn, chỉ tăng trưởng ở mảng có lãi [20].",
+     "inference": false
+    },
+    {
+     "text": "Tết 2027 cạnh tranh bằng quà (hơn 2,5 tỷ), không nêu lãi suất [22].",
+     "inference": false
+    }
+   ],
+   "moat": "Quy mô (mạnh) · Vốn chủ Nhật (mạnh lên) · Chất lượng tài sản (yếu)"
+  },
+  {
+   "company": "HD SAISON",
+   "trend": "● mới",
+   "owner": "HDBank 75%, Credit Saison 20%, 2 cá nhân ~5% [24]",
+   "business": "Công ty tài chính của HDBank, mạnh nhất ở trả góp xe máy (thị phần 35%) và điện máy (25%) năm 2025 [29].",
+   "metrics": [
+    [
+     "LNTT 9T/2026",
+     "1.184 tỷ (+8,7%) [1][8]"
+    ],
+    [
+     "Dư nợ",
+     "25.500 tỷ (30/6/2026) [25]"
+    ],
+    [
+     "Tăng dư nợ H1/2026",
+     "+15,3% [2]"
+    ],
+    [
+     "Nợ xấu",
+     "6,9% (2025) [29]"
+    ],
+    [
+     "CAR · ROE",
+     "24,3% (2025) [29] · ~21% [8]"
+    ]
+   ],
+   "strengths": [
+    {
+     "text": "Lợi nhuận cao nhất trong ba đối thủ: LNTT 9T/2026 1.184 tỷ, +8,7% [1][8].",
+     "inference": false
+    },
+    {
+     "text": "Hơn 34 triệu khách HDBank để bán chéo [26]; 28.998 điểm giới thiệu tại 34 tỉnh, thành [27].",
+     "inference": false
+    }
+   ],
+   "weaknesses": [
+    {
+     "text": "Bị thanh tra chỉ ra tồn tại ở 4 khâu thu nợ và hợp đồng; 8 kiến nghị, báo cáo hằng quý [27].",
+     "inference": false
+    },
+    {
+     "text": "Sửa cách tính lãi quá hạn và lãi chậm trả có thể làm giảm thu nhập phí phạt năm 2027.",
+     "inference": true
+    }
+   ],
+   "strategy": [
+    {
+     "text": "Chuyển thành công ty cổ phần (chấp thuận nguyên tắc 28/8/2026) [25], nằm trong kế hoạch IPO các công ty thành viên của HDBank [24].",
+     "inference": false
+    },
+    {
+     "text": "Trước IPO có thể đẩy mạnh kênh xe máy và điện máy, kể cả tăng hoa hồng đại lý.",
+     "inference": true
+    }
+   ],
+   "moat": "Dữ liệu và kênh ngân hàng mẹ (mạnh) · Thị phần xe máy (mạnh) · Tuân thủ thu nợ (đang bị soi)"
+  },
+  {
+   "company": "Mcredit",
+   "trend": "▼ yếu đi",
+   "owner": "MB 50%, SBI Shinsei 49% [35]",
+   "business": "Công ty tài chính của MB và SBI Shinsei, dư nợ khoảng 28.862 tỷ (30/6/2026) [33].",
+   "metrics": [
+    [
+     "LNTT H1/2026",
+     "hơn 100 tỷ (+67%) [33]"
+    ],
+    [
+     "Tăng dư nợ H1/2026",
+     "+1,8% [2]"
+    ],
+    [
+     "Nợ xấu",
+     "7,6%; sau điều chỉnh 21,1% (6T/2026) [36]"
+    ],
+    [
+     "Dự phòng H1/2026",
+     "2.182 tỷ = 95,6% LN trước DP [33]"
+    ],
+    [
+     "CAR · ROAA",
+     "11,17% (30/6/2026) [33] · 0,33% [36]"
+    ]
+   ],
+   "strengths": [
+    {
+     "text": "Hạng A- (TMR, giữ nguyên 14/12/2026) nhờ kỳ vọng hỗ trợ từ MB và SBI Shinsei [36].",
+     "inference": false
+    }
+   ],
+   "weaknesses": [
+    {
+     "text": "Năng lực tín dụng độc lập chỉ ở mức trung bình; nợ xấu điều chỉnh 21,1% [36].",
+     "inference": false
+    },
+    {
+     "text": "TGĐ Đinh Quang Huy làm Phó TGĐ MB từ 10/12/2026, giao nhiệm vụ 6–12 tháng; chưa nêu người thay [40].",
+     "inference": false
+    },
+    {
+     "text": "CAR 11,17%, thấp nhất nhóm [33].",
+     "inference": false
+    }
+   ],
+   "strategy": [
+    {
+     "text": "IPO \"trong trung hạn\", sau khi có mô hình kinh doanh bền vững [38].",
+     "inference": false
+    },
+    {
+     "text": "VIS Rating rút hạng theo yêu cầu của Mcredit (11/6/2026); chuyển sang TMR [35][37].",
+     "inference": false
+    }
+   ],
+   "moat": "Hỗ trợ cổ đông (vừa) · Chất lượng tài sản (yếu) · Điều hành (đang trống)"
+  },
+  {
+   "company": "VietCredit",
+   "trend": "● mới theo dõi",
+   "owner": "không có trong nguồn",
+   "business": "Công ty tài chính độc lập, tăng trưởng nhanh nhất ngành năm 2026 theo các nguồn hiện có [1].",
+   "metrics": [
+    [
+     "LNTT 9T/2026",
+     "gần 1.559 tỷ, gấp đôi cùng kỳ [1]"
+    ],
+    [
+     "Tăng dư nợ 9T/2026",
+     "+40,8% so với đầu năm [1]"
+    ],
+    [
+     "Nợ xấu",
+     "6,88% lên 8,21% [1]"
+    ],
+    [
+     "Dự phòng 9T",
+     "gấp hơn 4 lần cùng kỳ [1]"
+    ],
+    [
+     "Nợ nhóm 2",
+     "tăng gần 96% [1]"
+    ]
+   ],
+   "strengths": [
+    {
+     "text": "Lợi nhuận 9T gấp khoảng 5 lần FE [1].",
+     "inference": false
+    }
+   ],
+   "weaknesses": [
+    {
+     "text": "Dự phòng, nợ xấu và nợ nhóm 2 cùng tăng nhanh [1].",
+     "inference": false
+    },
+    {
+     "text": "Đang mua tăng trưởng bằng rủi ro; có thể phải phanh gấp năm 2027.",
+     "inference": true
+    }
+   ],
+   "strategy": [
+    {
+     "text": "Sản phẩm, kênh, lãi suất: không có trong 50 nguồn (xem Cần tìm thêm).",
+     "inference": false
+    }
+   ],
+   "moat": "Tốc độ (mạnh) · Chất lượng tài sản (đang xấu đi) · Thông tin (thiếu)"
+  }
+ ],
+ "benchmark": {
+  "company": "Home Credit (mốc so sánh)",
+  "metrics": [
+   [
+    "LNTT H1/2026",
+    "gần 1.680 tỷ (+15,2%) [44]"
+   ],
+   [
+    "LNST H1/2026",
+    "1.343 tỷ [44]"
+   ],
+   [
+    "LNTT FY2025",
+    "2.601 tỷ (LNST 2.077 tỷ) [42][46]"
+   ],
+   [
+    "Dư nợ",
+    "32.583 tỷ (31/12/2025) [46]; +17% H1/2026 [2]"
+   ],
+   [
+    "Nợ xấu",
+    "1,5% (6T/2026) [6]; 1,66% (2025) [43]"
+   ],
+   [
+    "CAR · ROE",
+    "23,3% (2025) [43] · ~13,8% (H1/2026) [44]"
+   ],
+   [
+    "Chi phí vốn",
+    "khoảng 7,1%, bình quân ngành 8,3% [47]"
+   ],
+   [
+    "Mốc định giá",
+    "20.973 tỷ cho 100% vốn (thương vụ SCB, đã huỷ 3/2026) [46]"
+   ]
+  ]
+ },
+ "comparison": {
+  "headline": "Xếp hạng tương đối trong 4 công ty, mỗi chấm kèm số thật",
+  "dims": [
+   "Quy mô dư nợ",
+   "Tăng dư nợ H1/2026",
+   "Lợi nhuận H1/2026",
+   "Chất lượng tài sản",
+   "Đệm vốn (CAR)"
+  ],
+  "rows": [
+   [
+    "FE CREDIT",
+    [
+     3,
+     "~64.368 tỷ (12/2025)"
+    ],
+    [
+     1,
+     "+5,3%"
+    ],
+    [
+     1,
+     "153 tỷ"
+    ],
+    [
+     1,
+     "NPL 15%"
+    ],
+    [
+     0,
+     "không có"
+    ]
+   ],
+   [
+    "HD SAISON",
+    [
+     1,
+     "25.500 tỷ"
+    ],
+    [
+     3,
+     "+15,3%"
+    ],
+    [
+     2,
+     "804 tỷ"
+    ],
+    [
+     2,
+     "NPL 6,9%"
+    ],
+    [
+     3,
+     "24,3%"
+    ]
+   ],
+   [
+    "Mcredit",
+    [
+     2,
+     "~28.862 tỷ"
+    ],
+    [
+     1,
+     "+1,8%"
+    ],
+    [
+     1,
+     "~100 tỷ"
+    ],
+    [
+     1,
+     "NPL điều chỉnh 21,1%"
+    ],
+    [
+     1,
+     "11,17%"
+    ]
+   ],
+   [
+    "Home Credit",
+    [
+     2,
+     "32.583 tỷ (12/2025)"
+    ],
+    [
+     3,
+     "+17%"
+    ],
+    [
+     3,
+     "~1.680 tỷ"
+    ],
+    [
+     3,
+     "NPL 1,5%"
+    ],
+    [
+     3,
+     "23,3%"
+    ]
+   ]
+  ],
+  "note": "●●● tốt nhất nhóm, ●○○ kém nhất; 0 chấm = không có trong nguồn. Kỳ và nguồn của từng số xem Bảng so sánh."
+ },
+ "synthesis": {
+  "headline": "Lợi thế bền vững và điểm yếu khó sửa",
+  "rows": [
+   {
+    "company": "FE CREDIT",
+    "durable": "Quy mô và vốn chủ Nhật",
+    "vulnerable": "Danh mục nợ xấu 15% cần nhiều năm để làm sạch",
+    "trajectory": "Lợi nhuận giảm, đang phòng thủ; sau 2027 có thể mạnh lại nhờ vốn SMBC (SUY LUẬN)"
+   },
+   {
+    "company": "HD SAISON",
+    "durable": "Dữ liệu và kênh bán chéo từ HDBank; thị phần xe máy",
+    "vulnerable": "Quy trình thu nợ và hợp đồng đang bị thanh tra theo dõi hằng quý",
+    "trajectory": "Tăng tốc trước IPO; đối thủ trực tiếp nhất của Home Credit năm 2027 (SUY LUẬN)"
+   },
+   {
+    "company": "Mcredit",
+    "durable": "Hỗ trợ của MB và SBI Shinsei",
+    "vulnerable": "Nợ xấu điều chỉnh 21,1%, CAR 11,17%, thiếu TGĐ",
+    "trajectory": "Đứng yên về dư nợ; khó mở rộng năm 2027 (SUY LUẬN)"
+   },
+   {
+    "company": "VietCredit",
+    "durable": "Tốc độ ra quyết định của công ty độc lập",
+    "vulnerable": "Chất lượng các lớp vay 2025–2026",
+    "trajectory": "Tăng nhanh nhất ngành nhưng rủi ro tăng theo (SUY LUẬN)"
+   }
+  ],
+  "signposts": [
+   {
+    "who": "FE CREDIT",
+    "signal": "LNTT cả năm 2026 dưới 611 tỷ (thấp hơn năm 2025 [13])",
+    "then": "FE có thể nới điều kiện tại đại lý đầu 2027: xem lại khuyến nghị \"giữ giá\"."
+   },
+   {
+    "who": "FE CREDIT",
+    "signal": "Khảo sát thấy lãi suất FE tại đại lý giảm từ 1 điểm % trở lên",
+    "then": "Đổi khuyến nghị giá mùa Tết."
+   },
+   {
+    "who": "HD SAISON",
+    "signal": "Tăng dư nợ H2/2026 trên 15% hoặc công bố hồ sơ IPO",
+    "then": "Rà ngay hợp đồng đại lý xe máy, điện máy sắp gia hạn."
+   },
+   {
+    "who": "Mcredit",
+    "signal": "Nợ xấu điều chỉnh cuối năm dưới 15% và có TGĐ mới",
+    "then": "Nâng Mcredit từ \"yếu đi\" lên \"trung tính\"."
+   },
+   {
+    "who": "VietCredit",
+    "signal": "Nợ xấu quý 4 trên 10%",
+    "then": "Kỳ vọng VietCredit phanh tăng trưởng; khách bị từ chối chuyển sang nơi khác."
+   },
+   {
+    "who": "Toàn ngành",
+    "signal": "Nợ xấu 16 công ty cuối 2026 trên 9,5%",
+    "then": "Kích hoạt kịch bản siết duyệt vay trong kế hoạch 2027."
+   }
+  ],
+  "signpost_note": "Các ngưỡng do người viết đặt để biết khi nào đổi nhận định; không có trong nguồn."
+ },
+ "short_news": [
+  {
+   "text": "FE CREDIT cảnh báo hội nhóm mạng xã hội hướng dẫn \"bùng nợ\", \"né nợ\" (20/11/2026); không có số liệu về quy mô. Tác động tới thu hồi nợ của cả ngành.",
+   "src": "[23]"
+  },
+  {
+   "text": "Cathay United Bank (TP.HCM) ưu đãi vay qua ứng dụng 05/12/2026–11/01/2027, khoản tối thiểu 20 triệu, cho 1.000 khách đầu tiên: ngân hàng nước ngoài thử kênh vay tiền mặt trực tuyến.",
+   "src": "[11]"
+  },
+  {
+   "text": "SHB Finance thuộc sở hữu toàn phần của Krungsri (MUFG), đổi tên SFinance từ 10/2026: thêm một công ty tài chính có chủ Nhật.",
+   "src": "[7]"
+  }
+ ],
+ "need_more": [
+  "Tài liệu nhà đầu tư MWG \"Securing Consumer Finance Capacity to 2030\" [12]: không mở được; nguồn quan trọng nhất cho đàm phán với đối tác bán lẻ.",
+  "Số hiệu, hạn góp ý và toàn văn dự thảo thông tư cho vay tiêu dùng [4]; mới có một bài báo.",
+  "Số Home Credit 9T/2026 (nội bộ) để so trực tiếp với 9T của FE, HD SAISON và VietCredit.",
+  "HD SAISON: kế hoạch 2026, dự phòng và nợ xấu 2026, giá Credit Saison bán 29%, ngày hoàn tất. Hai nguồn có thể có số này không mở được [28][30].",
+  "FE: dư nợ và nợ xấu chính xác tại 30/9/2026, LNST, kế hoạch 2027. Hai nguồn không mở được [19][21].",
+  "Mcredit: kết quả 9T/2026; lý do rút hạng VIS; người thay TGĐ.",
+  "VietCredit: sản phẩm, kênh, lãi suất; không có trong 50 nguồn.",
+  "Lãi suất thực tế mùa Tết của FE và đối thủ tại điểm bán: cần khảo sát thực địa."
+ ],
+ "method": {
+  "scope": "FE CREDIT, HD SAISON, Mcredit và VietCredit (mới), so với Home Credit Việt Nam làm mốc. Kỳ số liệu: chủ yếu H1 và 9T/2026; tin trước 9/2026 chỉ dùng làm mốc.",
+  "process": [
+   "Thu 50 nguồn công khai do pipeline chọn; đọc được 43, không mở được 7 (không đoán nội dung).",
+   "Ghép nhiều nguồn cho mỗi câu chuyện, tự tính phép so sánh mà nguồn chưa làm, ghi công thức để người đọc tự kiểm.",
+   "Phân biệt trước thuế với sau thuế, số riêng của công ty tài chính với số hợp nhất của ngân hàng mẹ, luỹ kế với từng quý.",
+   "Nhận định không có trong nguồn gắn nhãn SUY LUẬN. Hai nguồn mâu thuẫn thì nêu cả hai."
+  ],
+  "frameworks": "Khung báo cáo theo skill sector-overview và competitive-analysis (anthropics/financial-services): tổng quan ngành, bản đồ cạnh tranh, hồ sơ đối thủ, so sánh, lợi thế bền vững, tín hiệu đổi nhận định.",
+  "limits": [
+   "Chưa có số Home Credit 9T/2026 nên một số so sánh dùng kỳ H1.",
+   "Số liệu ngành lấy từ báo đăng lại báo cáo FiinRatings, không dùng dữ liệu trả phí.",
+   "Chưa kiểm số độc lập; mỗi số có link nguồn để kiểm bằng Ctrl+F."
+  ]
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "Thị trường tài chính tiêu dùng 9 tháng 2026: Lợi nhuận khởi sắc, ông lớn đầu ngành còn xa mục tiêu",
+   "url": "https://vietnambiz.vn/thi-truong-tai-chinh-tieu-dung-9-thang-2026-loi-nhuan-khoi-sac-ong-lon-dau-nganh-con-xa-muc-tieu-202611301081948.htm",
+   "date": "30/11/2026",
+   "read": "Có",
+   "use": "Câu chuyện 5, 8; bảng"
+  },
+  {
+   "n": 2,
+   "title": "Gần 59.000 tỷ đồng dư nợ mới và phép thử của ngành tài chính tiêu dùng năm 2027 (2026-12-17)",
+   "url": "https://vietnambiz.vn/gan-59000-ty-dong-du-no-moi-va-phep-thu-cua-nganh-tai-chinh-tieu-dung-nam-2027-20261216145055117.htm",
+   "date": "17/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 7, 8; bảng"
+  },
+  {
+   "n": 3,
+   "title": "Tài chính tiêu dùng tìm động lực tăng trưởng cho năm 2027 (2026-12-16)",
+   "url": "https://thoibaonganhang.vn/tai-chinh-tieu-dung-tim-dong-luc-tang-truong-cho-nam-2027-192284.html",
+   "date": "16/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 8"
+  },
+  {
+   "n": 4,
+   "title": "Đề xuất nâng hạn mức cho vay tiêu dùng lên 400 triệu đồng/người - Tuổi Trẻ Online (2026-12-18)",
+   "url": "https://tuoitre.vn/ngan-hang-nha-nuoc-de-xuat-nang-han-muc-cho-vay-tieu-dung-len-400-trieu-dong-nguoi-10026121818511017.htm",
+   "date": "18/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 3. Chỉ một nguồn đưa tin trần 400 triệu"
+  },
+  {
+   "n": 5,
+   "title": "Nợ xấu tăng nhanh hơn tín dụng, tài chính tiêu dùng đối mặt sức ép mới | VNBizNews (2026-12-17)",
+   "url": "https://vnbiznews.com/no-xau-tang-nhanh-hon-tin-dung-tai-chinh-tieu-dung-doi-mat-suc-ep-moi-pid1989694102",
+   "date": "17/12/2026",
+   "read": "Có",
+   "use": "Bỏ qua: trùng [6] (cùng báo cáo FiinRatings)"
+  },
+  {
+   "n": 6,
+   "title": "Nợ xấu của các công ty tài chính tăng 14,9% trong nửa đầu năm 2026",
+   "url": "https://cafef.vn/no-xau-cua-cac-cong-ty-tai-chinh-tang-149-trong-nua-dau-nam-2026-188261218224845775.chn",
+   "date": "19/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 7; bảng"
+  },
+  {
+   "n": 7,
+   "title": "Xu hướng tái cấu trúc sở hữu trong ngành tài chính tiêu dùng (2026-12-18)",
+   "url": "https://vninfor.vn/xu-huong-tai-cau-truc-so-huu-trong-nganh-tai-chinh-tieu-dung-24051.html",
+   "date": "18/12/2026",
+   "read": "Có",
+   "use": "Tin ngắn (SFinance). Phần còn lại trùng [2]; có lỗi kỳ \"75% tháng 3/2026\""
+  },
+  {
+   "n": 8,
+   "title": "VPB, HDB, MBB: Tài chính tiêu dùng còn nhiều dư địa tăng trưởng trong năm 2027? (2026-12-18)",
+   "url": "https://24hmoney.vn/news/vpb-hdb-mbb-tai-chinh-tieu-dung-con-nhieu-du-dia-tang-truong-trong-nam-2027-c30a2872004.html",
+   "date": "18/12/2026",
+   "read": "Có",
+   "use": "Bảng; ghi chú mâu thuẫn ở câu chuyện 2"
+  },
+  {
+   "n": 9,
+   "title": "Công an lý giải nhiều người dân không vay tiền vẫn nợ xấu, bị FE Credit, Mcredit, Home Credit...gọi đòi mỗi ngày (2026-11-11)",
+   "url": "https://cafef.vn/cong-an-ly-giai-nhieu-nguoi-dan-khong-vay-tien-van-no-xau-bi-fe-credit-mcredit-home-creditgoi-doi-moi-ngay-188261111093937854.chn",
+   "date": "11/11/2026",
+   "read": "Có",
+   "use": "Câu chuyện 9"
+  },
+  {
+   "n": 10,
+   "title": "Lộ diện đối thủ đang tăng tốc chóng mặt của FE CREDIT",
+   "url": "https://tuoitre.vn/vietcredit-tao-gan-70-phan-loi-nhuan-tang-them-100260906105817492.htm",
+   "date": "06/09/2026",
+   "read": "Có",
+   "use": "Câu chuyện 8 (đối chiếu); bảng"
+  },
+  {
+   "n": 11,
+   "title": "CUBHCM ưu đãi cho khách vay qua ứng dụng dịp cuối năm - Báo VnExpress Kinh doanh (2026-12-14)",
+   "url": "https://vnexpress.net/cubhcm-uu-dai-cho-khach-vay-qua-ung-dung-dip-cuoi-nam-5155848.html",
+   "date": "14/12/2026",
+   "read": "Có",
+   "use": "Tin ngắn"
+  },
+  {
+   "n": 12,
+   "title": "Thế Giới Di Động (MWG) – tài liệu nhà đầu tư: Securing Consumer Finance Capacity to 2030 (PDF, 10/2026)",
+   "url": "https://cdnv2-tmdt.dmx.vn/dmxvn/investorrelations/files/posts/2026/10/5006241/e5/11/e511b44609c0189811741e09542e73df.pdf",
+   "date": "10/2026",
+   "read": "Không",
+   "use": "Không mở được (không đọc được robots.txt, đã thử 3 lần). Ghi vào Cần tìm thêm"
+  },
+  {
+   "n": 13,
+   "title": "FE Credit tiếp tục báo lãi 611 tỷ đồng trong năm 2025 (2026-01-19)",
+   "url": "https://thitruongbiz.vn/fe-credit-tiep-tuc-bao-lai-611-ty-dong-trong-nam-2025-d31619.html",
+   "date": "19/01/2026",
+   "read": "Có",
+   "use": "Tin cũ (1/2026). Chỉ dùng làm mốc trong bảng"
+  },
+  {
+   "n": 14,
+   "title": "Nợ xấu của một công ty tài chính đến 15,3% - cao nhất nhóm tài chính ngân hàng - Doanh Nghiệp Biz (2026-01-26)",
+   "url": "https://doanhnghiepbiz.vn/no-xau-cua-fe-credit-den-153-cao-nhat-nhom-tai-chinh-ngan-hang/",
+   "date": "26/01/2026",
+   "read": "Có",
+   "use": "Tin cũ (1/2026). Chỉ dùng làm mốc trong bảng"
+  },
+  {
+   "n": 15,
+   "title": "VPBank báo lãi tăng 47%, FE Credit và VPBankS đóng góp thế nào vào bức tranh lợi nhuận? · Stockbiz (2026-12-06)",
+   "url": "https://stockbiz.vn/tin-tuc/vpbank-bao-lai-tang-47-fe-credit-va-vpbanks-dong-gop-the-nao-vao-buc-tranh-loi-nhuan/43045557",
+   "date": "06/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 5; bảng"
+  },
+  {
+   "n": 16,
+   "title": "SMBC muốn nâng sở hữu VPBank lên 20%: Lợi ích kinh tế của nhóm tài chính Nhật Bản tại FE Credit có thể đạt 59% (2026-11-13)",
+   "url": "https://vietnambiz.vn/smbc-muon-nang-so-huu-vpbank-len-20-loi-ich-kinh-te-cua-nhom-tai-chinh-nhat-ban-tai-fe-credit-co-the-dat-59-2026111301112.htm",
+   "date": "13/11/2026",
+   "read": "Có",
+   "use": "Câu chuyện 1; bảng"
+  },
+  {
+   "n": 17,
+   "title": "VPBank công bố thông tin: HĐQT thông qua ký NDA giữa SMBC, SMBCCF và VPBank (PDF, 30/11/2026)",
+   "url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-thong-tin-khac/2026/20261130---VPB---NQ-HDQT-thong-qua-ky-NDA-giua-SMBC--SMBCCF-va-VPBank.pdf",
+   "date": "30/11/2026",
+   "read": "Có",
+   "use": "Câu chuyện 1"
+  },
+  {
+   "n": 18,
+   "title": "Moody’s nâng xếp hạng tín nhiệm của VPBank lên Ba2, củng cố vị thế trên thị trường tài chính quốc tế",
+   "url": "https://www.vpbank.com.vn/tin-tuc/thong-cao-bao-chi/2026/moodys-nang-xep-hang-tin-nhiem-cua-vpbank-len-ba2-cung-co-vi-the-tren-thi-truong-tai-chinh-quoc-te",
+   "date": "01/12/2026",
+   "read": "Có",
+   "use": "Bỏ qua: xếp hạng của VPBank (ngân hàng mẹ), không nhắc FE"
+  },
+  {
+   "n": 19,
+   "title": "VDSC: VPB cập nhật kết quả Q4/2025 (PDF, 21/01/2026)",
+   "url": "https://www.vdsc.com.vn/data/api/app/file-storage/aa5d1a9a-01e8-4ef8-1642-08de5810b049?downloadFrom=InvestmentHighlight-4832",
+   "date": "21/01/2026",
+   "read": "Không",
+   "use": "Không mở được (không đọc được robots.txt). Tin cũ 1/2026"
+  },
+  {
+   "n": 20,
+   "title": "SMFG: kết quả kinh doanh Q2 năm tài chính 2026, phần VPBank / FE Credit (PDF)",
+   "url": "https://www.smfg.co.jp/english/investor/financial/latest_statement/2026_3/2026_2q_e_pre.pdf",
+   "date": "18/11/2025",
+   "read": "Có",
+   "use": "Tài liệu 11/2025 (cũ). Bối cảnh ở câu chuyện 1"
+  },
+  {
+   "n": 21,
+   "title": "VPBank: Báo cáo thường niên 2025 (PDF)",
+   "url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2025/annual-report-2025.pdf",
+   "date": "2026",
+   "read": "Không",
+   "use": "Không mở được (lỗi phía trang)"
+  },
+  {
+   "n": 22,
+   "title": "FE CREDIT đồng hành cùng người tiêu dùng từ “chi tiêu cho Tết” sang “tính toán để Tết vui”",
+   "url": "https://www.24h.com.vn/doanh-nghiep/fe-credit-dong-hanh-cung-nguoi-tieu-dung-tu-chi-tieu-cho-tet-sang-tinh-toan-de-tet-vui-c849a1819008.html",
+   "date": "14/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 5"
+  },
+  {
+   "n": 23,
+   "title": "FE CREDIT cảnh báo các hội nhóm tư vấn “bùng nợ”: không giúp xóa nghĩa vụ trả nợ, tiềm ẩn nhiều rủi ro cho người vay",
+   "url": "https://tctd.vn/fe-credit-canh-bao-cac-hoi-nhom-tu-van-bung-no-khong-giup-xoa-nghia-vu-tra-no-tiem-an-nhieu-rui-ro-cho-nguoi-vay-a11113.html",
+   "date": "20/11/2026",
+   "read": "Có",
+   "use": "Tin ngắn"
+  },
+  {
+   "n": 24,
+   "title": "HD SAISON hé lộ 4 cổ đông sở hữu trên 1% vốn | Tin nhanh chứng khoán (2026-12-18)",
+   "url": "https://www.tinnhanhchungkhoan.vn/hd-saison-he-lo-4-co-dong-so-huu-tren-1-von-post403443.html",
+   "date": "18/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 2; bảng"
+  },
+  {
+   "n": 25,
+   "title": "HD SAISON được chấp thuận nguyên tắc chuyển đổi thành công ty cổ phần - Báo VnExpress Kinh doanh (2026-09-07)",
+   "url": "https://vnexpress.net/hd-saison-duoc-chap-thuan-nguyen-tac-chuyen-doi-thanh-cong-ty-co-phan-5117061.html",
+   "date": "07/09/2026",
+   "read": "Có",
+   "use": "Câu chuyện 2; bảng"
+  },
+  {
+   "n": 26,
+   "title": "HDBank nâng tỷ lệ sở hữu tại HD Saison lên 75% vốn điều lệ",
+   "url": "https://www.vietnamplus.vn/hdbank-tang-ty-le-so-huu-tai-hd-saison-len-75-von-dieu-le-post1100924.vnp",
+   "date": "25/03/2026",
+   "read": "Có",
+   "use": "Tin cũ (3/2026). Bối cảnh ở câu chuyện 2"
+  },
+  {
+   "n": 27,
+   "title": "HD SAISON bị Thanh tra Ngân hàng Nhà nước chỉ ra loạt tồn tại về thu nợ, thu lãi và hợp đồng tín dụng, yêu cầu thực hiện 8 kiến nghị",
+   "url": "https://tctd.vn/hd-saison-bi-thanh-tra-ngan-hang-nha-nuoc-chi-ra-loat-ton-tai-ve-thu-no-thu-lai-va-hop-dong-tin-dung-yeu-cau-thuc-hien-8-kien-nghi-a11318.html",
+   "date": "08/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 2, 4"
+  },
+  {
+   "n": 28,
+   "title": "HDBank: Báo cáo tài chính hợp nhất Q4/2025 (PDF)",
+   "url": "https://owa.hnx.vn/ftp/cims/2026/1_W5/000000015813474_EN_FinancialStatements_Q4_2025_Consolidated.pdf",
+   "date": "01/2026",
+   "read": "Không",
+   "use": "Không mở được (lỗi máy chủ HNX)"
+  },
+  {
+   "n": 29,
+   "title": "HDBank: Báo cáo thường niên 2025, phần HD SAISON (PDF)",
+   "url": "https://static2.vietstock.vn/vietstock/2026/4/28/1_hdb124018_2026_4_28_0771c0d_vi_baocaothuongnien_2025.pdf",
+   "date": "28/04/2026",
+   "read": "Có",
+   "use": "Tin cũ (BCTN 2025). Mốc ở câu chuyện 2; bảng"
+  },
+  {
+   "n": 30,
+   "title": "HDBank: Bản cáo bạch chào bán trái phiếu ra công chúng (PDF, 11/2026)",
+   "url": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017063733_EN_Otherextraordinarydisclosure.pdf",
+   "date": "11/2026",
+   "read": "Không",
+   "use": "Không mở được (lỗi máy chủ HNX)"
+  },
+  {
+   "n": 31,
+   "title": "Credit Saison : FY2025 3Q Summary of Financial Results | MarketScreener",
+   "url": "https://www.marketscreener.com/news/credit-saison-fy2025-3q-summary-of-financial-results-ce7e5ad3d08bf223",
+   "date": "13/02/2026",
+   "read": "Có",
+   "use": "Tài liệu 2/2026 (cũ). Bối cảnh ở câu chuyện 2"
+  },
+  {
+   "n": 32,
+   "title": "HD SAISON tiếp tục được vinh danh TOP 50 Doanh nghiệp Lợi nhuận Xuất sắc Việt Nam năm 2025",
+   "url": "https://www.hdsaison.com.vn/vn/hd-saison-tiep-tuc-duoc-vinh-danh-top-50-doanh-nghiep-loi-nhuan-xuat-sac-viet-nam-nam-2025.html",
+   "date": "?",
+   "read": "Không",
+   "use": "Không mở được. Dù sao cũng là tin giải thưởng, sẽ bỏ qua"
+  },
+  {
+   "n": 33,
+   "title": "Mcredit lãi trước thuế hơn 100 tỷ đồng nửa đầu năm, dự phòng trên 2.180 tỷ đồng | Tin nhanh chứng khoán (2026-09-03)",
+   "url": "https://www.tinnhanhchungkhoan.vn/mcredit-lai-truoc-thue-hon-100-ty-dong-nua-dau-nam-du-phong-tren-2180-ty-dong-post396910.html",
+   "date": "03/09/2026",
+   "read": "Có",
+   "use": "Bảng"
+  },
+  {
+   "n": 34,
+   "title": "Lợi nhuận Mcredit bứt phá 82% năm 2025, các chỉ số an toàn thanh khoản duy trì tích cực (2026-04-01)",
+   "url": "https://thoibaonganhang.vn/loi-nhuan-mcredit-but-pha-82-nam-2025-cac-chi-so-an-toan-thanh-khoan-duy-tri-tich-cuc-180249.html",
+   "date": "01/04/2026",
+   "read": "Có",
+   "use": "Tin cũ (4/2026). Mốc trong bảng"
+  },
+  {
+   "n": 35,
+   "title": "VIS Rating: thông báo xếp hạng Mcredit (11/06/2026)",
+   "url": "https://visrating.com/rating-results/report/rating-announcement-mcredit-11062026.153.html",
+   "date": "11/06/2026",
+   "read": "Có",
+   "use": "Câu chuyện 6; bảng"
+  },
+  {
+   "n": 36,
+   "title": "Credit Rating Update Report – MB Shinsei Consumer Finance Limited Liability Company - Thiên Minh Rating (TMR) (2026-12-14)",
+   "url": "https://www.tmr.vn/en/bao-cao/credit-rating-update-report-mb-shinsei-consumer-finance-limited-liability-company/",
+   "date": "14/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 6; bảng"
+  },
+  {
+   "n": 37,
+   "title": "Báo cáo Xếp hạng Tín nhiệm Công ty Tài chính Tín dụng Tiêu dùng TNHH MB Shinsei - Thiên Minh Rating (TMR) (2026-09-16)",
+   "url": "https://www.tmr.vn/bao-cao/bao-cao-xep-hang-tin-nhiem-to-chuc-phat-hanh-cong-ty-tai-chinh-tin-dung-tieu-dung-tnhh-mb-shinsei/",
+   "date": "12/06/2026",
+   "read": "Có",
+   "use": "Câu chuyện 6. Trang ghi phát hành 12/06/2026 (danh sách gốc ghi 16/09/2026)"
+  },
+  {
+   "n": 38,
+   "title": "Chủ tịch Lưu Trung Thái nói gì về kế hoạch IPO công ty tài chính Mcredit? (2026-02-03)",
+   "url": "https://vietnambiz.vn/chu-tich-luu-trung-thai-noi-gi-ve-ke-hoach-ipo-cong-ty-tai-chinh-mcredit-202622215843745.htm",
+   "date": "03/02/2026",
+   "read": "Có",
+   "use": "Tin cũ (2/2026). Bối cảnh IPO ở câu chuyện 6"
+  },
+  {
+   "n": 39,
+   "title": "MB: Báo cáo thường niên 2025, có phần Mcredit (PDF)",
+   "url": "https://cafef1.mediacdn.vn/download/310326/mbb-bao-cao-thuong-nien-nam-2025-0.pdf",
+   "date": "03/2026",
+   "read": "Có (một phần)",
+   "use": "Bỏ qua: phần đọc được không có số riêng của Mcredit"
+  },
+  {
+   "n": 40,
+   "title": "MB bổ nhiệm phó tổng giám đốc từ công ty tài chính thành viên",
+   "url": "https://mekongasean.vn/mb-bo-nhiem-pho-tong-giam-doc-tu-cong-ty-tai-chinh-thanh-vien-62846.html",
+   "date": "12/12/2026",
+   "read": "Có",
+   "use": "Câu chuyện 6"
+  },
+  {
+   "n": 41,
+   "title": "GTJAS: MBB kết quả kinh doanh 2025 (PDF, 03/02/2026)",
+   "url": "https://gtht.com.vn/wp-content/uploads/2026/02/EN-GTJASVN_MBB-Equity-Report_2025-Business-Results_Accumulate-TP29600VND_03.02.2026.pdf",
+   "date": "03/02/2026",
+   "read": "Có",
+   "use": "Bỏ qua: tin cũ (2/2026), trùng [38]"
+  },
+  {
+   "n": 42,
+   "title": "Lợi nhuận Home Credit Việt Nam tăng chậm lại trong nửa cuối 2025 (2026-03-30)",
+   "url": "https://doanhnhanvn.vn/loi-nhuan-home-credit-viet-nam-tang-cham-lai-trong-nua-cuoi-2025.html",
+   "date": "30/03/2026",
+   "read": "Có",
+   "use": "Tin cũ (3/2026). Chỉ dùng làm mốc trong bảng"
+  },
+  {
+   "n": 43,
+   "title": "Home Credit Việt Nam duy trì tăng trưởng mạnh, nợ xấu thấp trong năm 2025 (2026-03-27)",
+   "url": "https://thoibaonganhang.vn/home-credit-viet-nam-duy-tri-tang-truong-manh-no-xau-thap-trong-nam-2025-179547.html",
+   "date": "27/03/2026",
+   "read": "Có",
+   "use": "Tin cũ (3/2026). Chỉ dùng làm mốc trong bảng"
+  },
+  {
+   "n": 44,
+   "title": "Home Credit Việt Nam báo lãi trước thuế hơn 1.600 tỷ - Báo VnExpress Kinh doanh (2026-08-27)",
+   "url": "https://vnexpress.net/home-credit-viet-nam-bao-lai-truoc-thue-hon-1-600-ty-5114027.html",
+   "date": "27/08/2026",
+   "read": "Có",
+   "use": "Đăng 27/8/2026 (trước 9/2026). Mốc trong bảng"
+  },
+  {
+   "n": 45,
+   "title": "Termination of transaction for the sale of Home Credit Vietnam | Homecredit (2026-03-26)",
+   "url": "https://www.homecredit.net/2026/03/26/1758/",
+   "date": "26/03/2026",
+   "read": "Có",
+   "use": "Tin cũ (3/2026). Bảng (cơ cấu sở hữu)"
+  },
+  {
+   "n": 46,
+   "title": "Bán vốn cho Thái Lan bất thành, Home Credit đang kinh doanh ra sao? (2026-03-28)",
+   "url": "https://dantri.com.vn/kinh-doanh/ban-von-cho-thai-lan-bat-thanh-home-credit-dang-kinh-doanh-ra-sao-20260328123817439.htm",
+   "date": "28/03/2026",
+   "read": "Có",
+   "use": "Tin cũ (3/2026). Mốc ở câu chuyện 1, 7; bảng"
+  },
+  {
+   "n": 47,
+   "title": "Nợ trái phiếu của Home Credit Việt Nam tăng lên 7.4 ngàn tỷ Theo Vietstock",
+   "url": "https://vn.investing.com/news/stock-market-news/no-trai-phieu-cua-home-credit-viet-nam-tang-len-74-ngan-ty-2660620",
+   "date": "09/07/2026",
+   "read": "Có",
+   "use": "Tin cũ (7/2026). Dùng chi phí vốn ở câu chuyện 3"
+  },
+  {
+   "n": 48,
+   "title": "Home Credit Việt Nam: Báo cáo Phát triển bền vững 2025 (PDF)",
+   "url": "https://www.homecredit.vn/upload/VIEVER-Digital-HC-Report2025.pdf",
+   "date": "2026",
+   "read": "Không",
+   "use": "Không mở được (lỗi phía trang)"
+  },
+  {
+   "n": 49,
+   "title": "CMO Home Credit Việt Nam: Thấu hiểu khách hàng là nền tảng tăng trưởng bền vững",
+   "url": "https://thanhnien.vn/cmo-home-credit-viet-nam-thau-hieu-khach-hang-la-nen-tang-tang-truong-ben-vung-185261208173303767.htm",
+   "date": "09/12/2026",
+   "read": "Có",
+   "use": "Bỏ qua: phỏng vấn marketing; số liệu lặp lại"
+  },
+  {
+   "n": 50,
+   "title": "Home Credit 5 năm liền vào Top 100 doanh nghiệp bền vững (2026-12-14)",
+   "url": "https://dantri.com.vn/kinh-doanh/home-credit-5-nam-lien-vao-top-100-doanh-nghiep-ben-vung-20261214101802345.htm",
+   "date": "14/12/2026",
+   "read": "Có",
+   "use": "Bỏ qua: tin giải thưởng/ESG"
+  }
+ ],
+ "flashcards": [
+  {
+   "q": "LNTT 9T/2026 của FE CREDIT và tiến độ kế hoạch?",
+   "a": "311 tỷ, đạt 26% kế hoạch 1.179 tỷ",
+   "note": "Còn thiếu 868 tỷ trong Q4; đúng tiến độ sau 9T phải là 75%.",
+   "src": "[1][15]",
+   "story": 0
+  },
+  {
+   "q": "FE CREDIT cạnh tranh mùa Tết 2027 bằng gì?",
+   "a": "Quà, không phải lãi suất",
+   "note": "Hơn 2.700 livestream, hơn 50 hệ thống xe máy, quà tổng hơn 2,5 tỷ.",
+   "src": "[22]",
+   "story": 0
+  },
+  {
+   "q": "NHNN chỉ ra tồn tại ở những khâu nào của HD SAISON?",
+   "a": "Thu nợ gốc quá hạn, thu lãi quá hạn, lãi chậm trả, lập hợp đồng",
+   "note": "Kết luận 68/KL-TTNH5 ngày 03/12/2026, 8 kiến nghị.",
+   "src": "[27]",
+   "story": 1
+  },
+  {
+   "q": "Dự thảo nâng trần vay tại một công ty tài chính lên bao nhiêu?",
+   "a": "400 triệu đồng (hiện 100 triệu)",
+   "note": "Ngưỡng tính giải ngân trực tiếp từ 20 lên 30 triệu.",
+   "src": "[4]",
+   "story": 2
+  },
+  {
+   "q": "Lợi ích kinh tế của nhóm SMBC tại FE sau giao dịch dự kiến?",
+   "a": "Khoảng 59%",
+   "note": "49% + 20% × 50%; hiện 56,5%.",
+   "src": "[16]",
+   "story": 3
+  },
+  {
+   "q": "Cơ cấu sở hữu HD SAISON công bố 18/12/2026?",
+   "a": "HDBank 75%, Credit Saison 20%, 2 cá nhân ~5%",
+   "note": "Trước đó 50% / 49% / 1%.",
+   "src": "[24]",
+   "story": 4
+  },
+  {
+   "q": "Thị phần của HD SAISON ở trả góp xe máy và điện máy năm 2025?",
+   "a": "Xe máy 35%, điện máy 25%",
+   "note": "Kênh mạnh nhất, dễ được đẩy mạnh trước IPO.",
+   "src": "[29]",
+   "story": 4
+  },
+  {
+   "q": "Ai đang điều hành Mcredit sau 10/12/2026?",
+   "a": "Chưa công bố người thay",
+   "note": "TGĐ Đinh Quang Huy làm Phó TGĐ MB, giao nhiệm vụ 6–12 tháng.",
+   "src": "[40]",
+   "story": 5
+  },
+  {
+   "q": "Nợ xấu sau điều chỉnh của Mcredit (6T/2026)?",
+   "a": "21,1% (báo cáo 7,6%)",
+   "note": "TMR giữ hạng A- nhờ hỗ trợ của MB và SBI Shinsei.",
+   "src": "[36]",
+   "story": 5
+  },
+  {
+   "q": "Tỷ lệ nợ xấu 16 công ty tài chính cuối 6/2026?",
+   "a": "9,0% (từ 8,6%)",
+   "note": "Nợ xấu +14,9%, nhanh hơn dư nợ +9,6%.",
+   "src": "[6]",
+   "story": 6
+  },
+  {
+   "q": "Nhóm nào chiếm khoảng 92% mức tăng nợ xấu ngành?",
+   "a": "Nhóm do ngân hàng trong nước chi phối (nợ xấu 13,4%)",
+   "note": "Gồm FE, HD SAISON, Mcredit.",
+   "src": "[6]",
+   "story": 6
+  },
+  {
+   "q": "VietCredit lãi trước thuế 9T/2026 bao nhiêu?",
+   "a": "Gần 1.559 tỷ, gấp khoảng 5 lần FE",
+   "note": "Dư nợ +40,8%, nợ xấu 6,88% lên 8,21%.",
+   "src": "[1]",
+   "story": 7
+  },
+  {
+   "q": "Thị phần nhóm công ty độc lập cuối Q2/2026?",
+   "a": "28,4% (13,2% năm 2021)",
+   "note": "Áp lực giành khách mới đến từ nhóm này.",
+   "src": "[3]",
+   "story": 7
+  },
+  {
+   "q": "Nợ xấu và tăng dư nợ H1/2026 của Home Credit?",
+   "a": "Nợ xấu 1,5%; dư nợ +17%",
+   "note": "Thấp nhất và nhanh nhất trong 4 công ty; danh mục còn trẻ.",
+   "src": "[6][2]",
+   "story": 6
+  },
+  {
+   "q": "Chi phí vốn của Home Credit so với bình quân ngành?",
+   "a": "Khoảng 7,1% so với 8,3%",
+   "note": "Lợi thế khi trần vay nâng lên 400 triệu.",
+   "src": "[47]",
+   "story": 2
+  },
+  {
+   "q": "Ba công ty nào bị mạo danh khách trong vụ giả CCCD ở Đồng Nai?",
+   "a": "FE CREDIT, Mcredit, Home Credit",
+   "note": "Rủi ro uy tín: \"không vay vẫn bị đòi\".",
+   "src": "[9]",
+   "story": 8
+  }
+ ]
+}

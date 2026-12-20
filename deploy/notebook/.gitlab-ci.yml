@@ -1,0 +1,17 @@
+pages:
+  stage: deploy
+  script:
+    - |
+      set -eu
+      for file in public/index.html public/market-intelligence.html public/mi-config.js public/data/latest.json; do
+        if [ ! -s "$file" ]; then
+          echo "Missing or empty Pages file: $file" >&2
+          exit 1
+        fi
+      done
+      echo "Static Pages files are ready."
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

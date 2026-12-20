@@ -1,0 +1,274 @@
+# Pilot dictionary aligned with Chi_tieu in dictionary_ui_draft.xlsx. Status remains draft.
+version: pilot-2026-12-03.1
+workbook_export_sha256: 19be562c9c74511824bbc7f1ff6610a1e9a570a15f74e5ac0c650c9eab0092a0
+
+topics:
+  - id: npl
+    label_en: Non-performing loans
+    label_vi: Nợ xấu
+    indicators: [npl_ratio, npl_balance]
+    rules:   # interpretation rules copied from the prototype (metrics.npl.rules)
+      - [warn, Ratio is not balance]
+      - [warn, Definitions differ]
+      - [bad, Group is not subsidiary]
+      - [warn, Period is not publication date]
+  - id: growth
+    label_en: Loan-book growth
+    label_vi: Tăng trưởng dư nợ
+    indicators: [loan_growth, gross_loans]
+    rules:   # metrics.growth.rules
+      - [bad, Loan book is not disbursement]
+      - [bad, Company is not market]
+      - [warn, Whole book is not product]
+      - [warn, A compound rate is not an annual rate]
+  - id: disbursement
+    label_en: Disbursements
+    label_vi: Giải ngân
+    indicators: [disbursement, disbursement_growth]
+    rules: []
+  - id: provisions
+    label_en: Provision expense
+    label_vi: Chi phí dự phòng
+    indicators: [provision_expense]
+    rules: []
+  - id: writeoffs
+    label_en: Written-off balances
+    label_vi: Nợ đã xử lý
+    indicators: [write_offs]
+    rules: []
+  - id: profit
+    label_en: Profitability
+    label_vi: Lợi nhuận
+    indicators: [pre_tax_profit]
+    rules: []
+
+indicators:
+- id: npl_ratio
+  topic: npl
+  label_en: NPL ratio
+  label_vi: Tỷ lệ nợ xấu
+  unit: '%'
+  measure: ratio
+  higher_is_better: false   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Tỷ lệ dư nợ được nguồn xác định là nợ xấu trên mẫu số được nguồn sử dụng tại ngày chốt.
+  synonyms_vi:
+  - tỷ lệ nợ xấu
+  - tỷ lệ NPL
+  synonyms_en:
+  - NPL ratio
+  - non-performing loan ratio
+  time_basis: Tại thời điểm
+  comparability: Phương pháp phân loại, mẫu số, phạm vi danh mục và ngày chốt.
+  exclusions_and_review: Giữ riêng nợ xấu điều chỉnh, problem loans, nhóm 2, tỷ lệ theo sản phẩm và số trung
+    bình nhiều năm.
+  source_examples: HD01 p50, HD02 p51, HC04 p14, MC01 p4
+  matching_terms:
+  - NPL
+  - non-performing loan (NPL) ratio
+  - problem loan ratio
+  - problem loans
+  - adjusted NPL
+  - nợ xấu điều chỉnh
+- id: npl_balance
+  topic: npl
+  label_en: NPL balance
+  label_vi: Dư nợ xấu
+  unit: VND bn
+  measure: stock
+  higher_is_better: false   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Số dư tuyệt đối của các khoản được nguồn phân loại là nợ xấu tại ngày chốt.
+  synonyms_vi:
+  - dư nợ xấu
+  - số dư nợ xấu
+  synonyms_en:
+  - NPL balance
+  - non-performing loan balance
+  time_basis: Tại thời điểm
+  comparability: Phân loại, ngày chốt, đơn vị và phạm vi danh mục.
+  exclusions_and_review: Loại số % và dư nợ nhóm 2. Cần số tiền được công bố trực tiếp, ưu tiên dòng tổng có
+    nhãn rõ.
+  source_examples: Chưa có ví dụ dương đã xác nhận
+  matching_terms:
+  - non-performing loans
+  - nợ nhóm 3
+- id: loan_growth
+  topic: growth
+  label_en: Loan-book growth
+  label_vi: Tăng trưởng dư nợ
+  unit: '%'
+  measure: ratio
+  higher_is_better: true   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Tốc độ thay đổi dư nợ được công bố cho một danh mục và một mốc so sánh cụ thể.
+  synonyms_vi:
+  - tăng trưởng dư nợ
+  - dư nợ tăng/giảm
+  synonyms_en:
+  - loan-book growth
+  - outstanding loans grew
+  time_basis: Thay đổi
+  comparability: Cơ sở YoY/YTD/QoQ/CAGR, kỳ gốc, kỳ cuối, định nghĩa dư nợ và phạm vi danh mục.
+  exclusions_and_review: Giữ CAGR và thay đổi YoY/YTD riêng. Loại thị phần, tăng trưởng giải ngân, kế hoạch
+    và tăng trưởng riêng một sản phẩm khỏi bảng toàn danh mục.
+  source_examples: FE02 p94, HD02 p51, MC04 p42
+  matching_terms:
+  - tăng trưởng tín dụng
+  - credit to customers
+  - consolidated credit
+  - loan growth
+  - loans grew
+  - outstanding loan balance
+  - grow its loans
+  - CAGR
+- id: gross_loans
+  topic: growth
+  label_en: Gross customer loans
+  label_vi: Dư nợ cho vay khách hàng
+  unit: VND bn
+  measure: stock
+  higher_is_better: true   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Dư nợ cho vay khách hàng tại ngày chốt, trước khấu trừ dự phòng khi nguồn xác định rõ.
+  synonyms_vi:
+  - dư nợ cho vay khách hàng
+  - tổng dư nợ
+  synonyms_en:
+  - gross customer loans
+  - loans to customers
+  - outstanding loan balance
+  time_basis: Tại thời điểm
+  comparability: Gross/net/chưa rõ, loại khách hàng, phạm vi sản phẩm và ngày chốt.
+  exclusions_and_review: Các cụm tổng dư nợ hoặc credit to customers cần kiểm tra phạm vi trước khi coi là
+    gross loans. Loại tài sản, dư nợ trái phiếu và số tiền giải ngân trong kỳ.
+  source_examples: HD01 p50, HD02 p51; FE02 p94, MC03 p48, MC04 p42 cần kiểm tra basis
+  matching_terms:
+  - loan book
+  - credit to customers
+  - dư nợ cho vay
+  - outstanding loans
+- id: disbursement
+  topic: disbursement
+  label_en: Disbursements
+  label_vi: Doanh số giải ngân
+  unit: VND bn
+  measure: flow
+  higher_is_better: true   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Tổng số tiền cho vay đã giải ngân trong một kỳ, theo danh mục nguồn nêu.
+  synonyms_vi:
+  - doanh số giải ngân
+  - tổng số tiền giải ngân
+  synonyms_en:
+  - total disbursements
+  - amount disbursed
+  time_basis: Trong kỳ
+  comparability: Khoảng thời gian, danh mục, đơn vị, cận trên/cận dưới và cách ghi gốc.
+  exclusions_and_review: Loại số khách hàng, số hợp đồng, hạn mức và số dư cuối kỳ.
+  source_examples: FE02 p32
+  matching_terms:
+  - disbursements
+  - giải ngân
+- id: disbursement_growth
+  topic: disbursement
+  label_en: Disbursement growth
+  label_vi: Tăng trưởng giải ngân
+  unit: '%'
+  measure: ratio
+  higher_is_better: true   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Tốc độ thay đổi doanh số giải ngân bằng tiền được nguồn công bố cho kỳ so sánh xác định.
+  synonyms_vi:
+  - tăng trưởng giải ngân
+  - doanh số giải ngân tăng/giảm
+  synonyms_en:
+  - disbursement growth
+  - total disbursements rose
+  time_basis: Thay đổi
+  comparability: Kỳ gốc, kỳ cuối, YoY/QoQ/YTD và xác nhận cơ sở là số tiền.
+  exclusions_and_review: Loại tăng số hợp đồng hoặc khách hàng. Giữ chờ duyệt nếu nguồn chưa nêu rõ cơ sở.
+  source_examples: FE02 p32, p94
+  matching_terms:
+  - total disbursements
+  - disbursements grew
+  - tăng giải ngân
+- id: provision_expense
+  topic: provisions
+  label_en: Provision expense
+  label_vi: Chi phí dự phòng rủi ro
+  unit: VND bn
+  measure: flow
+  higher_is_better: false   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Chi phí dự phòng rủi ro tín dụng được ghi nhận trong kỳ, theo phạm vi và cơ sở ròng/gộp của nguồn.
+  synonyms_vi:
+  - chi phí dự phòng rủi ro tín dụng
+  - chi phí dự phòng
+  synonyms_en:
+  - credit loss provision expense
+  - provision expenses
+  time_basis: Trong kỳ
+  comparability: Kỳ, cơ sở ròng/gộp, dấu hoàn nhập và phạm vi rủi ro.
+  exclusions_and_review: Loại số dư quỹ dự phòng, tỷ lệ bao phủ, tỷ lệ chi phí tín dụng và mô tả xu hướng thiếu
+    số tiền.
+  source_examples: FE01 p36 chỉ có diễn giải; MC02 p2 là tỷ lệ
+  matching_terms:
+  - provisioning costs
+  - credit costs
+  - credit risk provisions
+- id: write_offs
+  topic: writeoffs
+  label_en: Written-off balances
+  label_vi: Nợ đã xử lý rủi ro
+  unit: VND bn
+  measure: stock
+  higher_is_better: false   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Giá trị khoản nợ đã xử lý/xóa sổ được công bố bằng tiền. Ghi rõ số dư lũy kế tại ngày chốt hoặc
+    khoản xử lý phát sinh trong kỳ.
+  synonyms_vi:
+  - nợ đã xử lý rủi ro
+  - số dư nợ đã xử lý
+  - nợ xóa sổ
+  synonyms_en:
+  - written-off balances
+  - bad debts written off
+  - net charge-offs
+  time_basis: Tại thời điểm theo schema hiện tại
+  comparability: Tồn cuối kỳ hay phát sinh trong kỳ, gộp/ròng, có thu hồi hay không.
+  exclusions_and_review: Schema hiện tại khai báo stock. Giữ riêng dòng phát sinh để chủ dự án duyệt. Loại
+    tỷ lệ charge-off và thu nhập từ thu hồi nợ.
+  source_examples: MC02 p1 là tỷ lệ, HC01 p4 dùng cho nhận diện ngữ cảnh
+  matching_terms:
+  - write-off
+  - charge-offs
+  - nợ đã xử lý
+- id: pre_tax_profit
+  topic: profit
+  label_en: Pre-tax profit
+  label_vi: Lợi nhuận trước thuế
+  unit: VND bn
+  measure: flow
+  higher_is_better: true   # UI only: colour and wording of comparisons
+  status: draft
+  definition: Lãi hoặc lỗ trước thuế của pháp nhân hoặc phạm vi xác định trong kỳ.
+  synonyms_vi:
+  - lợi nhuận trước thuế
+  - lãi trước thuế
+  - lỗ trước thuế
+  synonyms_en:
+  - profit before tax
+  - pre-tax profit
+  - loss before tax
+  time_basis: Trong kỳ
+  comparability: Pháp nhân, kỳ quý/lũy kế/năm, giá trị có dấu và cận/làm tròn.
+  exclusions_and_review: Loại lợi nhuận sau thuế, ROA/ROE và đóng góp vào số hợp nhất nếu chưa chứng minh cùng
+    cơ sở.
+  source_examples: FE02 p32, FE03 p48, HD01 p50, HD02 p51
+  matching_terms:
+  - PBT
+  - before tax profit
+  - consolidated profit before tax
+  - profit after tax
+  - lợi nhuận sau thuế

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Intelligence: demo và pipeline</title>
+<meta name="claude:search" content="Tổng quan sản phẩm Market Intelligence: vấn đề, sáng kiến, tác dụng, bản tin, một lượt chạy, các bước tiếp theo, và sơ đồ pipeline của hệ thống Market Intelligence: từ tìm link, tải file, đọc text, chia đoạn, kiểm duyệt tài liệu đến hai nhánh AI trích số liệu và viết thẻ insight, rồi tự duyệt và đăng bản tin. Có phần minh họa bước tìm link: bốn nguồn link, web search của mô hình là gì, và ví dụ thật một câu tìm tin Home Credit với 5 link đi qua ngày đăng, lọc, chấm điểm, chọn. Có bộ đánh giá chất lượng: tỷ lệ câu trích và con số có trong nguồn, thẻ tiếng Việt, thẻ trùng, tin cũ, lượt gọi API thành công và thời gian phản hồi. Trang nền tối với một sơ đồ luồng lớn, các bước AI tô màu hồng, kèm bảng input/output và các điểm yếu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d8cde0;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3a2a42}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 64px}
+h1{font:300 clamp(32px,4.6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 12px;max-width:22ch}
+h2{font:600 24px/1.2 "Inter Tight",Inter,sans-serif;margin:48px 0 16px}
+p{max-width:70ch;color:var(--soft);margin:0 0 12px}
+.scroll{overflow-x:auto}
+figure{margin:24px 0 0}
+svg{display:block;width:100%;min-width:880px;height:auto;color:var(--ink)}
+figcaption{color:var(--soft);font-size:14px;margin-top:10px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--soft);margin-top:14px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:2px solid var(--dusk)}
+.key .ai::before{background:var(--rose);border-color:var(--rose)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.card{border-top:2px solid var(--rose);padding-top:14px}
+.card h3{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+.card dl{margin:0;display:grid;grid-template-columns:7em 1fr;gap:6px 10px;font-size:15px}
+.card dt{color:var(--dusk);font-weight:600}
+.card dd{margin:0;color:var(--soft)}
+code{font-size:.9em;color:var(--rose);overflow-wrap:anywhere}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+.figs b{display:block;font:300 40px/1 "Inter Tight",Inter,sans-serif}
+.figs span{font-size:14px;color:var(--soft)}
+ol{padding-left:1.2em;max-width:80ch}
+li{margin-bottom:10px;color:var(--soft)}
+li strong{color:var(--ink)}
+.note{font-size:13px;color:var(--dusk)}
+nav{display:flex;gap:18px;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:28px;font-size:14px}
+nav a{color:var(--soft);text-decoration:none;white-space:nowrap;padding:10px 0}nav a:hover,nav a:focus-visible{color:var(--rose)}
+@media(min-width:900px){nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:64px}
+.flow{display:grid;gap:0;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.step .t{font:300 28px/1 "Inter Tight",Inter,sans-serif}
+.step .bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;position:relative}
+.step .bar i{position:absolute;top:0;height:6px;background:var(--rose);border-radius:3px}
+.step h3{font:600 19px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.step .scr{font-size:14px;color:var(--dusk);margin:0 0 6px}
+.step .say{color:var(--soft);margin:0 0 8px;max-width:75ch}
+.step .pts{margin:0 0 10px;padding-left:20px;color:var(--soft);max-width:80ch}.step .pts li{margin:0 0 4px}.step .pts b{color:var(--ink)}
+.step .msg{border-left:3px solid var(--rose);padding-left:10px;color:var(--ink);font-weight:600;max-width:75ch}
+@media(max-width:600px){.step{grid-template-columns:1fr;gap:8px}}
+.check{list-style:none;padding:0}.check li{padding-left:28px;position:relative}.check li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:2px solid var(--dusk);border-radius:4px}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.next div{border-top:2px solid var(--dusk);padding-top:12px}.next div.ask{border-color:var(--rose)}
+.next h3{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 4px}.next p{font-size:14px;color:var(--dusk);margin:0 0 8px}
+.next ul{padding-left:1.1em;margin:0}.next li{font-size:15px;margin-bottom:8px}
+h3.grp{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:28px 0 4px}
+table.score{width:100%;min-width:760px;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.score th:nth-child(1){width:42%}.score th:nth-child(2){width:26%}.score th:nth-child(3){width:15%}.score th:nth-child(4){width:17%}
+.score th{text-align:left;font-weight:600;color:var(--dusk);font-size:13px;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+.score td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+.score td:first-child{color:var(--ink)}
+.score td.v{color:var(--ink);font-variant-numeric:tabular-nums}
+.score small{display:block;color:var(--dusk);font-size:13px;margin-top:3px}
+pre{background:#241629;border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.5;color:var(--soft);overflow-x:auto;max-width:100%}
+table.trace{width:100%;min-width:900px;border-collapse:collapse;font-size:14px}
+.trace th{text-align:left;font-weight:600;color:var(--dusk);font-size:13px;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+.trace td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+.trace td:first-child{color:var(--rose);font-weight:600;width:2em}.trace td:nth-child(5){width:24%}
+.trace td:nth-child(2){width:26%}.trace .res{font-weight:600}.trace .res.ok{color:var(--ink)}.trace .res.fix{color:var(--rose)}
+.trace td.v{color:var(--ink);font-variant-numeric:tabular-nums}.trace small{display:block;color:var(--dusk);font-size:12px;margin-top:3px}
+.cost th:nth-child(1){width:46%}.cost th:nth-child(2){width:16%}.cost th:nth-child(3){width:19%}.cost th:nth-child(4){width:19%}
+.calc{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:8px}
+.calc label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--dusk)}
+.calc input{background:#241629;border:1px solid var(--dusk);border-radius:6px;color:var(--ink);font:15px Inter,sans-serif;padding:8px 10px;width:12em}
+.calc input:focus-visible{outline:2px solid var(--rose);outline-offset:1px}
+.calc output{flex-basis:100%;color:var(--soft);font-size:15px}.calc output b{color:var(--ink)}
+.levers{max-width:80ch;margin-top:14px}
+.st{white-space:nowrap;font-weight:600}.st.ok{color:var(--ink)}.st.fix{color:var(--rose)}.st.info{color:var(--dusk);font-weight:400}
+</style>
+</head>
+<body>
+<main>
+<h1>Market Intelligence</h1>
+<nav class="scroll"><a href="#flow">Tổng quan</a><a href="#pipeline">Pipeline</a><a href="#ai">Ba chỗ AI</a><a href="#tim-link">Tìm link</a><a href="#so-lieu">Lượt #16</a><a href="#danh-gia">Đánh giá</a><a href="#han-che">Hạn chế</a><a href="#next-step">Next step</a></nav>
+
+<div class="flow" id="flow"></div>
+
+<h2 id="pipeline">Pipeline: AI chỉ đề xuất ở 3 điểm, luật kiểm tra quyết định cái gì lên bản tin</h2>
+<p>Đọc file, OCR, chia đoạn và lọc đều chạy bằng code. AI được gọi để tìm link, trích số liệu và viết thẻ insight. Mỗi kết quả của AI phải trỏ về một câu trích có thật trong tài liệu gốc thì mới đi tiếp.</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 560" role="img" aria-label="Pipeline: tìm link, chọn, tải, đọc text, chia đoạn, validation; tài liệu được chấp nhận tách thành nhánh số liệu (lọc, AI trích số, kiểm tra luật) và nhánh insight (gom lô, AI viết thẻ, kiểm câu trích); hai nhánh gặp ở tự duyệt rồi ra latest.json, make_site, GitLab Pages và dashboard.">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f7aa8"/></marker>
+</defs>
+<g font-family="Inter,system-ui,sans-serif" text-anchor="middle">
+<!-- row labels -->
+<g font-size="12" fill="#8f7aa8" text-anchor="start">
+<text x="20" y="28">1 · THU THẬP VÀ ĐỌC</text>
+<text x="110" y="200">2a · Nhánh số liệu</text>
+<text x="110" y="320">2b · Nhánh insight</text>
+<text x="110" y="462">3 · Đăng bản tin</text>
+</g>
+<!-- edges row A -->
+<g stroke="#8f7aa8" stroke-width="2" fill="none" marker-end="url(#ar)">
+<path d="M195 78H213"/><path d="M390 78H408"/><path d="M585 78H603"/><path d="M780 78H798"/><path d="M975 78H993"/>
+<path d="M1082 116V160H60V248H108"/><path d="M60 248V368H108"/>
+<path d="M320 248H368"/><path d="M580 248H628"/>
+<path d="M320 368H368"/><path d="M580 368H628"/>
+<path d="M840 248H870V280H898"/><path d="M840 368H870V328H898"/>
+<path d="M1000 356V432H215V468"/>
+<path d="M320 508H368"/><path d="M580 508H628"/><path d="M840 508H888"/>
+</g>
+<g font-size="12" fill="#d8cde0">
+<text x="600" y="152">chỉ tài liệu ACCEPT</text>
+<text x="600" y="424">đã duyệt + chờ duyệt</text>
+</g>
+</g>
+<g id="nodes" font-family="Inter,system-ui,sans-serif" text-anchor="middle"></g>
+</svg>
+</div>
+<figcaption>Đọc từ trái sang phải, rồi xuống dưới. Ô hồng là lượt gọi AI; ô viền tím là code thuần.</figcaption>
+<div class="key"><span class="ai">Gọi AI (gpt-6-luna qua gateway)</span><span>Code / luật, không dùng AI</span></div>
+</figure>
+
+<h2 id="ai">Ba chỗ AI được gọi</h2>
+<div class="cols" id="ai-cards"></div>
+
+<h2 id="tim-link">Tìm link: một lượt đi qua những bước nào</h2>
+<p>Mỗi lượt (3 ngày/lần) gom link từ 4 nguồn. Chỉ một nguồn dùng AI. Mọi bước sau đó, từ đọc ngày đăng, lọc, chấm điểm đến chọn, đều là luật cố định, nên cùng một danh sách link luôn cho cùng kết quả.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 340" role="img" aria-label="Bốn nguồn link: trang gốc báo cáo, trang tin theo dõi, AI web search và backlog lượt trước, gộp lại; rồi đọc ngày đăng, lọc, chấm điểm, chọn theo suất; link không được chọn quay về backlog.">
+<g font-family="Inter,system-ui,sans-serif">
+<g stroke="#8f7aa8" stroke-width="2" fill="none" marker-end="url(#ar)">
+<path d="M250 50H275V158H298"/><path d="M250 125H275V158"/><path d="M250 200H275V172H298"/><path d="M250 275H275V172"/>
+<path d="M450 165H478"/><path d="M630 165H658"/><path d="M830 165H858"/><path d="M1010 165H1038"/>
+<path d="M1112 198V322H135V307" stroke-dasharray="5 4"/>
+</g>
+<g font-size="12" fill="#d8cde0" text-anchor="middle">
+<text x="620" y="316">link chưa được chọn quay về backlog, chấm lại ở lượt sau</text>
+<text x="1112" y="118">được chọn → tải về, đọc</text>
+</g>
+<g id="src-nodes" text-anchor="middle"></g>
+</g>
+</svg>
+</div>
+<figcaption>Ô hồng là bước gọi AI; các ô còn lại là code. Mỗi lượt hiện đọc 2 tài liệu: 1 tin và 1 báo cáo.</figcaption>
+</figure>
+
+<h3 class="grp">Web search ở đây là gì</h3>
+<p>Đây là công cụ tìm kiếm có sẵn của mô hình, giống khi bật "tìm trên web" trong ChatGPT. Hệ thống gửi một câu tìm đến gateway (endpoint <code>/responses</code>, kèm <code>tools: [{"type": "web_search"}]</code>). Mô hình <code>gpt-6-luna</code> tự gõ truy vấn vào máy tìm kiếm của nhà cung cấp, đọc các trang tìm được, rồi viết câu trả lời có trích dẫn nguồn.</p>
+<p>Hệ thống bỏ phần chữ AI viết và chỉ lấy các URL trong trích dẫn (<code>url_citation</code>), vì đó là trang mà công cụ thực sự đã mở. Hệ thống không chọn được máy tìm kiếm phía sau, không xem được chỉ mục, và hai lần tìm cùng một câu có thể ra kết quả khác nhau. Vì vậy kết quả được lưu cache theo câu tìm, và việc chọn link do luật cố định quyết định chứ không do AI.</p>
+<div class="figs" id="ws-figs"></div>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 150" role="img" aria-label="Bên trong bước web search: code ghép câu tìm, gửi gateway, mô hình tự tìm trên máy tìm kiếm của nhà cung cấp nhiều vòng, trả câu trả lời có url_citation, code chỉ lấy các URL trích dẫn.">
+<g font-family="Inter,system-ui,sans-serif">
+<g stroke="#8f7aa8" stroke-width="2" fill="none" marker-end="url(#ar)">
+<path d="M216 78H260"/><path d="M458 70H502"/><path d="M504 88H460"/><path d="M700 78H744"/><path d="M942 78H986"/>
+</g>
+<text x="602" y="138" font-size="12" fill="#d8cde0" text-anchor="middle">tự tìm, đọc, tìm tiếp nhiều vòng</text>
+<g id="ws-nodes" text-anchor="middle"></g>
+</g>
+</svg>
+</div>
+</figure>
+
+<h3 class="grp">Ví dụ thật: câu tìm tin Home Credit, lượt sáng 13/12/2026</h3>
+<p>Câu tìm số 2/10 do code ghép (ngày bắt đầu là hôm nay trừ 6 ngày):</p>
+<pre>POST https://&lt;gateway&gt;/v1/responses
+{ "model": "gpt-6-luna",
+  "tools": [{"type": "web_search"}],
+  "input": "Tin tức Home Credit Vietnam từ ngày 07/12/2026 đến ngày 13/12/2026: lợi nhuận, nợ xấu,
+            giải ngân, sản phẩm mới, hợp tác, nhân sự. Chỉ lấy bài báo, thông cáo báo chí đăng trong
+            khoảng thời gian trên, ưu tiên báo tiếng Việt (CafeF, VnExpress, VietnamBiz...).
+            Không lấy bài cũ hơn mốc ngày. Ghi rõ ngày đăng từng bài và trích dẫn URL nguồn." }</pre>
+<p>AI trích dẫn 5 link. Đây là đường đi của từng link qua các bước:</p>
+<div class="scroll"><table class="trace" id="trace"></table></div>
+<p class="note" style="margin-top:14px">Điểm chấm lại bằng code hiện tại. Link (e) từng được 7 điểm ở lượt trước khi có luật chặn trang chép bài. Lượt này lộ ra 2 việc nên sửa: thêm vnba.org.vn vào danh sách báo uy tín, và lấy ngày đăng từ nội dung bài trên homecredit.vn.</p>
+
+<h2 id="so-lieu">Lượt chạy gần nhất (#16)</h2>
+<div class="figs" id="figs"></div>
+<p class="note">Lượt d6f9c2d8 ngày 12/12/2026, chạy trên dữ liệu thật, mất 3 phút 45 giây.</p>
+
+<h2 id="danh-gia">Bộ đánh giá chất lượng</h2>
+<p>Chấm tự động bằng <code>python -m mi.eval.scorecard</code>, không gọi AI. Số ngày 13/12/2026.</p>
+<div class="figs" id="score-figs"></div>
+<div id="score"></div>
+
+<h3 class="grp" id="chi-phi">Chi phí API <span class="note">· lượt chạy định kỳ 3 ngày/lần, mỗi lượt đọc 2 tài liệu mới</span></h3>
+<p>Token đo từ 21 lượt gọi AI thật. Số lượt gọi mỗi lượt chạy lấy từ 6 lượt chạy gần nhất. Riêng số liệu cho bước trích số liệu là ước tính từ kích thước prompt, vì lần đo chưa gặp lượt gọi nào của bước này.</p>
+<div class="figs" id="cost-figs"></div>
+<div class="scroll"><table class="score cost" id="cost"></table></div>
+<div class="calc">
+<label>Giá token vào <input id="p-in" type="number" min="0" step="0.01" inputmode="decimal" placeholder="USD / 1 triệu"></label>
+<label>Giá token ra <input id="p-out" type="number" min="0" step="0.01" inputmode="decimal" placeholder="USD / 1 triệu"></label>
+<label>Phí mỗi lượt tìm web (nếu gateway có tính) <input id="p-ws" type="number" min="0" step="0.001" inputmode="decimal" placeholder="USD / lượt"></label>
+<output id="p-res" aria-live="polite">Nhập giá của gateway để tính tiền mỗi lượt và mỗi tháng.</output>
+</div>
+<p class="note" style="margin-top:10px">Chưa có bảng giá của <code>gpt-6-luna</code> qua gateway: <code>monthly_budget_usd</code> trong cấu hình vẫn là TBD. Giá token của mô hình thường không gồm phí công cụ tìm web; nếu gateway tính riêng thì nhập vào ô thứ ba.</p>
+<ul class="levers" id="levers"></ul>
+<p class="note" style="margin-top:14px">Chưa đo: độ phủ (recall), cần duyệt bộ nhãn chuẩn trong <code>eval/golden/REVIEW.md</code>.</p>
+
+<h2 id="han-che">Chỗ còn yếu</h2>
+<ol id="weak"></ol>
+
+<h2 id="next-step">Next step</h2>
+<div class="next" id="next"></div>
+</main>
+<script>
+{
+const N=[
+ [20,40,'Tìm link','web_search + trang theo dõi',1],
+ [215,40,'Chấm điểm & chọn','độ mới · host · trùng lặp'],
+ [410,40,'Tải file','fetcher · sha256'],
+ [605,40,'Đọc text','PDF · HTML · OCR Tesseract'],
+ [800,40,'Chia đoạn','trang · bảng · công ty'],
+ [995,40,'Validation','ACCEPT / HOLD / REJECT'],
+ [110,210,'Lọc đoạn có số','≤ 40 đoạn / tài liệu'],
+ [370,210,'Trích số liệu','1 đoạn = 1 lượt gọi',1],
+ [630,210,'Kiểm tra luật','quote · đơn vị · kỳ · định nghĩa'],
+ [110,330,'Gom lô đoạn','≤ 16 đoạn · ~18k ký tự'],
+ [370,330,'Viết thẻ insight','≤ 6 thẻ / lô',1],
+ [630,330,'Kiểm câu trích','validate + locate'],
+ [900,250,'Tự duyệt','Candidate · trang · sha256',0,200,106],
+ [110,470,'Gold · latest.json','export + dashboard.py'],
+ [370,470,'make_site','bỏ nguồn không miễn phí'],
+ [630,470,'GitLab Pages','commit + push tự động'],
+ [890,470,'Dashboard','market-intelligence.html']
+];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+document.getElementById('nodes').innerHTML=N.map(([x,y,t,s,ai,w,h])=>{
+ w=w||(y===40?175:210);h=h||76;const cx=x+w/2,cy=y+h/2;
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${ai?'#ff8fa3':'#241629'}" stroke="${ai?'#ff8fa3':'#8f7aa8'}" stroke-width="2"/>`+
+ `<text x="${cx}" y="${cy-4}" font-size="15" font-weight="600" fill="${ai?'#1a0f1f':'#fff'}">${esc(t)}</text>`+
+ `<text x="${cx}" y="${cy+16}" font-size="12" fill="${ai?'#3a1a2a':'#d8cde0'}">${esc(s)}</text>`;
+}).join('');
+
+const AI=[
+ ['AI #1 · Tìm link','researcher.py → llm.search_web',
+  'Truy vấn theo công ty: tin tiếng Việt có khoảng ngày, báo cáo gốc (BCTN, BCTC, xếp hạng).',
+  'Danh sách URL + tiêu đề.',
+  'Chỉ giữ URL có trong <code>url_citation</code> của công cụ tìm kiếm, nên AI không bịa được link. Sau đó code chấm điểm và chọn.'],
+ ['AI #2 · Trích số liệu','mapping/extract_figures.py · mapping.figures.v1',
+  'Một đoạn (kèm hàng/cột/đơn vị của bảng), danh sách công ty và 9 chỉ tiêu ứng viên, gợi ý kỳ.',
+  'Giá trị, đơn vị, quote nguyên văn, kỳ + bằng chứng kỳ, cơ sở so sánh; tối đa 3 chỉ số ngoài danh mục.',
+  'verify/checks.py kiểm lại từng số. Thiếu bất kỳ điều kiện nào thì vào Review kèm lý do.'],
+ ['AI #3 · Viết thẻ insight','research_insights.py · research-prompt-v1',
+  'Lô ≤ 16 đoạn, chọn cân bằng giữa chỉ tiêu đã biết, diễn biến (sản phẩm, hợp tác…) và công ty cho vay mới.',
+  'Thẻ tiếng Việt: tiêu đề, tóm tắt, một câu trích nguyên văn, công ty, kỳ.',
+  'locate() tìm lại câu trích trong text gốc; không thấy thì loại. Đổi luật thì kiểm lại từ câu trả lời đã lưu, không gọi AI.']
+];
+const box=(x,y,w,h,t,s,ai,ext)=>{const cx=x+w/2,cy=y+h/2;
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${ai?'#ff8fa3':'#241629'}" stroke="${ai?'#ff8fa3':'#8f7aa8'}" stroke-width="2"${ext?' stroke-dasharray="6 4"':''}/>`+
+ `<text x="${cx}" y="${cy-4}" font-size="15" font-weight="600" fill="${ai?'#1a0f1f':'#fff'}">${esc(t)}</text>`+
+ `<text x="${cx}" y="${cy+16}" font-size="12" fill="${ai?'#3a1a2a':'#d8cde0'}">${esc(s)}</text>`;};
+document.getElementById('src-nodes').innerHTML=[
+ [20,20,230,60,'Trang gốc báo cáo','7 trang · lấy link PDF'],
+ [20,95,230,60,'Trang tin theo dõi','18 trang · CafeF, tctd, SBV…'],
+ [20,170,230,60,'AI web search','10 câu tìm / lượt',1],
+ [20,245,230,60,'Backlog lượt trước','tin 7 ngày · báo cáo 90 ngày'],
+ [300,132,150,66,'Gộp link','bỏ trùng URL'],
+ [480,132,150,66,'Ngày đăng','metadata / URL'],
+ [660,132,170,66,'Lọc','cũ > 6 ngày · đã đọc · trùng'],
+ [860,132,150,66,'Chấm điểm','luật cố định'],
+ [1040,132,145,66,'Chọn theo suất','1 tin + 1 báo cáo']
+].map(a=>box(...a)).join('');
+document.getElementById('ws-nodes').innerHTML=[
+ [20,40,196,76,'Code ghép câu tìm','công ty + khoảng ngày'],
+ [262,40,196,76,'Gateway /responses','gpt-6-luna + web_search',1],
+ [504,40,196,76,'Máy tìm kiếm','của nhà cung cấp mô hình',0,1],
+ [746,40,196,76,'Câu trả lời','đoạn văn + url_citation',1],
+ [988,40,196,76,'Code lấy URL','chỉ link trích dẫn · cache']
+].map(a=>box(...a)).join('');
+document.getElementById('ws-figs').innerHTML=[['10','câu tìm mỗi lượt'],['26 s','mỗi câu (trung vị)'],['~30k','token đầu vào mỗi câu'],['0','link AI tự viết được giữ']]
+ .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+const T=[
+ ['a','homecredit.vn/tin-tuc/…vinh-danh-tu-visa…','Không tìm được','Qua','4','không rõ ngày −2 · trang theo dõi +2 · có tên +2 · công ty chính +1 · “tăng trưởng” +1','Nằm backlog đến 16/12',''],
+ ['b','vnba.org.vn/en/…earns-recognition…','08/12','Qua','5','mới 5 ngày +2 · có tên +2 · công ty chính +1','Nằm backlog',''],
+ ['c','tuoitre.vn/cmo-home-credit-viet-nam…','09/12','Đã đọc ở lượt 12/12','8','mới +2 · báo uy tín +2 · có tên +2 · “tăng trưởng” +1 · công ty chính +1','Đã thành tài liệu → thẻ “CMO Home Credit nhấn mạnh trải nghiệm xuyên suốt và niềm tin”','ok'],
+ ['d','vnba.org.vn/vi/…visa-vinh-danh…','10/12','Qua','6','mới 3 ngày +3 · có tên +2 · công ty chính +1','Nằm backlog, chấm lại lượt sau',''],
+ ['e','vimob.sbs/vn-vi/vnexpress/…','10/12','Trang lạ chép bài VnExpress','−10','luật chặn bản sao','Loại','fix']
+];
+document.getElementById('trace').innerHTML='<thead><tr><th></th><th>Link AI trích dẫn</th><th>Ngày đăng</th><th>Lọc</th><th>Điểm</th><th>Kết quả</th></tr></thead><tbody>'+
+ T.map(([k,u,d,f,s,why,r,c])=>`<tr><td>${k}</td><td><code>${u}</code></td><td>${d}</td><td>${f}</td><td class="v">${s}<small>${why}</small></td><td class="${c?'res '+c:''}">${r}</td></tr>`).join('')+'</tbody>';
+document.getElementById('ai-cards').innerHTML=AI.map(([t,f,i,o,g])=>`<div class="card"><h3>${t}</h3><dl><dt>File</dt><dd><code>${f}</code></dd><dt>Input</dt><dd>${i}</dd><dt>Output</dt><dd>${o}</dd><dt>Chốt chặn</dt><dd>${g}</dd></dl></div>`).join('');
+
+const F=[['260','link tìm được'],['86','link tin cũ bị loại'],['+2','tài liệu mới vào kho'],['15','số liệu chờ duyệt'],['13','thẻ insight'],['49','lô insight cũ chưa đọc lại']];
+document.getElementById('figs').innerHTML=F.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+
+// Scorecard of 13/12/2026 (mi.eval.scorecard). Status: ok = meets target, fix = below target, info = no target.
+const SF=[['100%','câu trích và con số có trong nguồn'],['88%','đề xuất của AI qua kiểm tra'],['100%','lượt gọi API thành công'],['7 s','trung vị một lượt AI viết thẻ']];
+document.getElementById('score-figs').innerHTML=SF.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+const SC=[
+ ['Chất lượng','105 thẻ đang có',[
+  ['Đúng nguồn: câu trích và con số có trong tài liệu gốc','105/105 · 100%','≥ 95%','ok'],
+  ['Đề xuất của AI qua luật kiểm tra','105/119 · 88%','≥ 70%','ok','Bị loại chủ yếu vì công ty không có trong đoạn.'],
+  ['Thẻ trùng nhau','18/105 · 17%','≤ 5%','fix','Chưa gộp các thẻ cùng một sự kiện.'],
+  ['Tin cũ khi vào hệ thống (quá 6 ngày)','13/43 · 30%','≤ 10%','fix','Phần lớn là bài đăng 2024–2025 vào kho trước khi có bộ lọc ngày đăng.']]],
+ ['Vận hành','21 lượt gọi AI thật · 5 lượt chạy gần nhất',[
+  ['Lượt gọi API thành công','21/21 · 100%','≥ 98%','ok'],
+  ['Latency một lượt AI viết thẻ (p50 / p95)','7,1 s / 27,1 s','≤ 30 s','ok'],
+  ['Thời gian một lượt chạy (trung vị / chậm nhất)','83 s / 308 s','≤ 5 phút','ok','Lượt chậm nhất do đọc một PDF báo cáo tài chính gần 2.000 đoạn.'],
+  ['Token mỗi lượt AI viết thẻ','≈ 3.900 vào · ≈ 620 ra','theo dõi','info','Tìm web tốn khoảng 29.600 token mỗi lượt. Xem phần chi phí bên dưới.']]]
+];
+// API cost: tokens measured in llm_calls.jsonl (21 calls); calls per run from the last 6 live runs.
+const CT=[ // task, calls/run, in/call, out/call, basis
+ ['Tìm web (AI web search)',10,29600,1100,'đo 3 lượt · 4 công ty × 2 câu + 2 câu thị trường; cache 6 giờ nên lượt 3 ngày/lần luôn tìm mới'],
+ ['Viết thẻ insight',4,3900,620,'đo 18 lượt · 2–5 lô mới mỗi lượt chạy'],
+ ['Trích số liệu',4,1600,450,'ước tính · 0–17 đoạn mỗi lượt chạy, trung bình ≈4']
+];
+const RUNS=10, nf=n=>Math.round(n).toLocaleString('vi-VN');
+const tin=CT.reduce((s,r)=>s+r[1]*r[2],0), tout=CT.reduce((s,r)=>s+r[1]*r[3],0), calls=CT.reduce((s,r)=>s+r[1],0);
+document.getElementById('cost-figs').innerHTML=[[String(calls),'lượt gọi AI mỗi lượt chạy'],['≈'+Math.round(tin/1000)+'k','token vào mỗi lượt chạy'],['≈'+(tin*RUNS/1e6).toFixed(1).replace('.',',')+' tr','token vào mỗi tháng (10 lượt)'],[Math.round(CT[0][1]*CT[0][2]/tin*100)+'%','token vào nằm ở bước tìm web']]
+ .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+document.getElementById('cost').innerHTML='<thead><tr><th>Bước gọi AI</th><th>Lượt gọi / lượt chạy</th><th>Token vào / ra mỗi lượt gọi</th><th>Token vào / ra mỗi lượt chạy</th></tr></thead><tbody>'+
+ CT.map(([n,c,i,o,b])=>`<tr><td>${n}<small>${b}</small></td><td class="v">${c}</td><td class="v">${nf(i)} / ${nf(o)}</td><td class="v">${nf(c*i)} / ${nf(c*o)}</td></tr>`).join('')+
+ `<tr><td><b>Cộng một lượt chạy</b></td><td class="v"><b>${calls}</b></td><td></td><td class="v"><b>${nf(tin)} / ${nf(tout)}</b></td></tr>`+
+ `<tr><td><b>Một tháng (10 lượt)</b></td><td class="v"><b>${calls*RUNS}</b></td><td></td><td class="v"><b>${nf(tin*RUNS)} / ${nf(tout*RUNS)}</b></td></tr></tbody>`;
+const usd=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const calc=()=>{const g=id=>parseFloat(document.getElementById(id).value),pi=g('p-in'),po=g('p-out'),pw=g('p-ws')||0,el=document.getElementById('p-res');
+ if(!(pi>=0&&po>=0)){el.textContent='Nhập giá của gateway để tính tiền mỗi lượt và mỗi tháng.';return}
+ const run=tin/1e6*pi+tout/1e6*po+CT[0][1]*pw;
+ el.innerHTML=`Mỗi lượt chạy ≈ <b>${usd(run)}</b> · mỗi tháng ≈ <b>${usd(run*RUNS)}</b> · đọc lại 49 lô cũ (một lần) ≈ <b>${usd(49*(3900/1e6*pi+620/1e6*po))}</b>`;};
+['p-in','p-out','p-ws'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+document.getElementById('levers').innerHTML=[
+ '<strong>Tìm báo cáo thưa hơn:</strong> 4/10 câu tìm là câu tìm báo cáo năm, mà báo cáo ít khi đổi trong 3 ngày. Tìm báo cáo 30 ngày/lần thì giảm khoảng một phần ba token mỗi tháng.',
+ '<strong>Tăng tài liệu mỗi lượt</strong> (<code>DOCUMENTS_PER_RUN</code> 2 → 4) chỉ tăng khoảng 7% token, vì phần lớn chi phí là tìm web chứ không phải đọc tài liệu.',
+ '<strong>Công ty mới do AI phát hiện</strong> mỗi công ty thêm 2 câu tìm, khoảng +59k token mỗi lượt. Tối đa 4 công ty, tức khoảng +75%.',
+ '<strong>Chi phí một lần:</strong> đọc lại 49 lô insight cũ khoảng 190k token vào và 30k token ra.'
+].map(t=>`<li>${t}</li>`).join('');
+const ST={ok:'✓ Đạt',fix:'▲ Cần sửa',info:'Theo dõi'};
+document.getElementById('score').innerHTML=SC.map(([h,sub,rows])=>`<h3 class="grp">${h} <span class="note">· ${sub}</span></h3><div class="scroll"><table class="score"><thead><tr><th>Chỉ số</th><th>Kết quả</th><th>Mục tiêu</th><th>Trạng thái</th></tr></thead><tbody>${rows.map(([n,v,t,s,d])=>`<tr><td>${n}${d?`<small>${d}</small>`:''}</td><td class="v">${v}</td><td>${t}</td><td><span class="st ${s}">${ST[s]}</span></td></tr>`).join('')}</tbody></table></div>`).join('');
+
+const W=[
+ ['Trích số chỉ nhìn một đoạn.','Tiêu đề bảng và kỳ của cột nằm ở đoạn khác, nên nhiều số rơi vào Review vì thiếu kỳ hoặc đơn vị.'],
+ ['Insight không gộp theo sự kiện.','Tuổi Trẻ và Thanh Niên đưa cùng một tin thì ra hai thẻ.'],
+ ['Thẻ từ nguồn tiếng Anh vẫn viết bằng tiếng Anh.','16/105 thẻ; prompt chưa bắt buộc tiếng Việt.'],
+ ['Gán công ty dựa vào khớp tên.','Báo cáo SSI về VPBank bị gắn FE CREDIT dù 13/14 số là của VPBank.'],
+ ['Prompt và luật nằm cứng trong code.','Muốn chỉnh phải sửa file Python.'],
+ ['Chưa đo được độ phủ.','Bộ chấm tự động đã đo độ đúng nguồn, ngôn ngữ, trùng lặp, độ mới và API; độ phủ cần nhãn trong eval/golden/REVIEW.md, hiện vẫn là bản nháp.']
+];
+const FL=[
+ ['Vấn đề',[
+  'Theo dõi FE CREDIT, HD SAISON, Mcredit (Home Credit làm mốc) đang làm tay.',
+  'Nguồn rải rác: báo tin tức, báo cáo thường niên, BCTC, báo cáo xếp hạng, trang Ngân hàng Nhà nước, trang công ty.',
+  '<b>Tốn công:</b> mở từng trang, đọc PDF hàng trăm trang để lấy vài con số.',
+  '<b>Dễ sót:</b> tin ra hằng ngày, ví dụ tin HD SAISON bị Thanh tra NHNN chỉ ra loạt tồn tại.',
+  '<b>Khó kiểm lại:</b> con số trong slide, email thường không ghi lấy từ file nào, trang nào.'],
+  'Tốn công, dễ sót, không truy được nguồn.'],
+ ['Sáng kiến',[
+  'Hệ thống tự chạy 3 ngày một lần: tìm nguồn → tải → đọc → AI trích số liệu và viết nhận định → luật kiểm chứng → tự đăng bản tin lên GitLab Pages.',
+  '<b>Chỉ nguồn công khai:</b> nguồn trả phí (FiinGroup) bị chặn trong cấu hình; dữ liệu nội bộ không bao giờ gửi lên AI.',
+  '<b>AI chỉ đề xuất ở 3 chỗ:</b> tìm link, trích số liệu, viết thẻ nhận định. Mọi bước khác là luật cố định, cùng đầu vào cho cùng kết quả.',
+  '<b>Truy được nguồn:</b> không có câu trích có thật, đúng trang, đúng mã file thì không lên bản tin.'],
+  'Nhanh như AI, kiểm chứng được như người làm.'],
+ ['Tác dụng',[
+  '<b>Tiết kiệm thời gian:</b> máy tìm và đọc, người chỉ đọc bản tin và duyệt chỗ máy chưa chắc.',
+  '<b>Không sót tin:</b> mỗi lượt quét khoảng 300 link từ 18 trang tin, 7 trang báo cáo và 10 câu tìm web; link chưa đọc được giữ lại để chấm lượt sau.',
+  '<b>Kiểm chứng được:</b> bấm vào là thấy câu gốc và link bài gốc.',
+  '<b>Chi phí thấp, đoán trước được:</b> khoảng 18 lượt gọi AI mỗi lượt chạy; tài liệu đã đọc không đọc lại.'],
+  ''],
+ ['Bản tin',[
+  'Bài mới của mỗi lượt lên đầu, có nhãn Mới.',
+  'Mỗi bài ghi nguồn, <b>ngày đăng</b> và <b>ngày hệ thống thu thập về</b>: biết tin được phát hiện nhanh đến đâu.',
+  'Ví dụ thẻ “HD SAISON đạt 804 tỷ lợi nhuận trước thuế nửa đầu 2026, tăng 13,4%”: đã qua kiểm tra, kèm câu trích nguyên văn và link bài gốc.',
+  'Cùng bài có thẻ giải ngân: hơn 19.300 tỷ, tăng 34,6%.',
+  'Con số 804 tỷ ở dạng số liệu vẫn <b>chờ duyệt</b> vì luật chưa đủ chắc về kỳ và định nghĩa: thà để người xem còn hơn đưa số sai vào bảng so sánh.',
+  'Tab Nguồn và dữ liệu: đọc từ đâu, bao nhiêu link; nút Theo dõi / Bỏ qua cho công ty, chỉ tiêu mới AI phát hiện.'],
+  'Câu nào trên bản tin cũng bấm về được nguồn.'],
+ ['Một lượt chạy',[
+  'Một lệnh duy nhất, lịch tự động gọi 3 ngày một lần lúc 06:00.',
+  'Log chia 7 bước: thu thập nguồn, tải và đọc, AI trích số và kiểm chứng, AI viết thẻ, tự duyệt và lưu Gold, dựng bản tin, đăng GitLab.',
+  'Mỗi link có dòng riêng: tìm được, điểm chấm, nguồn bị chặn (ví dụ FiinGroup).',
+  'Cuối log là bảng tóm tắt lượt: số link, tài liệu, số liệu mới, thẻ mới, số bản tin, commit GitLab, các dòng cần xem.',
+  'Lượt #24 (13/12): 302 link, chọn 2 tài liệu (bài HD SAISON, báo cáo VIS Rating), 3 số liệu mới, 8 thẻ tự duyệt, tự đẩy lên GitLab, 2 phút 23 giây.'],
+  'Từ thu thập tới đăng bản tin, không cần người bấm.']
+];
+document.getElementById('flow').innerHTML=FL.map(([h,pts,m],i)=>`<div class="step"><div class="t">${String(i+1).padStart(2,'0')}</div><div><h3>${h}</h3><ul class="pts">${pts.map(x=>`<li>${x}</li>`).join('')}</ul>${m?`<div class="msg">${m}</div>`:''}</div></div>`).join('');
+
+const NX=[
+ ['Ngắn hạn','2–4 tuần',['Sửa 2 chỉ số chưa đạt: gộp thẻ trùng, không viết thẻ cho tin cũ hơn cửa sổ ngày. Bắt buộc viết thẻ bằng tiếng Việt.','Chạy tự động theo lịch 3 ngày một lần (đã có chế độ <code>--once</code>, chỉ cần bộ lập lịch).','Duyệt bộ nhãn chuẩn khoảng 30 tài liệu để đo được độ chính xác.','Gộp tin trùng thành một sự kiện; gán đúng công ty (VPBank khác FE CREDIT).','Bỏ giới hạn 64 đoạn và 6 thẻ; đưa prompt ra file cấu hình.']],
+ ['Trung hạn','1–2 tháng',['Dùng embedding để gộp sự kiện và tìm đoạn theo chỉ tiêu.','Trích số kèm ngữ cảnh bảng để giảm số liệu chờ duyệt.','Thêm nguồn: trang nhà đầu tư của các công ty, Ngân hàng Nhà nước, HNX.','Duyệt nội dung ngay trên giao diện.']],
+ ['Dài hạn','',['Chuyển lên hạ tầng công ty (gói Hadoop đã chuẩn bị, chưa chạy thử lại).','Hỏi đáp trên toàn bộ kho tài liệu.','Mở rộng cho thêm người dùng.']],
+ ['Cần quyết định','',['Quyền dùng dữ liệu FiinGroup (hiện để ngoài hệ thống).','Ngân sách AI hằng tháng (chưa đặt).','Ai duyệt nội dung trước khi phát hành.','Chạy lịch tự động ở đâu.'],1]
+];
+document.getElementById('next').innerHTML=NX.map(([h,p,l,a])=>`<div${a?' class="ask"':''}><h3>${h}</h3>${p?`<p>${p}</p>`:''}<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+document.getElementById('weak').innerHTML=W.map(([a,b])=>`<li><strong>${a}</strong> ${b}</li>`).join('');
+}
+</script>
+</body>
+</html>

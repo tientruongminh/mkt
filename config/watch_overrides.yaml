@@ -1,0 +1,16 @@
+# Managed by the "Đề xuất theo dõi" buttons in the bulletin (Nguồn & dữ liệu tab).
+# Merged on top of entities.yaml and indicators.yaml. Remove an entry to undo it.
+entities:
+- id: shbf
+  active: true
+  tier: 2
+indicators: []
+topics: []
+followed:
+- key: company:shbf
+  kind: company
+  id: shbf
+  name: SHB Finance
+  group: other
+  at: '2026-12-20T17:10:12+00:00'
+dismissed: []

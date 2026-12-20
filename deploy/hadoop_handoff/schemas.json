@@ -1,0 +1,11 @@
+{
+  "observations": "`id` STRING, `company_id` STRING, `indicator_id` STRING, `period` STRING, `value` DOUBLE, `display` STRING, `unit` STRING, `qualifier` STRING, `status` STRING",
+  "documents": "`file_version_id` STRING, `document_id` STRING, `sha256` STRING, `title` STRING, `publisher` STRING, `original_url` STRING, `page_count` INT",
+  "lineage": "`observation_id` STRING, `file_version_id` STRING, `page` INT, `quote` STRING, `chunk_id` STRING, `decision_id` STRING",
+  "empty_cells": "`company_id` STRING, `indicator_id` STRING, `period` STRING, `reason` STRING",
+  "companies": "`id` STRING, `name` STRING",
+  "insights": "`id` STRING, `company_id` STRING, `topic_id` STRING, `topic_label` STRING, `report_period` STRING, `summary` STRING, `quote` STRING, `page` INT, `document_id` STRING, `file_version_id` STRING, `sha256` STRING, `title` STRING, `publisher` STRING, `review_id` STRING",
+  "review_figures": "id STRING, company_id STRING, indicator_id STRING, period STRING, value DOUBLE, raw_value STRING, unit STRING, raw_unit STRING, display_text STRING, status STRING, reason STRING, document_id STRING, file_version_id STRING, page INT, quote STRING, source_url STRING, evidence_path STRING, payload STRING",
+  "research_insights": "id STRING, company_id STRING, company_name STRING, indicator_id STRING, indicator_label STRING, topic_id STRING, headline STRING, summary STRING, period STRING, status STRING, document_id STRING, file_version_id STRING, page INT, quote STRING, source_url STRING, evidence_path STRING, payload STRING",
+  "review_batches": "gold_batch_id STRING, completed_at STRING, figures_count BIGINT, insights_count BIGINT"
+}

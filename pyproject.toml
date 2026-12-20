@@ -1,0 +1,17 @@
+[project]
+name = "market-intel"
+version = "0.0.1"
+description = "Market Intelligence pipeline for Vietnamese consumer finance"
+requires-python = ">=3.9"
+dependencies = ["pyyaml==6.0.3", "pymupdf==1.26.5", "beautifulsoup4==4.15.0"]
+
+[project.optional-dependencies]
+delivery = ["pyarrow==21.0.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

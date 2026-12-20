@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chạy pipeline thật · Market Intelligence</title>
+<style>
+  :root {
+    color-scheme: light;
+    --accent:#156151; --accent-2:#1f8a72; --lime:#c6e37a; --ink:#16302c; --muted:#5b6f6a;
+    --line:#d9e4dc; --bg:#f3f6f1; --card:#fff; --bad:#b42318; --bad-bg:#fdecea; --ai:#6d4bd8; --find:#0e6fa8;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Segoe UI",system-ui,sans-serif; }
+  .wrap { width:min(1240px,calc(100% - 32px)); margin:auto; }
+  a { color:var(--accent); text-underline-offset:.2em; }
+  h1,h2,h3 { letter-spacing:-.02em; }
+  h2 { margin:0 0 .5em; font-size:1.1rem; }
+  h3 { margin:1.1em 0 .4em; font-size:1rem; }
+  p { margin:0 0 .6em; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:9px; font:inherit; font-weight:650; padding:10px 18px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:3px solid #149585; outline-offset:3px; }
+  code { font-family:Consolas,"Cascadia Mono",monospace; font-size:.85em; }
+
+  /* ---------- Header ---------- */
+  header { color:#fff; background:radial-gradient(1200px 400px at 85% -20%, #2a8f76 0%, transparent 60%), linear-gradient(120deg,#0d2420,#143a33 60%,#156151); padding:26px 0 30px; }
+  .hero { display:grid; grid-template-columns:1.25fr 1fr; gap:28px; align-items:center; }
+  .eyebrow { font-size:.75rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--lime); }
+  header h1 { margin:.2em 0 .25em; font-size:clamp(1.8rem,4vw,2.7rem); line-height:1.08; }
+  header p { color:#cfe3db; max-width:52ch; }
+  .controls { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:16px; backdrop-filter:blur(4px); }
+  .controls h2 { color:#fff; font-size:.95rem; margin:0 0 .5em; }
+  .controls label { color:#e4f0ea; font-size:.86rem; }
+  .controls input[type=file] { color:#e4f0ea; font-size:.85rem; max-width:100%; }
+  .controls .or { display:flex; align-items:center; gap:10px; color:#9fc4b7; font-size:.75rem; margin:12px 0; text-transform:uppercase; letter-spacing:.1em; }
+  .controls .or::before,.controls .or::after { content:""; flex:1; height:1px; background:rgba(255,255,255,.18); }
+  .controls small { color:#a9cabe; display:block; margin-top:6px; }
+  #run { background:var(--lime); color:#13302a; width:100%; font-size:1rem; box-shadow:0 6px 18px rgba(198,227,122,.25); }
+  .upload-controls { display:grid; gap:.45rem; }
+  .upload-controls p { margin:0; color:#a9cabe; font-size:.8rem; }
+  .pill { display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,.1); color:#e8f3ee; font-size:.85rem; font-weight:600; }
+  .pill::before { content:""; width:9px; height:9px; border-radius:50%; background:#9fb3ad; }
+  .pill[data-state=running]::before { background:var(--lime); animation:blink 1s infinite; }
+  .pill[data-state=completed]::before { background:#5fd39a; }
+  .pill[data-state=failed]::before, .pill.error::before { background:#ff7a6b; }
+  .pill.error { color:#ffd6d0; }
+
+  main { padding:22px 0 48px; }
+  .panel { border:1px solid var(--line); background:var(--card); border-radius:14px; padding:18px; margin-bottom:16px; box-shadow:0 1px 2px rgba(16,40,35,.04); }
+
+  /* ---------- Stage banner ---------- */
+  .banner { display:grid; grid-template-columns:auto 1fr auto; gap:16px; align-items:center; }
+  .banner .big { font-size:2rem; font-weight:800; color:var(--accent); line-height:1; min-width:3.2ch; }
+  .banner .now { font-size:1.15rem; font-weight:700; }
+  .banner .detail { color:var(--muted); font-size:.9rem; min-height:1.4em; overflow-wrap:anywhere; }
+  .banner .clock { text-align:right; font-variant-numeric:tabular-nums; }
+  .banner .clock b { display:block; font-size:1.5rem; }
+  .banner .clock span { color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; }
+  .bar { grid-column:1/-1; height:8px; border-radius:99px; background:#e6eee8; overflow:hidden; position:relative; }
+  .bar i { position:absolute; inset:0 auto 0 0; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--lime)); transition:width .6s ease; }
+  .bar[data-mode=indeterminate] i { width:35%; animation:slide 1.4s ease-in-out infinite; }
+  .banner[data-state=failed] .big, .banner[data-state=failed] .now { color:var(--bad); }
+  .banner[data-state=failed] .bar i { background:var(--bad); }
+
+  /* ---------- Pipeline track ---------- */
+  .flow-scroll { overflow-x:auto; padding:18px 6px 8px; margin:0 -6px; }
+  .flow { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(150px,1fr)); gap:26px; min-width:820px; }
+  .flow li { position:relative; }
+  .flow li:not(:last-child)::after {
+    content:""; position:absolute; top:34px; left:calc(100% + 2px); width:18px; height:4px; border-radius:4px; background:#dbe5de;
+  }
+  .flow li[data-link=done]::after { background:var(--accent-2); }
+  .flow li[data-link=flow]::after {
+    background:repeating-linear-gradient(90deg,var(--accent-2) 0 5px,transparent 5px 9px); background-size:18px 4px; animation:flow .6s linear infinite;
+  }
+  .flow button {
+    position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; width:100%; height:100%;
+    background:var(--card); color:var(--ink); border:1.5px solid var(--line); border-radius:14px; padding:12px 8px 10px; font-weight:400;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .flow button:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(16,40,35,.08); }
+  .flow button[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 3px rgba(21,97,81,.15); }
+  .flow .num { position:absolute; top:6px; left:9px; font-size:.68rem; font-weight:700; color:#9bb0a9; }
+  .flow .ico { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#eef3ef; color:#7c938c; transition:background .3s, color .3s; }
+  .flow .ico svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .flow strong { font-size:.84rem; line-height:1.2; margin-top:4px; }
+  .flow .st { font-size:.7rem; font-weight:600; color:var(--muted); }
+  .flow .metric { font-style:normal; font-size:.74rem; font-weight:700; color:var(--accent); min-height:1.2em; font-variant-numeric:tabular-nums; }
+  .flow .badge { position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:50%; display:none; place-items:center; font-size:.75rem; font-weight:800; color:#fff; }
+
+  .flow [data-state=done] button { border-color:#9cc8b5; }
+  .flow [data-state=done] .ico { background:#e2f1e9; color:var(--accent); }
+  .flow [data-state=done] .badge { display:grid; background:var(--accent-2); }
+  .flow [data-state=done] .badge::before { content:"✓"; }
+  .flow [data-state=active] button { border-color:var(--accent); background:linear-gradient(180deg,#f4fbf1,#fff); animation:pulse 1.6s ease-out infinite; }
+  .flow [data-state=active] .ico { background:var(--accent); color:#fff; }
+  .flow [data-state=active] .ico svg { animation:bob 1.2s ease-in-out infinite; }
+  .flow [data-state=active] .st { color:var(--accent); }
+  .flow [data-state=failed] button { border-color:var(--bad); background:var(--bad-bg); }
+  .flow [data-state=failed] .ico { background:var(--bad); color:#fff; }
+  .flow [data-state=failed] .st { color:var(--bad); }
+  .flow [data-state=failed] .badge { display:grid; background:var(--bad); }
+  .flow [data-state=failed] .badge::before { content:"!"; }
+  .flow [data-state=architecture] button { border-style:dashed; background:repeating-linear-gradient(135deg,#fafcf8 0 8px,#f3f7f1 8px 16px); }
+  .flow [data-state=architecture] .st { color:#8a7a3a; }
+  .flow [data-step=ai][data-state=active] .ico { background:var(--ai); }
+  .flow [data-step=ai][data-state=active] button { border-color:var(--ai); animation-name:pulse-ai; }
+  .flow [data-state=ready] button { border-color:var(--accent); background:#f1f8ec; }
+  .flow [data-state=ready] .ico { background:var(--lime); color:#13302a; }
+
+  /* ---------- KPIs ---------- */
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-top:16px; }
+  .kpi { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fbfdfa; }
+  .kpi b { display:block; font-size:1.55rem; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .kpi span { font-size:.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .kpi.bump b { animation:bump .5s ease; }
+
+  /* ---------- Result card ---------- */
+  .result { display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center; border-color:#9cc8b5; background:linear-gradient(110deg,#effaf2,#fff 60%); }
+  .result h2 { color:var(--accent); font-size:1.2rem; }
+  .cta { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:12px 20px; border-radius:10px; box-shadow:0 6px 18px rgba(21,97,81,.25); white-space:nowrap; }
+  .cta:hover { background:var(--accent-2); }
+  .result .files { grid-column:1/-1; margin:0; }
+
+  /* ---------- Two-column area ---------- */
+  .grid2 { display:grid; grid-template-columns:1.45fr 1fr; gap:16px; align-items:start; }
+  .step-guide { margin:.4rem 0; display:grid; grid-template-columns:150px 1fr; gap:6px 14px; }
+  .step-guide dt { font-size:.72rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; padding-top:2px; }
+  .step-guide dd { margin:0; overflow-wrap:anywhere; }
+  .step-guide dd:last-of-type { background:#edf3e7; border-radius:8px; padding:6px 10px; }
+  .step-schema { margin:.75rem 0; }
+  .step-schema summary { cursor:pointer; font-weight:650; color:var(--accent); }
+  .step-table-scroll { overflow-x:auto; margin-top:.55rem; }
+  .step-table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  .step-table th,.step-table td { text-align:left; vertical-align:top; padding:7px; border:1px solid var(--line); overflow-wrap:anywhere; }
+  .step-table th { background:#edf3e7; }
+  #step-state { white-space:pre-line; background:#f6f9f4; border-left:4px solid var(--accent-2); border-radius:6px; padding:8px 12px; }
+  pre { background:#10241f; color:#e3f1ea; padding:13px; max-height:310px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:10px; font-size:.8rem; }
+  .files, .sources { padding-left:1.2em; overflow-wrap:anywhere; }
+  .sources li { margin:.2em 0; }
+  .error { color:var(--bad); }
+
+  /* ---------- Activity feed ---------- */
+  .feed { list-style:none; margin:0; padding:0; display:grid; gap:6px; max-height:420px; overflow:auto; }
+  .feed li { display:grid; grid-template-columns:22px 1fr; gap:8px; align-items:start; padding:7px 10px; border-radius:9px; background:#f6f9f5; font-size:.86rem; overflow-wrap:anywhere; }
+  .feed li::before { content:"•"; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:.72rem; font-weight:800; background:#dfe9e2; color:var(--accent); }
+  .feed li[data-tone=ok]::before { content:"✓"; background:#d9f0e3; }
+  .feed li[data-tone=bad] { background:var(--bad-bg); color:#7a1a12; }
+  .feed li[data-tone=bad]::before { content:"!"; background:var(--bad); color:#fff; }
+  .feed li[data-tone=find]::before { content:"↗"; background:#dcecf7; color:var(--find); }
+  .feed li[data-tone=ai]::before { content:"✦"; background:#e9e3fb; color:var(--ai); }
+  .feed li.new { animation:slidein .45s ease; }
+  .feed .empty { display:block; background:none; color:var(--muted); }
+  .feed .empty::before { display:none; }
+
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(31,138,114,.45); } 100% { box-shadow:0 0 0 14px rgba(31,138,114,0); } }
+  @keyframes pulse-ai { 0% { box-shadow:0 0 0 0 rgba(109,75,216,.45); } 100% { box-shadow:0 0 0 14px rgba(109,75,216,0); } }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px) scale(1.06); } }
+  @keyframes flow { to { background-position:18px 0; } }
+  @keyframes slide { 0% { left:-35%; } 100% { left:100%; } }
+  @keyframes blink { 50% { opacity:.3; } }
+  @keyframes bump { 40% { transform:scale(1.12); color:var(--accent-2); } }
+  @keyframes slidein { from { opacity:0; transform:translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+  @media (max-width: 960px) {
+    .hero, .grid2, .result { grid-template-columns:1fr; }
+    .kpis { grid-template-columns:repeat(3,1fr); }
+    .banner { grid-template-columns:auto 1fr; }
+    .banner .clock { grid-column:1/-1; text-align:left; }
+    .step-guide { grid-template-columns:1fr; }
+  }
+
+  /* ---------- Realtime log console ---------- */
+  .console-head { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .console-head h2 { margin:0; display:flex; align-items:center; gap:9px; }
+  .console-count { color:var(--muted); font-size:.85rem; }
+  .console-links { margin-left:auto; font-size:.85rem; }
+  .live-dot { width:10px; height:10px; border-radius:50%; background:#9bb0a9; display:inline-block; }
+  .live-dot[data-state=running] { background:#2fbf71; box-shadow:0 0 0 0 rgba(47,191,113,.6); animation:live 1.4s infinite; }
+  .live-dot[data-state=failed] { background:var(--bad); }
+  .live-dot[data-state=completed] { background:var(--accent); }
+  @keyframes live { 70% { box-shadow:0 0 0 8px rgba(47,191,113,0); } 100% { box-shadow:0 0 0 0 rgba(47,191,113,0); } }
+  @media (prefers-reduced-motion: reduce) { .live-dot[data-state=running] { animation:none; } }
+  .console-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0 10px; font-size:.85rem; }
+  .console-tools .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .console-tools .chips button { background:#fff; color:var(--ink); border:1px solid var(--line); padding:4px 11px; border-radius:20px; font-size:.8rem; font-weight:600; }
+  .console-tools .chips button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .console-tools .chips button small { opacity:.7; margin-left:4px; font-weight:500; }
+  .console-tools input[type=search] { margin-left:auto; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; min-width:220px; }
+  .console { background:#0f1f1b; color:#dbe9e2; border-radius:10px; height:380px; overflow:auto; font:12.5px/1.55 Consolas,"Cascadia Mono",monospace; padding:8px 0; }
+  .console .row { display:grid; grid-template-columns:66px 170px 70px minmax(0,1fr); gap:10px; padding:1px 12px; }
+  .console .row:hover { background:#18302a; }
+  .console .row.new { animation:flash 1.2s ease-out; }
+  @keyframes flash { from { background:#24463d; } to { background:transparent; } }
+  .console .t { color:#7f9b92; }
+  .console .s { color:#a9c7bd; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .console .k { font-weight:700; color:#8fb3a8; }
+  .console .k[data-k=START] { color:#6cc3ff; }
+  .console .k[data-k=DONE] { color:#6ee39b; }
+  .console .k[data-k=STOPPED], .console .k[data-k=ERROR] { color:#ff8a80; }
+  .console .k[data-k=CHUNKS], .console .k[data-k=SCORE] { color:#c3a6ff; }
+  .console .row[data-k=STOPPED], .console .row[data-k=ERROR] { background:#3a1d1b; }
+  .console .m { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .console .empty { color:#7f9b92; padding:10px 12px; }
+  .console-foot { display:flex; align-items:center; gap:12px; margin-top:8px; color:var(--muted); font-size:.85rem; }
+  .console-foot button { margin-left:auto; padding:5px 12px; font-size:.8rem; }
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+  <div>
+    <div class="eyebrow">Market Intelligence · PoC chạy thật</div>
+    <h1>Từ nguồn công khai đến số liệu có chứng cứ</h1>
+    <p>Pipeline tìm báo cáo, đọc tài liệu, để AI trích số liệu và insight, kiểm chứng với nguồn gốc rồi xuất dữ liệu cho giao diện. Theo dõi từng bước ngay bên dưới.</p>
+    <p id="run-status" class="pill" role="status">Đang kết nối với Python…</p>
+  </div>
+  <div class="controls">
+    <h2>Tìm tài liệu mới từ web</h2>
+    <button type="button" id="run">▶ Chạy Auto Collect thật</button>
+    <small>Mỗi lượt đọc tối đa 2 tài liệu mới có điểm cao nhất. Kết quả lưu trên máy này.</small>
+    <div class="or">hoặc</div>
+    <h2>Xử lý tài liệu của bạn</h2>
+    <div class="upload-controls">
+      <label><input type="checkbox" id="public-document"> Tôi xác nhận đây là tài liệu công khai và đồng ý gửi đoạn trích đến AI để xử lý.</label>
+      <label for="upload">Chọn PDF hoặc HTML, tối đa 64 MB</label>
+      <input type="file" id="upload" accept=".pdf,.html,.htm" disabled aria-describedby="upload-help">
+      <p id="upload-help">Pipeline tự chạy ngay khi bạn chọn file.</p>
+    </div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="stage-now">
+    <div class="banner" id="stage-banner" data-state="idle">
+      <div class="big" id="stage-index">–</div>
+      <div>
+        <div class="now" id="stage-now">Sẵn sàng chạy</div>
+        <div class="detail" id="stage-detail" aria-live="polite">Bấm Chạy Auto Collect hoặc chọn một file để bắt đầu.</div>
+      </div>
+      <div class="clock"><b id="kpi-time">00:00</b><span>Thời gian chạy</span></div>
+      <div class="bar" id="stage-bar"><i></i></div>
+    </div>
+    <div class="flow-scroll"><ol class="flow" id="live-steps" aria-label="Sơ đồ pipeline 5 bước"></ol></div>
+    <div class="kpis">
+      <div class="kpi"><b id="kpi-queries">–</b><span>Truy vấn web</span></div>
+      <div class="kpi"><b id="kpi-links">–</b><span>Link phát hiện</span></div>
+      <div class="kpi"><b id="kpi-docs">–</b><span>Tài liệu trong lô</span></div>
+      <div class="kpi"><b id="kpi-figures">–</b><span>Số liệu đề xuất</span></div>
+      <div class="kpi"><b id="kpi-insights">–</b><span>Insight</span></div>
+      <div class="kpi"><b id="kpi-evidence">–</b><span>File chứng cứ</span></div>
+    </div>
+  </section>
+
+  <section class="panel console-panel" aria-labelledby="console-title">
+    <div class="console-head">
+      <h2 id="console-title"><span class="live-dot" id="console-dot" data-state="idle"></span>Log realtime</h2>
+      <span class="console-count" id="console-count">0 dòng</span>
+      <span class="console-links" id="current-log-links" hidden><a id="view-log" target="_blank" rel="noopener noreferrer">Mở file log</a> · <a id="download-log" download>Tải về</a></span>
+    </div>
+    <div class="console-tools">
+      <div class="chips" id="console-steps" role="group" aria-label="Lọc theo bước"></div>
+      <label><input type="checkbox" id="console-main"> Chỉ sự kiện chính</label>
+      <label><input type="checkbox" id="console-follow" checked> Tự cuộn</label>
+      <input type="search" id="console-q" placeholder="Tìm trong log…" aria-label="Tìm trong log">
+    </div>
+    <div class="console" id="console" tabindex="0" role="log" aria-live="off" aria-label="Log realtime của lượt chạy"></div>
+    <div class="console-foot"><span id="console-status">Chờ lệnh chạy.</span><button type="button" id="console-jump" hidden>↓ Dòng mới nhất</button></div>
+    <details id="log-history">
+      <summary>Log các lượt gần đây</summary>
+      <ul id="log-list" class="files"></ul>
+    </details>
+    <pre id="log" hidden></pre>
+  </section>
+
+  <section class="panel result" id="results" aria-labelledby="result-title" hidden>
+    <div>
+      <h2 id="result-title">Lượt chạy đã xuất dữ liệu</h2>
+      <p id="counts"></p>
+      <p id="document-status" hidden></p>
+    </div>
+    <a id="open-output" class="cta">Xem kết quả trên Market Intelligence →</a>
+    <details class="files-box" style="grid-column:1/-1"><summary>Các file của lô</summary><ul class="files" id="files"></ul></details>
+  </section>
+
+  <div class="grid2">
+    <section class="panel" aria-labelledby="step-title">
+      <h2 id="step-title">Tìm &amp; theo dõi</h2>
+      <dl class="step-guide">
+        <dt>Đầu vào</dt><dd id="step-input"></dd>
+        <dt>Cách xử lý</dt><dd id="step-method"></dd>
+        <dt>Vì sao cần</dt><dd id="step-reason"></dd>
+        <dt>Đầu ra</dt><dd id="step-output"></dd>
+      </dl>
+      <h3>Kết quả của bước trong lượt này</h3>
+      <p id="step-state" role="status"></p>
+      <a id="step-open-output" class="cta" hidden>Xem kết quả trên Market Intelligence →</a>
+      <div id="step-ui-links" hidden>
+        <p><a id="step-open-json" target="_blank" rel="noopener noreferrer">Mở latest.json đầy đủ</a></p>
+        <div id="step-evidence" hidden>
+          <p>Chứng cứ của các bản ghi hiển thị</p>
+          <ul id="step-evidence-list" class="files"></ul>
+        </div>
+      </div>
+      <details class="step-schema">
+        <summary>Cấu trúc dữ liệu (rút gọn)</summary>
+        <dl class="step-guide">
+          <dt>Đầu vào</dt><dd><code id="step-schema-input"></code></dd>
+          <dt>Đầu ra</dt><dd><code id="step-schema-output"></code></dd>
+        </dl>
+      </details>
+      <details class="step-schema">
+        <summary>Bảng trường dữ liệu chi tiết</summary>
+        <div class="step-table-scroll"><table class="step-table">
+          <thead><tr><th scope="col">Trường</th><th scope="col">Kiểu</th><th scope="col">Ý nghĩa</th><th scope="col">Giá trị trong lô</th></tr></thead>
+          <tbody id="step-fields"></tbody>
+        </table></div>
+      </details>
+      <details class="step-schema"><summary>Dữ liệu mẫu của bước (JSON)</summary><pre id="step-data" tabindex="0" hidden></pre></details>
+      <details id="step-log-panel" class="step-schema" hidden><summary>Log riêng của bước</summary><pre id="step-log" tabindex="0"></pre></details>
+    </section>
+
+    <div>
+      <section class="panel" aria-labelledby="feed-title">
+        <h2 id="feed-title">Diễn biến trực tiếp</h2>
+        <ul class="feed" id="activity"><li class="empty">Chưa có sự kiện. Bắt đầu một lượt chạy để theo dõi.</li></ul>
+      </section>
+      <section class="panel" aria-labelledby="source-title">
+        <h2 id="source-title">Nguồn của lượt này</h2>
+        <p id="uploaded-source" hidden></p>
+        <ul id="sources" class="sources"></ul>
+        <p id="no-source">Chưa có link được chọn.</p>
+        <details id="discovered-links-panel" hidden>
+          <summary id="discovered-links-title">Link phát hiện được</summary>
+          <ul id="discovered-links" class="sources"></ul>
+        </details>
+      </section>
+    </div>
+  </div>
+
+</main>
+<script src="live.js"></script>
+</body>
+</html>

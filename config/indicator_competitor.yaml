@@ -1,0 +1,21 @@
+# Draft pilot profiles. Comparability is subject to analyst verification of evidence and definitions.
+profiles:
+  npl:
+    fe:     {disclosed: unknown, usual_sources: [VPBank annual reports], expected_scope: standalone}
+    hds:    {disclosed: via_parent, comparability: [amber, Review, "Confirm denominator and definition."], usual_sources: [HD01, HD02], expected_scope: standalone}
+    mc:     {disclosed: rating_report, comparability: [amber, Review, "FY2023 NPL and later problem-loan or adjusted-NPL ratios have separate definitions."], usual_sources: [MC01, MC02, MC05], expected_scope: standalone}
+    hc:     {disclosed: company_and_rating, comparability: [amber, Review, "Confirm definition and rounding between HC01 and HC04."], usual_sources: [HC01, HC04], expected_scope: standalone}
+    sector: {disclosed: reference, comparability: [amber, Reference, "Median of FiinRatings' sample. Its composition is not listed."], expected_scope: sector}
+  growth:
+    fe:     {disclosed: via_parent, comparability: [amber, Review, "FE02 compares credit to customers with the start of the year."], usual_sources: [FE02], expected_scope: standalone}
+    hds:    {disclosed: via_parent, comparability: [amber, Review, "HD02 reports customer loans and growth. Confirm the gross basis and comparison period."], usual_sources: [HD02], expected_scope: standalone}
+    mc:     {disclosed: via_parent, comparability: [amber, Review, "MC04 reports FY2025 loan growth against FY2024. Confirm the balance basis."], usual_sources: [MC03, MC04], expected_scope: standalone}
+    hc:     {disclosed: unknown, expected_scope: standalone}
+    sector: {disclosed: reference, comparability: [amber, Reference, "Sector average. The basis is not detailed."], expected_scope: sector}
+  disbursement:
+    fe:     {disclosed: via_parent, usual_sources: [FE02], expected_scope: standalone}
+  provisions: {}
+  writeoffs: {}
+  profit:
+    fe:     {disclosed: via_parent, usual_sources: [FE02, FE03], expected_scope: standalone}
+    hds:    {disclosed: via_parent, usual_sources: [HD01, HD02], expected_scope: standalone}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Market crawl result v1",
+  "description": "Market-wide web discovery. Citations are leads and document metadata is confirmed in a subsequent retrieval step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "request", "search", "results"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["geography", "sector", "languages", "topics", "published_from", "max_results"],
+      "properties": {
+        "geography": {"type": "string", "minLength": 1},
+        "sector": {"type": "string", "minLength": 1},
+        "languages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 2}},
+        "topics": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "published_from": {"$ref": "#/$defs/date_or_unknown"},
+        "max_results": {"type": "integer", "minimum": 1}
+      }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "response_id", "requested_model", "reported_model", "started_at", "status", "queries"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1},
+        "response_id": {"type": "string", "minLength": 1},
+        "requested_model": {"type": "string", "minLength": 1},
+        "reported_model": {"$ref": "#/$defs/text_or_unknown"},
+        "started_at": {"type": "string", "format": "date-time"},
+        "status": {"enum": ["completed", "incomplete", "failed"]},
+        "queries": {
+          "description": "Search queries exposed by the gateway for the whole response. The gateway does not map each citation to one query.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "results": {"type": "array", "items": {"$ref": "#/$defs/result"}}
+  },
+  "$defs": {
+    "text_or_unknown": {"type": ["string", "null"], "minLength": 1},
+    "date_or_unknown": {"type": ["string", "null"], "format": "date"},
+    "url": {"type": "string", "format": "uri", "pattern": "^https?://"},
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "assessment", "retrieval"],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "title", "domain"],
+          "properties": {
+            "url": {"$ref": "#/$defs/url"},
+            "title": {"$ref": "#/$defs/text_or_unknown"},
+            "domain": {"type": "string", "minLength": 1}
+          }
+        },
+        "assessment": {
+          "description": "Optional enrichment. Evidence level describes the basis for the classification.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evidence_level", "scope", "topics", "entities", "document_type", "publisher", "language", "published_at", "reporting_period", "summary"],
+          "properties": {
+            "evidence_level": {"enum": ["unassessed", "search_inferred", "source_verified"]},
+            "scope": {"enum": ["market", "segment", "company", "multi_company", "unknown"]},
+            "topics": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+            "entities": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+            "document_type": {"enum": ["market_report", "regulation", "regulatory_publication", "financial_statement", "annual_report", "rating_report", "exchange_disclosure", "news", "index_page", "other", "unknown"]},
+            "publisher": {"$ref": "#/$defs/text_or_unknown"},
+            "language": {"$ref": "#/$defs/text_or_unknown"},
+            "published_at": {"$ref": "#/$defs/date_or_unknown"},
+            "reporting_period": {"$ref": "#/$defs/text_or_unknown"},
+            "summary": {"$ref": "#/$defs/text_or_unknown"}
+          }
+        },
+        "retrieval": {
+          "description": "Queue only a verified public target. A cited PDF-looking URL alone is not a verified download.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "access", "content_format", "download_url", "reason"],
+          "properties": {
+            "status": {"enum": ["discovered", "ready", "needs_review", "not_accessible", "excluded"]},
+            "access": {"enum": ["public", "preview_only", "paid", "restricted", "unknown"]},
+            "content_format": {"enum": ["pdf", "html", "other", "unknown"]},
+            "download_url": {"anyOf": [{"$ref": "#/$defs/url"}, {"type": "null"}]},
+            "reason": {"$ref": "#/$defs/text_or_unknown"}
+          },
+          "allOf": [{
+            "if": {"properties": {"status": {"const": "ready"}}},
+            "then": {"properties": {"access": {"const": "public"}, "download_url": {"$ref": "#/$defs/url"}}, "required": ["download_url"]}
+          }]
+        }
+      }
+    }
+  }
+}

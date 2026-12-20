@@ -1,0 +1,2297 @@
+{
+ "version": 1,
+ "created_at": "2026-12-10T10:46:49+00:00",
+ "source_states": [
+  "fiin-vietcredit",
+  "state",
+  "vis-outlook"
+ ],
+ "documents": [
+  {
+   "id": "doc-2e79722f640fa5da2ae479e1",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "distractor",
+   "notes": [
+    "pipeline_hold"
+   ],
+   "file": "docs/doc-2e79722f640fa5da2ae479e1.pdf",
+   "sha256": "bbf569ed87ea3fa00b2411dfbc9e2d5d23c2300e6652093d46873e2fe3c82428",
+   "mime_type": "application/pdf",
+   "url": "https://www.tmr.vn/wp-content/uploads/2026/09/FR0001-01-202606-Ban-rut-gon.pdf",
+   "final_url": "https://www.tmr.vn/wp-content/uploads/2026/09/FR0001-01-202606-Ban-rut-gon.pdf",
+   "title": "Tải PDF",
+   "publisher": "Thiên Minh Rating",
+   "how_found": "collector:68ebfe3d",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "mc",
+    "discovery_url": "https://www.tmr.vn/bao-cao/bao-cao-xep-hang-tin-nhiem-to-chuc-phat-hanh-cong-ty-tai-chinh-tin-dung-tieu-dung-tnhh-mb-shinsei/",
+    "period": "FY2025",
+    "report_type": "rating_report",
+    "source_id": "tmr.vn",
+    "title": "Tải PDF",
+    "url": "https://www.tmr.vn/wp-content/uploads/2026/09/FR0001-01-202606-Ban-rut-gon.pdf"
+   },
+   "file_version_id": "doc-2e79722f640fa5da2ae479e1-bbf569ed87ea3fa00b2411dfbc9e2d5d23c2300e6652093d46873e2fe3c82428",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "mc"
+    ],
+    "published_at": "2026-09",
+    "relevant": false
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-6a8a7446002f3c4f141f1f26",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "distractor",
+   "notes": [
+    "pipeline_hold"
+   ],
+   "file": "docs/doc-6a8a7446002f3c4f141f1f26.pdf",
+   "sha256": "cf5f195d7bd4054eaddaac09c09249f9d5c45d2b2cd460290224bf3c8690d6ca",
+   "mime_type": "application/pdf",
+   "url": "https://static2.vietstock.vn/vietstock/2025/8/27/9hwquc__1__595_2025_hc_fa__cong_bo_tinh_hinh_tai_chinh.pdf",
+   "final_url": "https://static2.vietstock.vn/vietstock/2025/8/27/9hwquc__1__595_2025_hc_fa__cong_bo_tinh_hinh_tai_chinh.pdf",
+   "title": "### 5. Dư nợ trái phiếu đã phát hành/vốn chủ sở hữu (lần)",
+   "publisher": null,
+   "how_found": "collector:43ea2c3d",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hc",
+    "report_type": "company_disclosure",
+    "title": "### 5. Dư nợ trái phiếu đã phát hành/vốn chủ sở hữu (lần)",
+    "url": "https://static2.vietstock.vn/vietstock/2025/8/27/9hwquc__1__595_2025_hc_fa__cong_bo_tinh_hinh_tai_chinh.pdf"
+   },
+   "file_version_id": "doc-6a8a7446002f3c4f141f1f26-cf5f195d7bd4054eaddaac09c09249f9d5c45d2b2cd460290224bf3c8690d6ca",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hc"
+    ],
+    "published_at": "2025-08-27",
+    "relevant": false
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-bcf5a0bc91d117e3dae38f9f",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "distractor",
+   "notes": [
+    "pipeline_hold",
+    "no_tracked_company"
+   ],
+   "file": "docs/doc-bcf5a0bc91d117e3dae38f9f.pdf",
+   "sha256": "9575baee1d0b5144e22ec385c11dcd856d51573819187a057ff6135103ce081c",
+   "mime_type": "application/pdf",
+   "url": "https://owa.hnx.vn/ftp/cims/2026/1_W5/000000015799620_EN_FinancialStatement_Consolidate_Q4_2025.pdf",
+   "final_url": "https://owa.hnx.vn/ftp/cims/2026/1_W5/000000015799620_EN_FinancialStatement_Consolidate_Q4_2025.pdf",
+   "title": "28. Capital and reserves",
+   "publisher": null,
+   "how_found": "collector:43ea2c3d",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "mc",
+    "report_type": "company_disclosure",
+    "title": "28. Capital and reserves",
+    "url": "https://owa.hnx.vn/ftp/cims/2026/1_W5/000000015799620_EN_FinancialStatement_Consolidate_Q4_2025.pdf"
+   },
+   "file_version_id": "doc-bcf5a0bc91d117e3dae38f9f-9575baee1d0b5144e22ec385c11dcd856d51573819187a057ff6135103ce081c",
+   "source_state": "state",
+   "labels": {
+    "companies": [],
+    "published_at": null,
+    "relevant": false
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-f101457b9fe08b6985dd5a7e",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "distractor",
+   "notes": [
+    "pipeline_hold"
+   ],
+   "file": "docs/doc-f101457b9fe08b6985dd5a7e.pdf",
+   "sha256": "6b80c9afa8e45d972ca3a07fd5ef12e8b39c9c506062115b8963d0c7f5f8b936",
+   "mime_type": "application/pdf",
+   "url": "https://static2.vietstock.vn/vietstock/2025/3/31/1yuks7__1__cv_293_hc_fa_cbtt_ve_tinh_hinh_tai_chinh.pdf",
+   "final_url": "https://static2.vietstock.vn/vietstock/2025/3/31/1yuks7__1__cv_293_hc_fa_cbtt_ve_tinh_hinh_tai_chinh.pdf",
+   "title": "CÔNG TY TÀI CHÍNH TRÁCH NHIỆM",
+   "publisher": null,
+   "how_found": "collector:0bf5f714",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hc",
+    "report_type": "company_disclosure",
+    "title": "CÔNG TY TÀI CHÍNH TRÁCH NHIỆM",
+    "url": "https://static2.vietstock.vn/vietstock/2025/3/31/1yuks7__1__cv_293_hc_fa_cbtt_ve_tinh_hinh_tai_chinh.pdf"
+   },
+   "file_version_id": "doc-f101457b9fe08b6985dd5a7e-6b80c9afa8e45d972ca3a07fd5ef12e8b39c9c506062115b8963d0c7f5f8b936",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hc"
+    ],
+    "published_at": "2025-03-31",
+    "relevant": false
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-05d6e799335fbc51ebb0d4fd",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-05d6e799335fbc51ebb0d4fd.pdf",
+   "sha256": "c910ec53a6bf2d5c22065b01c154de8bd7b204ac5e418ebc13f79e1500de7e3a",
+   "mime_type": "application/pdf",
+   "url": "https://www.homecredit.vn/upload/VIEVER-Digital-HC-Report2025.pdf",
+   "final_url": "https://www.homecredit.vn/upload/VIEVER-Digital-HC-Report2025.pdf",
+   "title": "Báo cáo tiếng Việt​",
+   "publisher": "Home Credit Vietnam",
+   "how_found": "collector:d82e0890",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hc",
+    "discovery_url": "https://www.homecredit.vn/sustainability/home-credit-viet-nam-cong-bo-bao-cao-phat-trien-ben-vung-2025",
+    "period": "FY2025",
+    "report_type": "sustainability_report",
+    "source_id": "homecredit.vn",
+    "title": "Báo cáo tiếng Việt​",
+    "url": "https://www.homecredit.vn/upload/VIEVER-Digital-HC-Report2025.pdf"
+   },
+   "file_version_id": "doc-05d6e799335fbc51ebb0d4fd-c910ec53a6bf2d5c22065b01c154de8bd7b204ac5e418ebc13f79e1500de7e3a",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hc"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-0de74a6a42db817fad7db4d2",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [
+    "parent_bank_publisher"
+   ],
+   "file": "docs/doc-0de74a6a42db817fad7db4d2.pdf",
+   "sha256": "a85fb35ce06dd216f009d67024559aec81d287b1721fa5ed8d4434c7a66c0d33",
+   "mime_type": "application/pdf",
+   "url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2025/annual-report-2025.pdf",
+   "final_url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2025/annual-report-2025.pdf",
+   "title": "# VPBank SMBC Finance Company Limited (FE CREDIT)",
+   "publisher": "VPBank",
+   "how_found": "collector:374c386a",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "other",
+    "report_type": "company_disclosure",
+    "title": "# VPBank SMBC Finance Company Limited (FE CREDIT)",
+    "url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2025/annual-report-2025.pdf"
+   },
+   "file_version_id": "doc-0de74a6a42db817fad7db4d2-a85fb35ce06dd216f009d67024559aec81d287b1721fa5ed8d4434c7a66c0d33",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "fe"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "fe",
+     "metric": "pre_tax_profit",
+     "period_end": null,
+     "value": 611.0,
+     "unit": "VND bn",
+     "raw_value": "611",
+     "raw_unit": "VND billion",
+     "display_text": "PBT reaching VND 611 billion",
+     "quote": "The BOD recognized the meaningful contributions from subsidiaries: VPBankS made a significant contribution to consolidated results with PBT reaching VND 4,476 billion; OPES recorded profit of VND 638 billion; and FE CREDIT reported profit for the second consecutive year, with PBT reaching VND 611 billion.",
+     "page": 72,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "loan_growth",
+     "period_end": null,
+     "value": 4.0,
+     "unit": "%",
+     "raw_value": "4",
+     "raw_unit": "%",
+     "display_text": "credit growth of nearly 4%",
+     "quote": "FE CREDIT maintained a stable recovery momentum following its comprehensive restructuring, with credit growth of nearly 4%",
+     "page": 61,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "pre_tax_profit",
+     "period_end": null,
+     "value": 611.0,
+     "unit": "VND bn",
+     "raw_value": "611",
+     "raw_unit": "VND billion",
+     "display_text": "profit before tax of VND 611 billion",
+     "quote": "profit before tax of VND 611 billion, up more than 19% YoY",
+     "page": 48,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "fe",
+     "headline": "Giải ngân FE CREDIT tăng 17%",
+     "summary": "Báo cáo VPBank cho biết doanh số giải ngân của FE CREDIT tăng 17%, trong bối cảnh công ty duy trì đà phục hồi sau tái cơ cấu toàn diện. Nguồn không nêu cơ sở so sánh cụ thể cho mức tăng này.",
+     "keywords": [
+      "giai",
+      "ngan",
+      "credit",
+      "tang",
+      "17"
+     ],
+     "quote": "Meanwhile, FE CREDIT maintained a stable recovery momentum following its comprehensive restructuring, with credit growth of nearly 4% and disbursement volume increasing by 17%, gradually restoring its strategic role in the VPBank’s ecosystem.",
+     "page": 61,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT có năm thứ hai liên tiếp có lãi",
+     "summary": "FE CREDIT ghi nhận lợi nhuận trước thuế 611 tỷ đồng, tăng hơn 19% so với cùng kỳ, đánh dấu năm thứ hai liên tiếp có lãi. Báo cáo cho biết công ty đạt kết quả này trên nền tảng công nghệ hiện đại và chiến lược lấy khách hàng làm trung tâm.",
+     "keywords": [
+      "credit",
+      "thu",
+      "hai",
+      "lien",
+      "tiep",
+      "lai"
+     ],
+     "quote": "Built on a modern technology foundation and a consistent customer-centric strategy, FE CREDIT sustained its strong recovery momentum, recording total revenue of VND 16,455 billion and profit before tax of VND 611 billion, up more than 19% YoY, marking its second consecutive profitable year.",
+     "page": 48,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT được tách thành pháp nhân độc lập; nguồn nêu thị phần khoảng 50%",
+     "summary": "Nguồn cho biết hoạt động tín dụng tiêu dùng được chuyển thành pháp nhân độc lập Vietnam Prosperity Finance Limited Company, mang thương hiệu FE CREDIT, và FE CREDIT có khoảng 50% thị phần tại thị trường tài chính tiêu dùng nội địa. Đây là mức thị phần do nguồn công bố, không nêu cơ sở đo lường.",
+     "keywords": [
+      "credit",
+      "tach",
+      "thanh",
+      "phap",
+      "nhan",
+      "doc"
+     ],
+     "quote": "Successfully transformed consumer credit operation into a new independent legal entity - Vietnam Prosperity Finance Limited Company (FE CREDIT brand). FE CREDIT conquered the local consumer finance market with about 50% market share.",
+     "page": 10,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT gia hạn hợp tác phân phối bảo hiểm độc quyền với AIA",
+     "summary": "FE CREDIT gia hạn thỏa thuận phân phối bảo hiểm độc quyền với AIA, qua đó duy trì quan hệ hợp tác phân phối bảo hiểm. Nguồn không nêu thời hạn gia hạn hoặc điều khoản khác.",
+     "keywords": [
+      "credit",
+      "gia",
+      "han",
+      "hop",
+      "tac",
+      "phan"
+     ],
+     "quote": "Extended the agreement on exclusive insurance distribution with AIA.",
+     "page": 10,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT có lãi năm thứ hai liên tiếp",
+     "summary": "VPBank cho biết FE CREDIT ghi nhận lợi nhuận năm thứ hai liên tiếp, và quy kết kết quả này cho quá trình tái cơ cấu toàn diện cùng định hướng chiến lược mới. Nguồn không nêu số lợi nhuận hoặc kỳ báo cáo cụ thể.",
+     "keywords": [
+      "credit",
+      "lai",
+      "thu",
+      "hai",
+      "lien",
+      "tiep"
+     ],
+     "quote": "FE CREDIT recorded profits for the second consecutive year, underscoring the success of its comprehensive restructuring and renewed strategic direction.",
+     "page": 5,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT duy trì đà phục hồi ổn định",
+     "summary": "VPBank cho biết hoạt động tài chính tiêu dùng tại FE CREDIT duy trì đà phục hồi ổn định. Nguồn không nêu số liệu hay nguyên nhân cụ thể cho diễn biến này.",
+     "keywords": [
+      "credit",
+      "duy",
+      "tri",
+      "phuc",
+      "hoi",
+      "dinh"
+     ],
+     "quote": "consumer finance at FE CREDIT sustained a steady recovery momentum.",
+     "page": 25,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT mở rộng cho vay cá nhân qua đối tác và kênh D2C",
+     "summary": "Năm 2025, FE CREDIT mở rộng các chương trình cho vay cá nhân quy mô lớn với đối tác bán lẻ để đa dạng hóa kênh phân phối và tiếp cận thêm khách hàng. Công ty cũng tiếp tục phát triển mô hình D2C trên các kênh bán hàng và nền tảng số, hỗ trợ bán chéo và tăng gắn kết khách hàng.",
+     "keywords": [
+      "credit",
+      "rong",
+      "vay",
+      "nhan",
+      "qua",
+      "doi"
+     ],
+     "quote": "In 2025, FE CREDIT focused on expansion through product development and strengthened strategic partnerships. The company rolled out large-scale personal lending collaboration programs with retail partners, contributing to the diversification of distribution channels and enhanced customer reach. At the same time, the direct- to-customer (D2C) model continued to expand across sales channels and digital platforms, driving cross-selling activities and deepening customer engagement.",
+     "page": 47,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT phục hồi với tăng trưởng tín dụng gần 4%",
+     "summary": "Báo cáo VPBank cho biết FE CREDIT duy trì đà phục hồi ổn định sau tái cơ cấu toàn diện, với tăng trưởng tín dụng gần 4%. Báo cáo mô tả đây là bước khôi phục dần vai trò chiến lược của FE CREDIT trong hệ sinh thái VPBank.",
+     "keywords": [
+      "credit",
+      "phuc",
+      "hoi",
+      "tang",
+      "truong",
+      "tin"
+     ],
+     "quote": "Meanwhile, FE CREDIT maintained a stable recovery momentum following its comprehensive restructuring, with credit growth of nearly 4% and disbursement volume increasing by 17%, gradually restoring its strategic role in the VPBank’s ecosystem.",
+     "page": 61,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-36ff186087d684b2d38f8e33",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-36ff186087d684b2d38f8e33.pdf",
+   "sha256": "2beb835c9b45add07cdfffcaf75d68afe4a6d7802c8c226444174e084527856a",
+   "mime_type": "application/pdf",
+   "url": "https://www.homecredit.vn/upload/ENGVER-Digital-HC-Report2024.pdf",
+   "final_url": "https://www.homecredit.vn/upload/ENGVER-Digital-HC-Report2024.pdf",
+   "title": "Báo cáo Tiếng Anh",
+   "publisher": "Home Credit Vietnam",
+   "how_found": "collector:7c935d57",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hc",
+    "discovery_url": "https://www.homecredit.vn/sustainability/home-credit-viet-nam-cong-bo-bao-cao-phat-trien-ben-vung-nam-2024",
+    "period": "FY2024",
+    "report_type": "sustainability_report",
+    "source_id": "homecredit.vn",
+    "title": "Báo cáo Tiếng Anh",
+    "url": "https://www.homecredit.vn/upload/ENGVER-Digital-HC-Report2024.pdf"
+   },
+   "file_version_id": "doc-36ff186087d684b2d38f8e33-2beb835c9b45add07cdfffcaf75d68afe4a6d7802c8c226444174e084527856a",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hc"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "1.76",
+     "raw_unit": "%",
+     "display_text": "NPL) ratio of 1.76% in 2024",
+     "quote": "Home Credit Vietnam maintained a non-performing loan (NPL) ratio of 1.76% in 2024",
+     "page": 14,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "3.1",
+     "raw_unit": "%",
+     "display_text": "average NPL remained low at 3.1%",
+     "quote": "From 2020 to 2024, our average NPL remained low at 3.1%",
+     "page": 14,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "1.76",
+     "raw_unit": "%",
+     "display_text": "1.76% in 2024",
+     "quote": "fallen steadily since 2022 to 2.49% in 2023 and 1.76% in 2024",
+     "page": 14,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "8.4",
+     "raw_unit": "%",
+     "display_text": "industry average of 8.4%",
+     "quote": "significantly below the industry average of 8.4%",
+     "page": 14,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2023-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "2.49",
+     "raw_unit": "%",
+     "display_text": "2.49% in 2023",
+     "quote": "fallen steadily since 2022 to 2.49% in 2023",
+     "page": 14,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "hc",
+     "headline": "Home Credit hỗ trợ khách hàng vay bị ảnh hưởng bởi bão",
+     "summary": "Home Credit cho biết hơn 3.600 khách hàng ở các tỉnh phía Bắc bị ảnh hưởng đã nhận hỗ trợ khẩn cấp. Khách hàng có khoản vay được giải ngân trong thời gian bão nhận gói hỗ trợ một lần trị giá 1 triệu đồng.",
+     "keywords": [
+      "home",
+      "credit",
+      "tro",
+      "khach",
+      "hang",
+      "vay"
+     ],
+     "quote": "In addition, over 3,600 affected customers across Northern provinces received immediate assistance. Customers who had active loans disbursed during the storm period were provided with a one- time support package valued at VND 1 million, delivered directly to their registered contact addresses.",
+     "page": 30,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Home Credit đặt phát triển bền vững vào trọng tâm chiến lược",
+     "summary": "Home Credit Vietnam cho biết phát triển bền vững được tích hợp sâu vào hoạt động và chiến lược doanh nghiệp. Cách tiếp cận tập trung vào khách hàng, nhân viên, đối tác và cộng đồng, với cam kết về đạo đức, tăng trưởng bao trùm và giá trị dài hạn.",
+     "keywords": [
+      "home",
+      "credit",
+      "dat",
+      "phat",
+      "trien",
+      "ben"
+     ],
+     "quote": "At Home Credit Vietnam, sustainability is at the core of our corporate strategy, deeply integrated into our operations. Our approach is people-centric — focused on our customers, employees, partners, and the communities we serve — and guided by a steadfast commitment to ethical conduct, inclusive growth, and long-term value creation.",
+     "page": 8,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Tỷ lệ khoản vay có rủi ro của Home Credit xuống 6,5%",
+     "summary": "Home Credit Vietnam cho biết tỷ lệ khoản vay có rủi ro (Group 2–5) giảm xuống 6,5% và mô tả đây là một trong những mức thấp nhất trong ngành. Đây là chỉ số riêng với NPL, không phải tỷ lệ nợ xấu tiêu chuẩn.",
+     "keywords": [
+      "khoan",
+      "vay",
+      "rui",
+      "home",
+      "credit",
+      "xuong"
+     ],
+     "quote": "From 2020 to 2024, our average NPL remained low at 3.1% (fallen steadily since 2022 to 2.49% in 2023 and 1.76% in 2024) while the at-risk loan ratio (Group 2–5) declined to 6.5%, among the lowest in the sector.",
+     "page": 14,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Home Credit ra mắt Partner Center và mở rộng Home PayLater",
+     "summary": "Home Credit ra mắt Partner Center tập trung để đơn giản hóa quy trình tiếp nhận đối tác, đẩy nhanh giải ngân và tăng khả năng hiển thị trong hệ sinh thái bán hàng, truyền thông. Công ty cũng mở rộng Home PayLater qua hợp tác với nhà bán lẻ và nền tảng thương mại điện tử nhằm đáp ứng nhu cầu giải pháp trả sau linh hoạt, không lãi suất.",
+     "keywords": [
+      "home",
+      "credit",
+      "mat",
+      "partner",
+      "center",
+      "rong"
+     ],
+     "quote": "To enable more scalable and integrated growth, we launched the Home Credit Partner Center in November 2024, a centralized platform that streamlines partner onboarding, accelerates disbursement, and enhances visibility through our sales and media ecosystem. We also expanded our Home PayLater offering through partnerships with retailers and e-commerce platforms to meet the growing demand for flexible, interest-free payment solutions.",
+     "page": 17,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Home Credit thúc đẩy khách hàng chuyển sang dịch vụ số",
+     "summary": "Home Credit hỗ trợ khách hàng chuyển từ điểm bán và hợp đồng giấy sang ứng dụng, eKYC và hợp đồng điện tử. Cách tiếp cận này cho thấy công ty đang thúc đẩy số hóa cả kênh phục vụ lẫn quy trình giao dịch.",
+     "keywords": [
+      "home",
+      "credit",
+      "thuc",
+      "day",
+      "khach",
+      "hang"
+     ],
+     "quote": "We actively support customers in transitioning from traditional channels — such as point-of-sale (POS) locations and paper-based contracts — to digital services, including the Home Credit app, eKYC, and electronic contracts.",
+     "page": 20,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Home Credit báo cáo NPL giảm còn 1,76% trong năm 2024",
+     "summary": "Home Credit Vietnam cho biết tỷ lệ NPL giảm từ 2,49% năm 2023 xuống 1,76% năm 2024; công ty mô tả mức này thấp hơn đáng kể so với bình quân ngành 8,4%. Nguồn gắn kết quả với quản trị rủi ro có kỷ luật và vận hành hiệu quả.",
+     "keywords": [
+      "home",
+      "credit",
+      "bao",
+      "cao",
+      "npl",
+      "giam"
+     ],
+     "quote": "Demonstrating our disciplined risk management and operational efficiency, Home Credit Vietnam maintained a non-performing loan (NPL) ratio of 1.76% in 2024, significantly below the industry average of 8.4%.",
+     "page": 14,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Home Credit credit card named Consumer Finance Product of the Year",
+     "summary": "Home Credit’s credit card received the Consumer Finance Product of the Year 2024 award, marking external recognition for the company’s consumer-finance product.",
+     "keywords": [
+      "home",
+      "credit",
+      "card",
+      "named",
+      "consumer",
+      "finance"
+     ],
+     "quote": "Consumer Finance Product of the Year 2024 - Home Credit’s Credit Card",
+     "page": 6,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-41b71a019f3ed8cba0274f5c",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [
+    "parent_bank_publisher"
+   ],
+   "file": "docs/doc-41b71a019f3ed8cba0274f5c.pdf",
+   "sha256": "eb49b99319535cbb4fd8ee2f8bf768d98f3f35251cc66d4833ac8236f843f55b",
+   "mime_type": "application/pdf",
+   "url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2024/vpbank-bctn-2024-eng-1.pdf",
+   "final_url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2024/vpbank-bctn-2024-eng-1.pdf",
+   "title": "30  ANNUAL REPORT 2024",
+   "publisher": "VPBank",
+   "how_found": "collector:dd39f01d",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "fe",
+    "report_type": "company_disclosure",
+    "title": "30  ANNUAL REPORT 2024",
+    "url": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2024/vpbank-bctn-2024-eng-1.pdf"
+   },
+   "file_version_id": "doc-41b71a019f3ed8cba0274f5c-eb49b99319535cbb4fd8ee2f8bf768d98f3f35251cc66d4833ac8236f843f55b",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "fe"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "fe",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "2.47",
+     "raw_unit": "%",
+     "display_text": "2.47%",
+     "quote": "2.47%",
+     "page": 95,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "disbursement",
+     "period_end": "2024-12-31",
+     "value": 43000.0,
+     "unit": "VND bn",
+     "raw_value": "43",
+     "raw_unit": "VND trillion",
+     "display_text": "total disbursements in 2024 of more than VND 43 trillion",
+     "quote": "FE CREDIT continued its growth momentum with total disbursements in 2024 of more than VND 43 trillion, 40% higher than in 2023",
+     "page": 32,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "disbursement_growth",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "40%",
+     "raw_unit": "%",
+     "display_text": "40% higher than in 2023",
+     "quote": "FE CREDIT continued its growth momentum with total disbursements in 2024 of more than VND 43 trillion, 40% higher than in 2023",
+     "page": 32,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "loan_growth",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "10.3%",
+     "raw_unit": "%",
+     "display_text": "credit to customers increasing by 10.3%",
+     "quote": "FE CREDIT continued its growth momentum with total disbursements in 2024 of more than VND 43 trillion, 40% higher than in 2023 and credit to customers increasing by 10.3%",
+     "page": 32,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "gross_loans",
+     "period_end": "2024-12-31",
+     "value": 62000.0,
+     "unit": "VND bn",
+     "raw_value": "62",
+     "raw_unit": "VND trillion",
+     "display_text": "surpassed VND 62 trillion",
+     "quote": "By the end of 2024, credit to customers of FE CREDIT surpassed VND 62 trillion",
+     "page": 94,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "2.19",
+     "raw_unit": "%",
+     "display_text": "2.19%",
+     "quote": "2.19%",
+     "page": 95,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "pre_tax_profit",
+     "period_end": null,
+     "value": 512.0,
+     "unit": "VND bn",
+     "raw_value": "512",
+     "raw_unit": "VND billion",
+     "display_text": "FE CREDIT recorded a profit before tax of VND 512 billion",
+     "quote": "Among its subsidiaries, FE CREDIT recorded a profit before tax of VND 512 billion",
+     "page": 48,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "pre_tax_profit",
+     "period_end": "2024-12-31",
+     "value": 512.0,
+     "unit": "VND bn",
+     "raw_value": "512",
+     "raw_unit": "VND billion",
+     "display_text": "VND 512 billion",
+     "quote": "Notably, FE CREDIT reported 3 consecutive quarters of profitability, reaching VND 512 billion in profit before tax for 2024, marking a strong recovery following its comprehensive restructuring.",
+     "page": 101,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "pre_tax_profit",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "512",
+     "raw_unit": "Billion",
+     "display_text": "512 ... Billion ... Profit before tax",
+     "quote": "512 15,842 Billion billions Profit before tax Total revenue up 19.3% 1.88 million new accounts/customers",
+     "page": 32,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "disbursement_growth",
+     "period_end": "2024-12-31",
+     "value": 40.0,
+     "unit": "%",
+     "raw_value": "40",
+     "raw_unit": "%",
+     "display_text": "surged by 40% compared to 2023",
+     "quote": "Meanwhile, total disbursements for the year surged by 40% compared to 2023.",
+     "page": 94,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "loan_growth",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "10.3",
+     "raw_unit": "%",
+     "display_text": "a 10.3% increase compared to the beginning of the year",
+     "quote": "By the end of 2024, credit to customers of FE CREDIT surpassed VND 62 trillion, marking a 10.3% increase compared to the beginning of the year.",
+     "page": 94,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "2.95",
+     "raw_unit": "%",
+     "display_text": "2.95%",
+     "quote": "2.95%",
+     "page": 95,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT hoàn tất tái cơ cấu và mô hình chuyển đổi số",
+     "summary": "Sau hai năm tái cơ cấu, FE CREDIT tối ưu mô hình kinh doanh hiện có, cải thiện khung kiểm soát rủi ro và hoàn tất mô hình chuyển đổi số.",
+     "keywords": [
+      "credit",
+      "hoan",
+      "tat",
+      "cau",
+      "hinh",
+      "chuyen"
+     ],
+     "quote": "After two years of restructuring, FE CREDIT achieved significant successes, including the optimization of the existing business model, improvement of the risk control framework and completion of the digital transformation model.",
+     "page": 32,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "Giải ngân FE CREDIT tăng 40% trong năm 2024",
+     "summary": "FE CREDIT giải ngân hơn 43 nghìn tỷ đồng trong năm 2024, cao hơn 40% so với năm 2023; nguồn cho biết mức tăng này cho thấy chi tiêu tiêu dùng đang dần phục hồi.",
+     "keywords": [
+      "giai",
+      "ngan",
+      "credit",
+      "tang",
+      "40",
+      "2024"
+     ],
+     "quote": "FE CREDIT continued its growth momentum with total disbursements in 2024 of more than VND 43 trillion, 40% higher than in 2023 and credit to customers increasing by 10.3%, indicating a gradual recovery in consumer spending.",
+     "page": 32,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT báo lãi trước thuế 512 tỷ đồng, có ba quý liên tiếp sinh lời",
+     "summary": "FE CREDIT đạt lợi nhuận trước thuế 512 tỷ đồng trong năm 2024 và có ba quý liên tiếp có lãi. Báo cáo mô tả đây là sự phục hồi sau quá trình tái cơ cấu toàn diện.",
+     "keywords": [
+      "credit",
+      "bao",
+      "lai",
+      "truoc",
+      "thue",
+      "512"
+     ],
+     "quote": "Notably, FE CREDIT reported 3 consecutive quarters of profitability, reaching VND 512 billion in profit before tax for 2024, marking a strong recovery following its comprehensive restructuring.",
+     "page": 101,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT chọn vay xe hai bánh làm sản phẩm chiến lược",
+     "summary": "Năm 2024, FE CREDIT giới thiệu sản phẩm và dịch vụ mới, đồng thời xác định khoản vay mua xe hai bánh là sản phẩm chiến lược nhằm mở rộng tệp khách hàng và củng cố sự hiện diện thương hiệu.",
+     "keywords": [
+      "credit",
+      "chon",
+      "vay",
+      "hai",
+      "banh",
+      "lam"
+     ],
+     "quote": "In 2024, FE CREDIT introduced a range of new products and services to enhance its competitiveness in the consumer finance market. The company designated two- wheeler loans as one of its strategic products for 2024, aiming to expand customer base and strengthen brand presence.",
+     "page": 32,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "VPBank cho biết FE CREDIT từng chiếm khoảng 50% thị phần",
+     "summary": "Theo mốc lịch sử năm 2015 trong tài liệu của VPBank, FE CREDIT đã chinh phục thị trường tài chính tiêu dùng nội địa với khoảng 50% thị phần; đây là nhận định của nguồn, không phải so sánh được kiểm chứng độc lập.",
+     "keywords": [
+      "vpbank",
+      "biet",
+      "credit",
+      "tung",
+      "chiem",
+      "khoang"
+     ],
+     "quote": "2015 • Successfully transformed consumer credit operation into a new independent legal entity - Vietnam Prosperity Finance Limited Company (FE CREDIT brand). FE CREDIT conquered the local consumer finance market with about 50% market share.",
+     "page": 20,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT reported three consecutive profitable quarters after restructuring",
+     "summary": "VPBank says FE CREDIT delivered three consecutive quarters of profitability following a comprehensive restructuring, identifying the finance subsidiary as a notable contributor to the group’s 2024 performance.",
+     "keywords": [
+      "credit",
+      "reported",
+      "three",
+      "consecutive",
+      "profitable",
+      "quarters"
+     ],
+     "quote": "The parent bank remained the cornerstone of this expansion, while subsidiaries within our ecosystem emerged as notable contributors, particularly FE CREDIT, delivering 3 consecutive quarters of profitability following a comprehensive restructuring.",
+     "page": 11,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT ghi nhận lãi trước thuế 512 tỷ đồng năm 2024",
+     "summary": "FE CREDIT đạt doanh thu 15.842 tỷ đồng, tăng 19,3% so với năm 2023, và lãi trước thuế 512 tỷ đồng trong năm 2024; số tài khoản/khách hàng mới đạt 1,88 triệu.",
+     "keywords": [
+      "credit",
+      "ghi",
+      "nhan",
+      "lai",
+      "truoc",
+      "thue"
+     ],
+     "quote": "Thanks to the restructuring process and the group operating model, FE CREDIT achieved a spectacular recovery and growth. Total revenue in 2024 reached VND 15,842 billion, up 19.3% compared to 2023, profit before tax reached VND 512 billion while the number of new accounts/customers reached 1.88 million.",
+     "page": 32,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "SMBC’s investment positioned FE CREDIT within VPBank’s strategic partnership",
+     "summary": "VPBank says the sale of a 49% stake in FE CREDIT to SMBC Consumer Finance was among transactions that strengthened its financial foundation and competitive advantages. The source presents the partnership as part of VPBank’s ambition to become one of Asia’s 100 largest banks.",
+     "keywords": [
+      "smbc",
+      "investment",
+      "positioned",
+      "credit",
+      "within",
+      "vpbank"
+     ],
+     "quote": "Key M&A transactions, including the sale of 49% of FE CREDIT to SMBC Consumer Finance Company and 15% of VPBank to SMBC Group, have positioned us as the leader in both charter capital and owners’ equity within the banking system. Beyond strengthening the financial foundation and enhancing competitive advantages, VPBank, in partnership with strategic shareholder SMBC, is set on an ambitious path to becoming one of the Top 100 largest bank in Asia.",
+     "page": 11,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT tăng dư nợ và giải ngân trong năm 2024",
+     "summary": "Sau quá trình tái cơ cấu toàn diện, tín dụng khách hàng của FE CREDIT vượt 62 nghìn tỷ đồng vào cuối năm, tăng 10,3% so với đầu năm; tổng giải ngân tăng 40% so với năm 2023. Báo cáo gắn kết quả tích cực với sự tham gia của VPBank và đối tác chiến lược SMBC.",
+     "keywords": [
+      "credit",
+      "tang",
+      "giai",
+      "ngan",
+      "2024"
+     ],
+     "quote": "In the consumer finance segment, FE CREDIT delivered positive results following a comprehensive restructuring process, driven by strong engagement from VPBank and the strategic partner SMBC. By the end of 2024, credit to customers of FE CREDIT surpassed VND 62 trillion, marking a 10.3% increase compared to the beginning of the year. Meanwhile, total disbursements for the year surged by 40% compared to 2023.",
+     "page": 94,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "headline": "FE CREDIT’s pre-tax profit increased 120%",
+     "summary": "The table reports FE CREDIT pre-tax profit of 1,126, up 120% from 512. The excerpt does not specify the reporting period or units.",
+     "keywords": [
+      "credit",
+      "pre",
+      "tax",
+      "profit",
+      "increased",
+      "120"
+     ],
+     "quote": "5.b FE Credit | 1,126 | 512 | 120%",
+     "page": 115,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-4674152803165c795e8ccbb1",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-4674152803165c795e8ccbb1.pdf",
+   "sha256": "ef290d9da143de7e46bab14a3cfaf4a26dfd776251baeeb71ac27ca5491a9a96",
+   "mime_type": "application/pdf",
+   "url": "https://www.homecredit.vn/upload/ENGVER-Digital-HC-Report2025.pdf",
+   "final_url": "https://www.homecredit.vn/upload/ENGVER-Digital-HC-Report2025.pdf",
+   "title": "Báo cáo tiếng Anh​",
+   "publisher": "Home Credit Vietnam",
+   "how_found": "collector:217e5435",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hc",
+    "discovery_url": "https://www.homecredit.vn/sustainability/home-credit-viet-nam-cong-bo-bao-cao-phat-trien-ben-vung-2025",
+    "period": "FY2025",
+    "report_type": "sustainability_report",
+    "source_id": "homecredit.vn",
+    "title": "Báo cáo tiếng Anh​",
+    "url": "https://www.homecredit.vn/upload/ENGVER-Digital-HC-Report2025.pdf"
+   },
+   "file_version_id": "doc-4674152803165c795e8ccbb1-ef290d9da143de7e46bab14a3cfaf4a26dfd776251baeeb71ac27ca5491a9a96",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hc"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "1.7",
+     "raw_unit": "%",
+     "display_text": "1.7% in 2025",
+     "quote": "our Non-Performing Loan (NPL) ratio stood at a remarkable 1.7% in 2025",
+     "page": 4,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "hc",
+     "headline": "Home Credit Vietnam báo cáo NPL 1,7%, gắn kết quả với AI và quản trị rủi ro",
+     "summary": "Home Credit Vietnam cho biết việc mở rộng ứng dụng AI trong chấm điểm tín dụng, thẩm định, thu hồi nợ và kiểm soát chất lượng, kết hợp quản trị rủi ro tín dụng nghiêm ngặt, giúp cải thiện hiệu quả vận hành và đạt tỷ lệ NPL 1,7% năm 2025. Công ty tự mô tả mức này là thuộc nhóm thấp nhất trong các công ty tài chính tiêu dùng trên thị trường.",
+     "keywords": [
+      "home",
+      "credit",
+      "vietnam",
+      "bao",
+      "cao",
+      "npl"
+     ],
+     "quote": "Most notably, the scaled application of Artificial Intelligence (Al) across our credit scoring, underwriting, collection practices, and quality control systems has fundamentally sharpened our operational efficiency. This tech-driven precision, combined with our rigorous credit risk management, yielded exceptional portfolio health: our Non-Performing Loan (NPL) ratio stood at a remarkable 1.7% in 2025, positioning Home Credit Vietnam among the consumer finance companies with the lowest NPL ratios in the market.",
+     "page": 4,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Home Credit Vietnam chuyển chiến lược bền vững sang khung 4Cs",
+     "summary": "Năm 2025, Home Credit Vietnam chuyển từ mô hình 6 trụ cột sang khung 4Cs gồm Corporate, Customers, Colleagues và Community. Công ty mô tả 6 trụ cột cũ là nền tảng của mô hình kinh doanh, còn 4Cs định hướng cách hiện thực hóa các nguyên tắc bền vững trong hoạt động thị trường.",
+     "keywords": [
+      "home",
+      "credit",
+      "vietnam",
+      "chuyen",
+      "chien",
+      "luoc"
+     ],
+     "quote": "The year 2025 marked an evolution for sustainability in Home Credit Vietnam as we transitioned our sustainability approach from the traditional 6 Pillars to our newly integrated 4Cs framework. Today, our original 6 pillars serve as the quiet, resilient scaffold of our entire business model - the structural foundation that justifies why we exist. Elevating from this bedrock, the 4Cs strategy - Corporate, Customers, Colleagues, and Community - represents how we actively live these principles in the market.",
+     "page": 4,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-51023585679275e588205643",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [
+    "parent_bank_publisher"
+   ],
+   "file": "docs/doc-51023585679275e588205643.pdf",
+   "sha256": "69325e9f6a11476e61e4d1b2852903d146bcc753d177af1ae732e6c0186e2672",
+   "mime_type": "application/pdf",
+   "url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/eogp1T8XkjYbTA5qQMIs20251030140949/20251030HDB3Q2025ConsolidatedFinancialStatements_1761808584300.pdf",
+   "final_url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/eogp1T8XkjYbTA5qQMIs20251030140949/20251030HDB3Q2025ConsolidatedFinancialStatements_1761808584300.pdf",
+   "title": "Ho Chi Minh City Development Joint Stock Commercial Bank",
+   "publisher": "HDBank",
+   "how_found": "collector:e0de330e",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hds",
+    "report_type": "company_disclosure",
+    "title": "Ho Chi Minh City Development Joint Stock Commercial Bank",
+    "url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/eogp1T8XkjYbTA5qQMIs20251030140949/20251030HDB3Q2025ConsolidatedFinancialStatements_1761808584300.pdf"
+   },
+   "file_version_id": "doc-51023585679275e588205643-69325e9f6a11476e61e4d1b2852903d146bcc753d177af1ae732e6c0186e2672",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hds"
+    ],
+    "published_at": "2025-10-30",
+    "relevant": true
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-777380a38aa6eb074ba3c0bc",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-777380a38aa6eb074ba3c0bc.pdf",
+   "sha256": "d67772421ddeceac697de71c5a84945ae7c34779bae44d6456738844d4950521",
+   "mime_type": "application/pdf",
+   "url": "https://cafef1.mediacdn.vn/download/310326/mbb-bao-cao-thuong-nien-nam-2025-0.pdf",
+   "final_url": "https://cafef1.mediacdn.vn/download/310326/mbb-bao-cao-thuong-nien-nam-2025-0.pdf",
+   "title": "82 · CHƯƠNG 2 · TÌNH HÌNH HOẠT ĐỘNG CỦA MB NĂM 2025  BÁO CÁO THƯỜNG NIÊN · 2025  BÁO CÁO THƯỜNG NIÊN · 2025  CHƯƠNG 2 · TÌNH HÌNH HOẠT ĐỘNG CỦA MB NĂM 2025 · 83",
+   "publisher": "CafeF (file mirror)",
+   "how_found": "collector:e0de330e",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "mc",
+    "report_type": "company_disclosure",
+    "title": "82 · CHƯƠNG 2 · TÌNH HÌNH HOẠT ĐỘNG CỦA MB NĂM 2025  BÁO CÁO THƯỜNG NIÊN · 2025  BÁO CÁO THƯỜNG NIÊN · 2025  CHƯƠNG 2 · TÌNH HÌNH HOẠT ĐỘNG CỦA MB NĂM 2025 · 83",
+    "url": "https://cafef1.mediacdn.vn/download/310326/mbb-bao-cao-thuong-nien-nam-2025-0.pdf"
+   },
+   "file_version_id": "doc-777380a38aa6eb074ba3c0bc-d67772421ddeceac697de71c5a84945ae7c34779bae44d6456738844d4950521",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "mc"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [],
+   "insights": [
+    {
+     "company_id": "mc",
+     "headline": "Mcredit đặt mục tiêu nâng hiệu quả và quy mô trong tài chính tiêu dùng",
+     "summary": "Trong giai đoạn 2022–2026, Mcredit đặt mục tiêu lên Top 1 về hiệu quả và Top 2 về quy mô trong ngành tài chính tiêu dùng, đồng thời phục vụ 8–10 triệu khách hàng. Công ty định hướng lấy khách hàng làm trung tâm, kết hợp công nghệ số, sản phẩm toàn diện và cải thiện trải nghiệm.",
+     "keywords": [
+      "mcredit",
+      "dat",
+      "muc",
+      "tieu",
+      "nang",
+      "hieu"
+     ],
+     "quote": "Giai đoạn 2022 - 2026, Mcredit xác định một trong những mục tiêu chiến lược quan trọng nhất là vươn lên Top 1 về mặt hiệu quả, Top 2 về quy mô trong ngành tài chính tiêu dùng và phục vụ 8 - 10 triệu khách hàng. Với chiến lược kinh doanh “Khách hàng là trung tâm”, đồng hành cùng khách hàng trong giai đoạn khó khăn, Mcredit liên tục đổi mới và cải tiến để cung cấp các giải pháp tài chính thuận tiện cho khách hàng bằng ứng dụng công nghệ số thông minh, chiến lược sản phẩm toàn diện và nâng cao trải nghiệm khách hàng.",
+     "page": 44,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "headline": "Mcredit phải lập quỹ dự trữ bắt buộc trước khi chia lợi nhuận",
+     "summary": "Báo cáo nêu Mcredit phải trích lập các quỹ dự trữ bắt buộc trước khi phân phối lợi nhuận, theo yêu cầu tương tự ngân hàng mẹ; điều này là một ràng buộc đối với trình tự phân phối lợi nhuận.",
+     "keywords": [
+      "mcredit",
+      "phai",
+      "lap",
+      "quy",
+      "tru",
+      "bat"
+     ],
+     "quote": "MCredit phải trích lập các quỹ dự trữ bắt buộc trước khi phân phối lợi nhuận tương tự như Ngân hàng mẹ.",
+     "page": 157,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "headline": "Mcredit xác định sáu chuyển dịch trọng tâm cho năm cuối chiến lược",
+     "summary": "Trong năm cuối của chiến lược 2022–2026, Mcredit dự kiến tiếp tục theo đuổi sáu chuyển dịch: lấy khách hàng làm trung tâm; chuyển đổi số và dữ liệu; quản trị rủi ro, thu hồi nợ thông minh; hiệp lực với tập đoàn và đối tác; và nâng cao quản trị công ty để phát triển an toàn, hiệu quả, bền vững.",
+     "keywords": [
+      "mcredit",
+      "xac",
+      "dinh",
+      "chuyen",
+      "dich",
+      "tam"
+     ],
+     "quote": "Năm 2026 là năm cuối trong giai đoạn triển khai chiến lược 2022-2026, Mcredit tiếp tục kiên định các mục tiêu chiến lược với định hướng triển khai 6 chuyển dịch lớn bao gồm: Lấy khách hàng làm trung tâm; Chuyển đổi số, dữ liệu xuất sắc; Quản trị rủi ro và thu hồi nợ thông minh; Hiệp lực tập đoàn và đối tác chiến lược; Quản trị công ty tiên tiến để phát triển an toàn, hiệu quả và bền vững.",
+     "page": 44,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "headline": "Fitch duy trì xếp hạng B+ cho Mcredit, triển vọng ổn định",
+     "summary": "Báo cáo cho biết Fitch duy trì xếp hạng nhà phát hành dài hạn của Mcredit ở mức B+ với triển vọng “Ổn định”. Nguồn gắn xếp hạng với năng lực quản trị rủi ro, chiến lược phát triển bền vững và chuyển đổi số của công ty.",
+     "keywords": [
+      "fitch",
+      "duy",
+      "tri",
+      "xep",
+      "hang",
+      "mcredit"
+     ],
+     "quote": "Tháng 11/2025, Mcredit đã được Fitch duy trì xếp hạng nhà phát hành dài hạn (Long-Term IDR) ở mức B+ với triển vọng “Ổn định”, minh chứng cho năng lực quản trị rủi ro, chiến lược phát triển bền vững và sức bật chuyển đổi số của Mcredit, góp phần củng cố niềm tin của khách hàng, đối tác và nhà đầu tư trong nước cũng như quốc tế.",
+     "page": 44,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-77c8c11a8a1fba25c56e1509",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-77c8c11a8a1fba25c56e1509.pdf",
+   "sha256": "0023ff26411618634d7fcebf11b0df8198b8a9d8c1a370a8e476db3db66862ea",
+   "mime_type": "application/pdf",
+   "url": "https://cms.fiinratings.vn/UploadFile/25-04-2025/EN_FiinRatings_HCVN_PA_Initial_Issuer_Credit_Rating_20250425.pdf",
+   "final_url": "https://cms.fiinratings.vn/UploadFile/25-04-2025/EN_FiinRatings_HCVN_PA_Initial_Issuer_Credit_Rating_20250425.pdf",
+   "title": "FiinRatings®",
+   "publisher": "FiinRatings",
+   "how_found": "collector:087088e4",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hc",
+    "report_type": "company_disclosure",
+    "title": "FiinRatings®",
+    "url": "https://cms.fiinratings.vn/UploadFile/25-04-2025/EN_FiinRatings_HCVN_PA_Initial_Issuer_Credit_Rating_20250425.pdf"
+   },
+   "file_version_id": "doc-77c8c11a8a1fba25c56e1509-0023ff26411618634d7fcebf11b0df8198b8a9d8c1a370a8e476db3db66862ea",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hc"
+    ],
+    "published_at": "2025-04-25",
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hds",
+     "metric": "loan_growth",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "13.2",
+     "raw_unit": "%",
+     "display_text": "HDSaison (13.2%)",
+     "quote": "outperforming key competitors like FE Credit (10.3%) and HDSaison (13.2%)",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "1.8",
+     "raw_unit": "%",
+     "display_text": "NPL ratio in 2024 at 1.8%",
+     "quote": "with the NPL ratio in 2024 at 1.8%",
+     "page": 4,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "loan_growth",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "13.8",
+     "raw_unit": "%",
+     "display_text": "loan growth of 13.8%",
+     "quote": "HCVN experienced a strong performance recovery in 2024, evidenced by a net profit of VND 1,290.9 billion and a substantial loan growth of 13.8%",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2023-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "2.5",
+     "raw_unit": "%",
+     "display_text": "2023: 2.5%",
+     "quote": "with the NPL ratio in 2024 at 1.8% (2023: 2.5%",
+     "page": 4,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2022-12-31",
+     "value": 3.0,
+     "unit": "%",
+     "raw_value": "3",
+     "raw_unit": "%",
+     "display_text": "2022: 3%",
+     "quote": "with the NPL ratio in 2024 at 1.8% (2023: 2.5%, 2022: 3%)",
+     "page": 4,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "metric": "npl_ratio",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "3.1",
+     "raw_unit": "%",
+     "display_text": "average NPL ratio during the 2020-2024 period was recorded at 3.1%",
+     "quote": "Home Credit has consistently maintained a superior non-performing loan (NPL) ratio within the industry, attributable to its prudent and selective lending policy targeting a customer base with relatively strong credit profiles, coupled with effective bad debt control. Specifically, the average NPL ratio during the 2020-2024 period was recorded at 3.1%",
+     "page": 4,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "fe",
+     "metric": "loan_growth",
+     "period_end": "2024-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "10.3",
+     "raw_unit": "%",
+     "display_text": "FE Credit (10.3%)",
+     "quote": "outperforming key competitors like FE Credit (10.3%)",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "hc",
+     "headline": "FiinRatings ghi nhận NPL của Home Credit thấp hơn trung vị ngành",
+     "summary": "FiinRatings cho biết NPL bình quân giai đoạn 2020–2024 của Home Credit là 3,1%, thấp hơn trung vị ngành 7,5%; tỷ lệ này giảm còn 1,8% trong năm 2024. Nguồn gắn chất lượng tài sản tốt với chính sách cho vay thận trọng, chọn lọc và kiểm soát nợ xấu hiệu quả.",
+     "keywords": [
+      "fiinratings",
+      "ghi",
+      "nhan",
+      "npl",
+      "home",
+      "credit"
+     ],
+     "quote": "Home Credit has consistently maintained a superior non-performing loan (NPL) ratio within the industry, attributable to its prudent and selective lending policy targeting a customer base with relatively strong credit profiles, coupled with effective bad debt control. Specifically, the average NPL ratio during the 2020-2024 period was recorded at 3.1%, significantly lower than the industry median of 7.5% and consistently leading among consumer finance companies with the lowest NPL ratios. The average ratio of problem loans during this period (from group 2 to group 5) stood at 9.5%, also below the industry median of 18.8%. Both of these ratios have shown a downward trend in recent times, with the NPL ratio in 2024 at 1.8% (2023: 2.5%, 2022: 3%) and the problem loan ratio at 6.5% (2023: 9.5%, 2022: 11.3%).",
+     "page": 4,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "FiinRatings assigns Home Credit Vietnam an initial A rating with a stable outlook",
+     "summary": "FiinRatings’ initial issuer rating for Home Credit Vietnam was A with a Stable outlook, as reported on 25 April 2025.",
+     "keywords": [
+      "fiinratings",
+      "assigns",
+      "home",
+      "credit",
+      "vietnam",
+      "initial"
+     ],
+     "quote": "Home Credit Vietnam Company Limited Issuer Rating – Initial 25 April 2025 A Stable",
+     "page": 7,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Dư nợ tăng 13,8% trong năm 2024, củng cố vị thế thị trường",
+     "summary": "FiinRatings cho biết Home Credit Vietnam phục hồi mạnh trong năm 2024, với dư nợ tăng 13,8%, cao hơn mức được nêu cho FE Credit và HDSaison. Theo nguồn, công ty nằm trong nhóm ba đơn vị có danh mục cho vay tài chính tiêu dùng lớn nhất và chiếm 9,6% thị phần NBFC vào tháng 12/2024.",
+     "keywords": [
+      "tang",
+      "13",
+      "8",
+      "2024",
+      "cung",
+      "thi"
+     ],
+     "quote": "HCVN experienced a strong performance recovery in 2024, evidenced by a net profit of VND 1,290.9 billion and a substantial loan growth of 13.8%, outperforming key competitors like FE Credit (10.3%) and HDSaison (13.2%). This rebound allowed HCVN to secure top 3 position in terms of consumer finance loan portfolio size and top 4 in terms of total loan book size in the NBFC sector with a 9.6% market share as of December 2024.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Lợi nhuận bật tăng; hiệu quả số hóa được kỳ vọng cải thiện chi phí",
+     "summary": "FiinRatings ghi nhận lợi nhuận ròng năm 2024 tăng lên 1.290,9 tỷ đồng từ 375,3 tỷ đồng năm 2023, nhờ bán hàng, đối tác và sản phẩm hướng khách hàng; NIM đạt 28,1%. Nguồn dự báo CIR cải thiện trong 2025–2026 nhờ chuyển đổi số và lợi nhuận ròng trong khoảng 1.059,3–1.346,9 tỷ đồng năm 2025.",
+     "keywords": [
+      "loi",
+      "nhuan",
+      "bat",
+      "tang",
+      "hieu",
+      "qua"
+     ],
+     "quote": "In 2024, HCVN's net profit surged to VND 1,290.9 billion (from VND 375.3 billion in 2023), driven by effective sales, partnerships, and customer-centric products. This resulted in a strong net interest margin of 28.1% in 2024, significantly above the industry median of 17.8%.",
+     "page": 3,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Khả năng thu hồi nợ của Home Credit vượt trung vị ngành",
+     "summary": "FiinRatings ghi nhận tỷ lệ thu hồi nợ bình quân 17,7% trong giai đoạn 2020–2024, cao hơn trung vị ngành 9,9%. Nguồn quy kết kết quả này cho chính sách cho vay chọn lọc, quản trị rủi ro thận trọng, phối hợp liên phòng ban và ứng dụng phân tích dữ liệu cùng phòng chống gian lận.",
+     "keywords": [
+      "kha",
+      "nang",
+      "thu",
+      "hoi",
+      "home",
+      "credit"
+     ],
+     "quote": "HCVN demonstrates a strong debt recovery capability, consistently outperforming the industry with a five-year (2020-2024) recovery rate of 17.7%, significantly above the 9.9% industry median. This success stems from a selective lending policy, prudent risk management, effective inter-departmental coordination, deeply effective application of data big data analytics and fraud prevention in operation.",
+     "page": 4,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Nguồn vốn bán buôn vẫn chiếm tỷ trọng cao dù mức độ phụ thuộc đang giảm",
+     "summary": "FiinRatings đánh giá năng lực huy động vốn và thanh khoản của Home Credit ở mức “Adequate”. Tuy nhiên, nguồn vốn bán buôn chiếm bình quân 82,0% tổng nợ phải trả giai đoạn 2020–2024, cao hơn trung vị ngành 72,8%; tỷ lệ này đã giảm dần từ năm 2022. Chi phí vốn bình quân cũng cao hơn mức ngành trong giai đoạn này.",
+     "keywords": [
+      "nguon",
+      "von",
+      "ban",
+      "buon",
+      "chiem",
+      "cao"
+     ],
+     "quote": "HCVN's funding capacity and liquidity profile is assessed as ‘Adequate’, underpinned by its diversified funding sources and the consistent maintenance of funding costs at a suitable level relative to the industry median. The Company demonstrates diversification in its capital mobilization sources by maintaining stability across various funding avenues from the wholesale market, encompassing negotiable instruments and borrowings from other credit institutions. Despite this diversification, a relative reliance on this particular source persists, as evidenced by the wholesale funding to total liabilities ratio, which averaged 82.0% during the 2020-2024 period, notably higher than the industry median of 72.8%. Nevertheless, the company has exhibited a gradual reduction in its dependence on this type of capital, with the aforementioned ratio showing a downward trend since 2022.",
+     "page": 4,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "FiinRatings xếp hạng A, triển vọng ổn định",
+     "summary": "FiinRatings cho rằng hồ sơ tín dụng của Home Credit Vietnam sẽ ổn định trong 24 tháng tới, nhờ chất lượng tài sản vượt trội, nền tảng vốn mạnh và vị thế kinh doanh tương đối vững. Công ty cũng được đánh giá có khẩu vị rủi ro thấp và quy trình quản trị rủi ro nghiêm ngặt giữa bối cảnh thị trường khó khăn.",
+     "keywords": [
+      "fiinratings",
+      "xep",
+      "hang",
+      "trien",
+      "vong",
+      "dinh"
+     ],
+     "quote": "HCVN's Issuer Credit Rating ('ICR') of 'A' with a 'Stable' outlook reflects FiinRatings' view that the Company's credit profile is poised to remain stable over the next 24 months, underpinned by its superior asset quality, strong capital base, and relatively robust business position as a frontrunner in the consumer finance sector.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Thanh khoản được hỗ trợ bởi tài sản thanh khoản và kế hoạch dự phòng",
+     "summary": "FiinRatings đánh giá thanh khoản của Home Credit ở mức phù hợp; các tỷ lệ tài sản thanh khoản và tài sản thanh khoản chất lượng cao bình quân giai đoạn 2020–2024 đều cao hơn trung vị ngành. Nguồn cũng nêu kế hoạch ứng phó thanh khoản, chính sách duy trì tỷ lệ thanh khoản 30 ngày và khả năng hỗ trợ vốn từ tập đoàn.",
+     "keywords": [
+      "thanh",
+      "khoan",
+      "tro",
+      "boi",
+      "san",
+      "hoach"
+     ],
+     "quote": "HCVN's liquidity is considered adequate, as evidenced by its higher-than-industry-median ratios for Liquid Assets/Total Liabilities (averaging 16.9% vs. 9.7% from 2020-2024) and High-Quality Liquid Assets/Wholesale Funding (averaging 19.2% vs. 10.9%). While both ratios saw a decline in 2024, aligning with an industry trend, HCVN maintains a sound liquidity position. This is further supported by a detailed Liquidity Contingency Plan (LCP), outlining crisis mitigation measures and stakeholder communication. The Home Credit Group stands ready to provide funding support if needed. Additionally, HCVN adheres to a 30-day liquidity ratio policy to ensure liquidity.",
+     "page": 4,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Đa dạng hóa danh mục và mở rộng nguồn thu ngoài cho vay",
+     "summary": "Home Credit Vietnam kết hợp các khoản vay tiền mặt với tài chính hàng tiêu dùng, xe máy và tín dụng quay vòng; nguồn cho biết cơ cấu này giúp tăng khả năng chống chịu và thích ứng với thay đổi quy định. Thu nhập phí, chủ yếu từ bảo hiểm, tăng tỷ trọng trong thu nhập hoạt động; mạng lưới đối tác và điểm bán hỗ trợ tiếp cận khách hàng trên cả kênh trực tiếp lẫn trực tuyến.",
+     "keywords": [
+      "dang",
+      "hoa",
+      "danh",
+      "muc",
+      "rong",
+      "nguon"
+     ],
+     "quote": "HCVN demonstrates a decent level of business diversification, primarily through its varied loan portfolio where cash loans consistently form the majority (over 53.0% as of December 2024); it is also complemented by increasing contributions from consumer durables (rebounding to 24.7% in 2024), motorbike loans (9.0%), and revolving credit (13.1%). This strategic mix not only enhances resilience but also addresses regulatory shifts. Furthermore, HCVN has significantly bolstered its revenue streams beyond lending, with net fee income, largely from insurance, soaring to account for 14.0% of the total operating income in 2024",
+     "page": 3,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hc",
+     "headline": "Vốn dày và đòn bẩy thấp hỗ trợ sức chịu đựng tín dụng",
+     "summary": "FiinRatings đánh giá vốn của Home Credit Vietnam ở mức mạnh, dựa trên CAR cao, đòn bẩy thấp hơn trung vị ngành và khả năng tiếp cận vốn ưu đãi sau thương vụ M&A dự kiến với Siam Commercial Bank. CAR đạt 27,5% cuối năm 2024, trong khi đòn bẩy là 2,8 lần; nguồn dự báo các chỉ số này sẽ duy trì vững trong hai năm tiếp theo.",
+     "keywords": [
+      "von",
+      "day",
+      "don",
+      "bay",
+      "thap",
+      "tro"
+     ],
+     "quote": "FiinRatings assesses HCVN's Capital as ‘Strong’, considering the Company’s (i) consistently high capital adequacy ratio (CAR), (ii) its lower leverage than industry median, and (iii) potentially enhanced capital strength and access to preferential funding following its upcoming merger and acquisition (M&A) with Siam Commercial Bank, one of Thailand’s largest financial institutions. HCVN has significantly reduced its leverage over the past five years to 2.8 times by the end of 2024, notably lower than the industry average of 3.9 times.",
+     "page": 3,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-9c4bbcfdc0b913c13a02b378",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-9c4bbcfdc0b913c13a02b378.pdf",
+   "sha256": "cc25e6b150f5285b8d1e201cf4d17eb1bc88374847048e1405afebfde15d3d34",
+   "mime_type": "application/pdf",
+   "url": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017063733_EN_Otherextraordinarydisclosure.pdf",
+   "final_url": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017063733_EN_Otherextraordinarydisclosure.pdf",
+   "title": "PROSPECTUS FOR PUBLIC OFFERING OF BONDS",
+   "publisher": null,
+   "how_found": "collector:3f12f474",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hds",
+    "report_type": "company_disclosure",
+    "title": "PROSPECTUS FOR PUBLIC OFFERING OF BONDS",
+    "url": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017063733_EN_Otherextraordinarydisclosure.pdf"
+   },
+   "file_version_id": "doc-9c4bbcfdc0b913c13a02b378-cc25e6b150f5285b8d1e201cf4d17eb1bc88374847048e1405afebfde15d3d34",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hds"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hds",
+     "metric": "npl_ratio",
+     "period_end": "2026-09-30",
+     "value": null,
+     "unit": null,
+     "raw_value": "7.76",
+     "raw_unit": "%",
+     "display_text": "7.76%",
+     "quote": "HD SAISON hus muiniuned 9 strong capital adequacy ratio (CAR), reaching 24% ua of September 30, 2026, while its non-performing loạn ratio was controlledat 7.76%.",
+     "page": 77,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": []
+  },
+  {
+   "id": "doc-a018eee4477feff5238660dd",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-a018eee4477feff5238660dd.pdf",
+   "sha256": "f0648301d7c0cd07f3b2bfab241e896e671994559d1beb627faa77411eb6acf4",
+   "mime_type": "application/pdf",
+   "url": "https://static2.vietstock.vn/vietstock/2026/4/28/2_hdb125011_2026_4_28_50ce5ef_en_annualreport_2025.pdf",
+   "final_url": "https://static2.vietstock.vn/vietstock/2026/4/28/2_hdb125011_2026_4_28_50ce5ef_en_annualreport_2025.pdf",
+   "title": "# SUBSIDIARY OPERATION REPORT / HD SAISON",
+   "publisher": null,
+   "how_found": "collector:876881d6",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hds",
+    "report_type": "company_disclosure",
+    "title": "# SUBSIDIARY OPERATION REPORT / HD SAISON",
+    "url": "https://static2.vietstock.vn/vietstock/2026/4/28/2_hdb125011_2026_4_28_50ce5ef_en_annualreport_2025.pdf"
+   },
+   "file_version_id": "doc-a018eee4477feff5238660dd-f0648301d7c0cd07f3b2bfab241e896e671994559d1beb627faa77411eb6acf4",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hds"
+    ],
+    "published_at": "2026-04-28",
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hds",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "0.5",
+     "raw_unit": "%",
+     "display_text": "declined by 0.5%",
+     "quote": "The NPL ratio declined by 0.5% to the controlled level of 6.9%.",
+     "page": 50,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "6.9",
+     "raw_unit": "%",
+     "display_text": "6.9%",
+     "quote": "The NPL ratio declined by 0.5% to the controlled level of 6.9%.",
+     "page": 50,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "metric": "pre_tax_profit",
+     "period_end": "2025-12-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "1,390",
+     "raw_unit": "VND billion",
+     "display_text": "VND 1,390 billion",
+     "quote": "Profit before tax was recorded at VND 1,390 billion, up 14.5%",
+     "page": 50,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "metric": "pre_tax_profit",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "1,390",
+     "raw_unit": "VND billion",
+     "display_text": "profit before tax reached VND 1,390 billion",
+     "quote": "Net income stood at VND 6,936 billion, while profit before tax reached VND 1,390 billion.",
+     "page": 22,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON tăng lợi nhuận trước thuế 14,5% trong năm 2025",
+     "summary": "HD SAISON ghi nhận lợi nhuận trước thuế 1.390 tỷ đồng, tăng 14,5% trong năm 2025. Báo cáo cho biết kết quả phản ánh khả năng chuyển quy mô mở rộng thành hiệu quả tài chính.",
+     "keywords": [
+      "saison",
+      "tang",
+      "loi",
+      "nhuan",
+      "truoc",
+      "thue"
+     ],
+     "quote": "Profitability remained a key highlight in 2025. Profit before tax was recorded at VND 1,390 billion, up 14.5%, while ROE and ROA stood at 22.5% and 5.0%, respectively, ranking among the highest in the market. These results not only reflect outstanding profitability but also demonstrate the consistent ability to translate scale expansion into financial efficiency.",
+     "page": 50,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "Mạng lưới rộng hỗ trợ độ phủ của HD SAISON",
+     "summary": "Theo báo cáo HDBank, HD SAISON có 27.971 điểm phục vụ và kênh giao dịch số, đã phục vụ hơn 16,5 triệu khách hàng. Báo cáo cũng nêu công ty giữ vị trí Top 1 trong cho vay xe máy với 35% thị phần và có 25% thị phần cho vay thiết bị gia dụng.",
+     "keywords": [
+      "mang",
+      "luoi",
+      "rong",
+      "tro",
+      "phu",
+      "saison"
+     ],
+     "quote": "With a network of 27,971 service points and digital transaction channels, HD SAISON has served over 16.5 million customers. The company maintained Top 1 market share in motorbike lending at 35% and remained a top choice in household appliance lending with a 25% market share.",
+     "page": 22,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON báo cáo tỷ lệ NPL ở mức 6,9%",
+     "summary": "HD SAISON cho biết tỷ lệ NPL giảm 0,5% xuống mức 6,9%; nguồn không nêu rõ đây là mức giảm theo phần trăm hay điểm phần trăm. CAR đạt 24,3%, cao hơn mức yêu cầu tối thiểu và tạo nền vốn cho các mục tiêu tăng trưởng tiếp theo.",
+     "keywords": [
+      "saison",
+      "bao",
+      "cao",
+      "npl",
+      "muc",
+      "6"
+     ],
+     "quote": "Notably, growth was maintained on the foundation of stable asset quality and a solid capital base. The NPL ratio declined by 0.5% to the controlled level of 6.9%. CAR stood at 24.3%, which is well above the minimum requirement and provides a strong capital base and buffer for the upcoming growth objectives.",
+     "page": 50,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "Danh mục trả góp mở rộng sang nhiều nhu cầu đời sống",
+     "summary": "HD SAISON cung cấp các khoản vay trả góp cho phương tiện đi lại, đồ gia dụng, giáo dục, y tế, làm đẹp, cưới hỏi, du lịch và nhu cầu tiêu dùng hằng ngày. Nguồn cho biết sản phẩm được thiết kế để đáp ứng nhu cầu chi tiêu, minh bạch về tiếp cận vốn và phù hợp khả năng trả nợ của khách hàng.",
+     "keywords": [
+      "danh",
+      "muc",
+      "tra",
+      "gop",
+      "rong",
+      "sang"
+     ],
+     "quote": "HD SAISON’s product portfolio spans a wide range of offerings, from installment loans for transport vehicles, household appliances and furniture, education, healthcare, beauty and dental care, weddings, travel, and daily consumer needs. Each product is designed not only to meet immediate spending needs but also to provide customers with transparent access to funding, ensuring it matches their repayment capacity and maintains long- term financial stability.",
+     "page": 25,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "Ưu tiên phát hành thẻ tín dụng ảo",
+     "summary": "HD SAISON cho biết chiến lược ưu tiên phát hành thẻ tín dụng ảo nhằm tăng tính linh hoạt trên các nền tảng số và giảm rác thải nhựa. Công ty gắn sáng kiến này với định hướng chuyển đổi số và mục tiêu phát triển bền vững.",
+     "keywords": [
+      "tien",
+      "phat",
+      "hanh",
+      "tin",
+      "dung"
+     ],
+     "quote": "Notably, our strategy of prioritizing virtual credit card issuance not only offers optimal flexibility across digital platforms but also demonstrates HD SAISON’s strong commitment to reducing plastic waste. This initiative represents a perfect synergy between our digital transformation vision and sustainable development goals.",
+     "page": 25,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "Lợi nhuận trước thuế đạt 1.390 tỷ đồng",
+     "summary": "Báo cáo HDBank ghi nhận HD SAISON đạt lợi nhuận trước thuế 1.390 tỷ đồng; cùng đoạn nêu ROE 22,5% và ROA 5,0%. Nguồn mô tả tỷ lệ nợ xấu là được kiểm soát chặt ở mức cạnh tranh, nhưng không nêu con số.",
+     "keywords": [
+      "loi",
+      "nhuan",
+      "truoc",
+      "thue",
+      "dat",
+      "1"
+     ],
+     "quote": "Operations continued to flourish, with the total outstanding credit reaching VND 22,070 billion, up 21.2% year-on-year. Net income stood at VND 6,936 billion, while profit before tax reached VND 1,390 billion. Notably, HD SAISON’s outstanding profitability was reflected in an ROE of 22.5% and an ROA of 5.0%, while the NPL ratio remained strictly controlled at a competitive level.",
+     "page": 22,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "Dư nợ tín dụng tăng 21,2% so với cùng kỳ",
+     "summary": "Báo cáo HDBank cho biết tổng dư nợ tín dụng của HD SAISON đạt 22.070 tỷ đồng, tăng 21,2% so với cùng kỳ. Cùng đoạn báo cáo nêu lợi nhuận trước thuế đạt 1.390 tỷ đồng và tỷ lệ nợ xấu được kiểm soát ở mức mà nguồn mô tả là cạnh tranh.",
+     "keywords": [
+      "tin",
+      "dung",
+      "tang",
+      "21",
+      "2",
+      "cung"
+     ],
+     "quote": "Operations continued to flourish, with the total outstanding credit reaching VND 22,070 billion, up 21.2% year-on-year. Net income stood at VND 6,936 billion, while profit before tax reached VND 1,390 billion. Notably, HD SAISON’s outstanding profitability was reflected in an ROE of 22.5% and an ROA of 5.0%, while the NPL ratio remained strictly controlled at a competitive level.",
+     "page": 22,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-b5c72fde605288033c3cabfa",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [
+    "parent_bank_publisher"
+   ],
+   "file": "docs/doc-b5c72fde605288033c3cabfa.pdf",
+   "sha256": "eb9efe23cfd3faad02179d0e7b705c0ca995cbae363ab889c3ce4b234a91b16e",
+   "mime_type": "application/pdf",
+   "url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/4UMyq0QKhbhOSIKp3Jg020251001154232/HDBankCorporatePresentation1H2025_1759308229097.pdf",
+   "final_url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/4UMyq0QKhbhOSIKp3Jg020251001154232/HDBankCorporatePresentation1H2025_1759308229097.pdf",
+   "title": "PowerPoint Presentation",
+   "publisher": "HDBank",
+   "how_found": "collector:7c935d57",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hds",
+    "report_type": "company_disclosure",
+    "title": "PowerPoint Presentation",
+    "url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/4UMyq0QKhbhOSIKp3Jg020251001154232/HDBankCorporatePresentation1H2025_1759308229097.pdf"
+   },
+   "file_version_id": "doc-b5c72fde605288033c3cabfa-eb9efe23cfd3faad02179d0e7b705c0ca995cbae363ab889c3ce4b234a91b16e",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hds"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hds",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "2.54",
+     "raw_unit": "%",
+     "display_text": "2. 54 % NPL ratio (consol)",
+     "quote": ">20 millionCustomers across HDBank and HD SAISON2. 54 % NPL ratio (consol)",
+     "page": 4,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "hds",
+     "headline": "Tài liệu định vị HD SAISON dẫn đầu về biên lợi nhuận",
+     "summary": "Tài liệu tự định vị HD SAISON là đơn vị thống lĩnh mảng tài chính tiêu dùng với biên lợi nhuận hàng đầu thị trường. Đây là tuyên bố định vị của tài liệu; đoạn trích không nêu số liệu hay cơ sở so sánh.",
+     "keywords": [
+      "lieu",
+      "dinh",
+      "saison",
+      "dan",
+      "dau",
+      "bien"
+     ],
+     "quote": "HD SAISON –Dominating Consumer Finance with Market -Leading Margins",
+     "page": 12,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "HD Saison triển khai gói tín dụng ưu đãi hướng tới người lao động",
+     "summary": "HD Saison triển khai gói tín dụng 25 nghìn tỷ đồng với lãi suất ưu đãi, nhắm tới người lao động và đoàn viên công đoàn trong giai đoạn 2022–2024.",
+     "keywords": [
+      "saison",
+      "trien",
+      "khai",
+      "goi",
+      "tin",
+      "dung"
+     ],
+     "quote": "HD Saison implemented VND25tn credit package with preferential interest scheme, aiming at workers and union membersduring the period 2022 – 2024",
+     "page": 14,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-b6a10dbcf69f1cf7ec6d982a",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-b6a10dbcf69f1cf7ec6d982a.pdf",
+   "sha256": "9a2c7ab395c490a8d84de4881e3e69f46390745ee5bfe511b1a7dbf7054024f0",
+   "mime_type": "application/pdf",
+   "url": "https://gtht.com.vn/wp-content/uploads/2026/02/EN-GTJASVN_MBB-Equity-Report_2025-Business-Results_Accumulate-TP29600VND_03.02.2026-1.pdf",
+   "final_url": "https://gtht.com.vn/wp-content/uploads/2026/02/EN-GTJASVN_MBB-Equity-Report_2025-Business-Results_Accumulate-TP29600VND_03.02.2026-1.pdf",
+   "title": "GUOTAI JUANAN SECURITIES (VIETNAM)",
+   "publisher": null,
+   "how_found": "collector:2396fba1",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "mc",
+    "report_type": "company_disclosure",
+    "title": "GUOTAI JUANAN SECURITIES (VIETNAM)",
+    "url": "https://gtht.com.vn/wp-content/uploads/2026/02/EN-GTJASVN_MBB-Equity-Report_2025-Business-Results_Accumulate-TP29600VND_03.02.2026-1.pdf"
+   },
+   "file_version_id": "doc-b6a10dbcf69f1cf7ec6d982a-9a2c7ab395c490a8d84de4881e3e69f46390745ee5bfe511b1a7dbf7054024f0",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "mc"
+    ],
+    "published_at": "2026-02-03",
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "mc",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "7.5",
+     "raw_unit": "%",
+     "display_text": "around 7.5%",
+     "quote": "The NPL ratio was maintained at around 7.5%",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "metric": "npl_ratio",
+     "period_end": null,
+     "value": null,
+     "unit": null,
+     "raw_value": "1.3",
+     "raw_unit": "%",
+     "display_text": "below 1.3%",
+     "quote": "Asset quality and system governance remain top priorities, with a target NPL ratio below 1.3%.",
+     "page": 3,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "metric": "gross_loans",
+     "period_end": null,
+     "value": 30000.0,
+     "unit": "VND bn",
+     "raw_value": "30",
+     "raw_unit": "VND trillion",
+     "display_text": "approximately VND 30 trillion",
+     "quote": "MCredit: Outstanding loans were approximately VND 30 trillion",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "metric": "disbursement",
+     "period_end": null,
+     "value": 50000.0,
+     "unit": "VND bn",
+     "raw_value": "50",
+     "raw_unit": "VND trillion",
+     "display_text": "VND 50 trillion",
+     "quote": "loan disbursements reached VND 50 trillion",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "mc",
+     "headline": "MCredit profit surged 96%",
+     "summary": "MCredit’s profit surged 96% year on year, alongside revenue growth of 27% to more than VND 8 trillion. The source does not specify whether the profit figure is before tax.",
+     "keywords": [
+      "mcredit",
+      "profit",
+      "surged",
+      "96"
+     ],
+     "quote": "As a result, revenue exceeded VND 8 trillion, up 27% YoY, while profit surged 96% YoY.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "headline": "MCredit’s NPL ratio was around 7.5%",
+     "summary": "MCredit’s NPL ratio was maintained at around 7.5%, according to the report. The source does not provide a comparison period or further detail on the ratio’s movement.",
+     "keywords": [
+      "mcredit",
+      "npl",
+      "ratio",
+      "was",
+      "around",
+      "7"
+     ],
+     "quote": "The NPL ratio was maintained at around 7.5%.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "headline": "MCredit doubled loan disbursements",
+     "summary": "MCredit’s loan disbursements reached VND 50 trillion, doubling year on year, while its outstanding loans grew 16% to approximately VND 30 trillion. The source also reports revenue above VND 8 trillion and profit growth of 96%.",
+     "keywords": [
+      "mcredit",
+      "doubled",
+      "loan",
+      "disbursements"
+     ],
+     "quote": "MCredit: Outstanding loans were approximately VND 30 trillion, up 16% YoY; loan disbursements reached VND 50 trillion, doubling year-on-year. As a result, revenue exceeded VND 8 trillion, up 27% YoY, while profit surged 96% YoY.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "mc",
+     "headline": "MBB plans a medium-term MCredit IPO",
+     "summary": "MBB management said it plans to pursue an IPO for MCredit in the medium term, after completing a business-model restructuring aimed at greater sustainability. The report links that restructuring to significant changes in the consumer finance market.",
+     "keywords": [
+      "mbb",
+      "plans",
+      "medium",
+      "term",
+      "mcredit",
+      "ipo"
+     ],
+     "quote": "the medium-term outlook, MBB’s management shared plans to pursue an IPO for MCredit in the medium term, following the completion of the restructuring of its business model toward greater sustainability after a period of significant changes in the consumer finance market.",
+     "page": 3,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-f27d0e55dc6b30f7968c4f1e",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-f27d0e55dc6b30f7968c4f1e.pdf",
+   "sha256": "e1c30c3abb9e48572df9dcb8dce3ea8b25f7313a283d8aa886a4d697417a822a",
+   "mime_type": "application/pdf",
+   "url": "https://owa.hnx.vn/ftp/cims/2026/6_W2/000000016471462_EN_Otherextraordinarydisclosure.pdf",
+   "final_url": "https://owa.hnx.vn/ftp/cims/2026/6_W2/000000016471462_EN_Otherextraordinarydisclosure.pdf",
+   "title": "UPDATED PROSPECTUS INFORMATION STATEMENT",
+   "publisher": null,
+   "how_found": "collector:0bf5f714",
+   "submitted_by": "collector",
+   "claimed": {
+    "company_id": "hds",
+    "report_type": "company_disclosure",
+    "title": "UPDATED PROSPECTUS INFORMATION STATEMENT",
+    "url": "https://owa.hnx.vn/ftp/cims/2026/6_W2/000000016471462_EN_Otherextraordinarydisclosure.pdf"
+   },
+   "file_version_id": "doc-f27d0e55dc6b30f7968c4f1e-e1c30c3abb9e48572df9dcb8dce3ea8b25f7313a283d8aa886a4d697417a822a",
+   "source_state": "state",
+   "labels": {
+    "companies": [
+     "hds"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "hds",
+     "metric": "npl_ratio",
+     "period_end": "2026-03-31",
+     "value": null,
+     "unit": null,
+     "raw_value": "7.17",
+     "raw_unit": "%",
+     "display_text": "non-performing loan ratio was controlled at 7.17%",
+     "quote": "as of 31 March 2026, the CAR stood at 23.57%, and the non-performing loan ratio was controlled at 7.17%.",
+     "page": 194,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "metric": "npl_ratio",
+     "period_end": "2025-09-30",
+     "value": null,
+     "unit": null,
+     "raw_value": "7.29",
+     "raw_unit": "%",
+     "display_text": "7.29%",
+     "quote": "as of September 30, 2025, the capital adequacy ratio was 26.58%, and the non-performing loan (NPL) ratio was controlled at 7.29%.",
+     "page": 69,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON ưu tiên phân khúc rủi ro thấp và khách hàng trung thành",
+     "summary": "HD SAISON cho biết công ty kết hợp quản trị rủi ro, đẩy mạnh giải ngân vào phân khúc khách hàng rủi ro thấp và tăng thị phần ở nhóm khách hàng trung thành có lịch sử thanh toán tốt. Nguồn nói cách tiếp cận này giúp duy trì thị phần tín dụng dù chất lượng tín dụng suy giảm trên toàn ngành tài chính tiêu dùng.",
+     "keywords": [
+      "saison",
+      "tien",
+      "phan",
+      "khuc",
+      "rui",
+      "thap"
+     ],
+     "quote": "Alongside ensuring operational safety, HD SAISON has implemented various solutions to enhance business performance. Key among these is digital transformation and the integration of technology into business processes, which helps optimize costs and improve labor productivity. Simultaneously, thanks to effective risk management, the promotion of disbursement strategies in low-risk customer segments, and a focus on increasing market share for loyal customers with good payment histories, HD SAISON has maintained its credit market share despite the decline in credit quality across the entire consumer finance industry.",
+     "page": 69,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON báo cáo NPL 7,29% tại cuối tháng 9/2025",
+     "summary": "Tại ngày 30/9/2025, HD SAISON báo cáo tỷ lệ nợ xấu 7,29% và CAR 26,58%. Nguồn cũng cho biết dư nợ cho vay khách hàng đạt 19.356 tỷ đồng, tăng 6,28% so với cuối năm 2024.",
+     "keywords": [
+      "saison",
+      "bao",
+      "cao",
+      "npl",
+      "7",
+      "29"
+     ],
+     "quote": "As of September 30, 2025, HD SAISON's total assets reached 20,865 billion dong, of which customer loans reached 19,356 billion dong, increasing by 6.19% and 6.28% respectively compared to the end of 2024, consistently complying with the State Bank of Vietnam's regulations on operational safety. Notably, the capital adequacy ratio (CAR) has always been maintained at a high level by HD SAISON; as of September 30, 2025, the capital adequacy ratio was 26.58%, and the non-performing loan (NPL) ratio was controlled at 7.29%.",
+     "page": 69,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON reports higher 2024 profit and outstanding credit",
+     "summary": "HD SAISON báo cáo lợi nhuận năm 2024 vượt 1.200 tỷ đồng, tăng 83,9% so với năm 2023; dư nợ tín dụng đạt 18.212 tỷ đồng, tăng 13%. Nguồn cho biết chuyển đổi số mạnh mẽ và sâu rộng đã giúp công ty đạt kết quả kinh doanh tích cực.",
+     "keywords": [
+      "saison",
+      "reports",
+      "higher",
+      "2024",
+      "profit",
+      "outstanding"
+     ],
+     "quote": "In 2024, strong and deep digital transformation helped HD SAISON achieve positive business results: profit reached over 1,200 billion dong, an increase of 83.9% compared to 2023; outstanding credit reached 18,212 billion VND, an increase of 13% compared to 2023, contributing significantly to HDBank's consumer finance activities.",
+     "page": 69,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON’s NPL ratio stood at 7.17% at March 2026",
+     "summary": "HDBank’s report states that HD SAISON’s non-performing loan ratio was 7.17% as of 31 March 2026. It also reports a CAR of 23.57% and says the company fully complied with SBV operational-safety regulations.",
+     "keywords": [
+      "saison",
+      "npl",
+      "ratio",
+      "stood",
+      "7",
+      "17"
+     ],
+     "quote": "As of 31 March 2026, HD SAISON’s total assets reached VND 25,207 billion, of which customer loans reached VND 24,250 billion, increasing by 3.93% and 9.88%, respectively, compared to the end of 2025, and fully complied with SBV regulations on operational safety. In particular, the capital adequacy ratio (CAR) was consistently maintained at a high level; as of 31 March 2026, the CAR stood at 23.57%, and the non-performing loan ratio was controlled at 7.17%.",
+     "page": 194,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "hds",
+     "headline": "HD SAISON reports higher 2025 profit and credit outstanding",
+     "summary": "HDBank reports that HD SAISON’s 2025 profit after tax exceeded VND 1,098 billion, up 13.32% from 2024, while credit outstanding reached VND 22,070 billion, up 21.18%. The report says the company made a significant contribution to HDBank’s consumer lending activities.",
+     "keywords": [
+      "saison",
+      "reports",
+      "higher",
+      "2025",
+      "profit",
+      "credit"
+     ],
+     "quote": "In 2025, HD SAISON achieved positive business results, including profit after tax of over VND 1,098 billion, an increase of 13.32% compared to 2024; credit outstanding reached VND 22,070 billion, an increase of 21.18% compared to 2024, making a significant contribution to HDBank’s consumer lending activities.",
+     "page": 194,
+     "pipeline_status": "under_review"
+    }
+   ]
+  },
+  {
+   "id": "doc-30f07bb201486738c4df3165",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-30f07bb201486738c4df3165.pdf",
+   "sha256": "bf435715cb5524cb56f8c7458207c78e01c885b3928b7b0bd58015954d6abf3e",
+   "mime_type": "application/pdf",
+   "url": null,
+   "final_url": null,
+   "title": "input-VIS-Rating-Consumer-Finance-Outlook-2025",
+   "publisher": null,
+   "how_found": "public_upload",
+   "submitted_by": "local",
+   "claimed": {
+    "title": "input-VIS-Rating-Consumer-Finance-Outlook-2025"
+   },
+   "file_version_id": "doc-30f07bb201486738c4df3165-bf435715cb5524cb56f8c7458207c78e01c885b3928b7b0bd58015954d6abf3e",
+   "source_state": "vis-outlook",
+   "labels": {
+    "companies": [
+     "fe",
+     "hc",
+     "hds"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [],
+   "insights": []
+  },
+  {
+   "id": "doc-ea9d34b3ca9196bf133c546f",
+   "status": "draft",
+   "figures_status": "draft",
+   "insights_status": "draft",
+   "kind": "pdf_report",
+   "notes": [],
+   "file": "docs/doc-ea9d34b3ca9196bf133c546f.pdf",
+   "sha256": "cbfe95c2797f37ad582e130aa591411e903ed02fa4d1bf742ac347b8d6b55420",
+   "mime_type": "application/pdf",
+   "url": null,
+   "final_url": null,
+   "title": "input-FiinRatings-VietCredit-Periodic-Review",
+   "publisher": null,
+   "how_found": "public_upload",
+   "submitted_by": "local",
+   "claimed": {
+    "title": "input-FiinRatings-VietCredit-Periodic-Review"
+   },
+   "file_version_id": "doc-ea9d34b3ca9196bf133c546f-cbfe95c2797f37ad582e130aa591411e903ed02fa4d1bf742ac347b8d6b55420",
+   "source_state": "fiin-vietcredit",
+   "labels": {
+    "companies": [
+     "vcr"
+    ],
+    "published_at": null,
+    "relevant": true
+   },
+   "figures": [
+    {
+     "company_id": "vcr",
+     "metric": "npl_ratio",
+     "period_end": "2021-09-30",
+     "value": null,
+     "unit": null,
+     "raw_value": "9.6%",
+     "raw_unit": "%",
+     "display_text": "non-performing loan ratio of 9.6%",
+     "quote": "The Company’s asset quality has been affected significantly with its non-performing loan ratio of 9.6% at end of Q3 2021.",
+     "page": 3,
+     "pipeline_decision": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "metric": "npl_ratio",
+     "period_end": "2021-09-30",
+     "value": null,
+     "unit": null,
+     "raw_value": "9.6",
+     "raw_unit": "%",
+     "display_text": "9.6%",
+     "quote": "The company’s non-performing loan ratio (“NPL”) stood at 9.6% for the nine months ended September 30, 2021",
+     "page": 2,
+     "pipeline_decision": "under_review"
+    }
+   ],
+   "insights": [
+    {
+     "company_id": "vcr",
+     "headline": "FiinRatings cites card-loan niche and mixed credit factors in VietCredit rating",
+     "summary": "FiinRatings’ BBB- long-term rating reflects VietCredit’s modest but growing consumer-finance position and niche focus on card loans. Its assessment also weighs a declining capital buffer, improving profitability, modest asset quality relative to peers that the agency expects to deteriorate, and adequately managed funding and liquidity risks.",
+     "keywords": [
+      "fiinratings",
+      "cites",
+      "card",
+      "loan",
+      "niche",
+      "mixed"
+     ],
+     "quote": "The ‘BBB-‘ long-term rating on VietCredit reflects the company’s modest albeit growing market position in the consumer finance industry. VietCredit’s declining capital buffer, improving profitability, modest asset quality metrics relative to peers which are likely to deteriorate further, and adequately managed funding and liquidity risks are also considered in the assessment of its credit profile. The rating on VietCredit is also driven by the company’s niche focus on maintaining its competitive position in the consumer finance sector of Vietnam by specializing in card loan products.",
+     "page": 3,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "headline": "Lower selling costs and higher non-interest income lifted VietCredit’s profit",
+     "summary": "In the first nine months of 2021, VietCredit surpassed its full-year net-profit forecast, which the source attributes to lower selling expenses and higher non-interest income from extending customer credit limits. It also reports a shift toward medium- and long-term debt, reducing short-term debt’s share of total liabilities from 84% at end-2020 to 64%.",
+     "keywords": [
+      "lower",
+      "selling",
+      "costs",
+      "higher",
+      "non",
+      "interest"
+     ],
+     "quote": "During the first 9 months of 2021, VietCredit has surpassed its forecasted net profit for 2021 due to lower selling expenses (cost to income ratio reduced to 40.6% during this period from 48.1% during the same period in 2020) and higher non-interest income from the extension of credit limits for customers. Furthermore, the low interest rate environment has posted a positive effect on VietCredit’s cost of funds, 12months certificate of customer deposit (“CDs”) cost of funds fell to 7.9% compared to 8.5% in 2020 which points to the stabilized financing conditions supported by ample liquidity of Vietnam Capital market. To some extent, this offset the increase in interest costs that resulted from the lengthening of its liability maturity process. The Company has re-balanced its liabilities structure by issuing a higher portion of medium and long-term debts, reducing the portion of short-term debts on total liabilities to 64% from 84% at end of 2020.",
+     "page": 3,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "headline": "VietCredit’s NPL ratio reached 9.6% as pandemic restrictions disrupted collections",
+     "summary": "FiinRatings says mobility constraints in southern Vietnam limited disbursements and operational challenges weakened collection efficiency, putting asset quality under pressure. VietCredit’s NPL ratio was 9.6% at end-Q3 2021; the agency says asset quality is likely to remain pressured near term given the low-income customer focus.",
+     "keywords": [
+      "vietcredit",
+      "npl",
+      "ratio",
+      "reached",
+      "9",
+      "6"
+     ],
+     "quote": "Covid restrictions on the mobility of people cause operational challenges which have impinged on the Company’s collection efficiency and eventually put negative pressure on asset quality. The Company’s asset quality has been affected significantly with its non-performing loan ratio of 9.6% at end of Q3 2021. VietCredit has adjusted and tightened underwriting criteria by focusing on customers who have good credit history and filtering through its electronic Know Your Customer (“eKYC”) process in its online lending platform. While these initiatives have resulted in lower selling expenses including commission fees and staff costs, we believe the company’s asset quality will remain under pressure in the near term due to its focus on low-income segment which would be impacted more during the pandemic.",
+     "page": 3,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "headline": "Tỷ lệ NPL của VietCredit cao hơn mức trung bình ngành",
+     "summary": "FiinRatings báo cáo tỷ lệ nợ xấu của VietCredit là 9,6% trong chín tháng kết thúc ngày 30/9/2021, so với mức trung bình ngành 7,9% trong cùng kỳ.",
+     "keywords": [
+      "npl",
+      "vietcredit",
+      "cao",
+      "muc",
+      "trung",
+      "binh"
+     ],
+     "quote": "The company’s non-performing loan ratio (“NPL”) stood at 9.6% for the nine months ended September 30, 2021 compared to the industry average of 7.9% during the same period.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "headline": "NPL tăng có thể dẫn tới hạ bậc tín nhiệm VietCredit",
+     "summary": "FiinRatings cảnh báo có thể hạ xếp hạng hoặc thay đổi triển vọng nếu các yếu tố tín dụng của VietCredit tiếp tục suy yếu. Theo FiinRatings, NPL tăng có thể làm tăng dự phòng tổn thất cho vay, gây sức ép lên lợi nhuận, vốn và thanh khoản, đồng thời làm suy giảm khả năng trả nợ.",
+     "keywords": [
+      "npl",
+      "tang",
+      "dan",
+      "toi",
+      "bac",
+      "tin"
+     ],
+     "quote": "Alternatively, we could lower the rating of VietCredit or change the outlook of the Company, as appropriate, if there is continued deterioration in VietCredit credit fundamentals including a spike in NPL leading to higher loan loss provisions which weigh on the Company’s profitability, capital, and liquidity position and thereby lowering its ability to service debt beyond our expectations.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "headline": "FiinRatings đưa VietCredit vào CreditWatch tiêu cực do rủi ro vận hành tăng",
+     "summary": "FiinRatings cho biết điều kiện hoạt động khó khăn do đại dịch làm tăng rủi ro đối với VietCredit; công ty tập trung vào khách hàng có hồ sơ tín dụng yếu và hoạt động thu hồi nợ bị cản trở bởi phong tỏa. FiinRatings nhận định chất lượng tài sản đã xấu đi hơn mức trung bình ngành.",
+     "keywords": [
+      "fiinratings",
+      "dua",
+      "vietcredit",
+      "vao",
+      "creditwatch",
+      "tieu"
+     ],
+     "quote": "CreditWatch with Negative Implications on VietCredit Finance Joint Stock Company (“VietCredit”) reflects FiinRatings’ opinion that the risks associated with challenging operating conditions stemming from the Covid-19 pandemic have increased. Economic conditions have turned adverse for non-bank financial companies during the fourth outbreak of Covid-19 in Vietnam which resulted in a sharp economic contraction. In particular, credit risks remain significant for less diversified medium and small- sized finance companies like VietCredit. Massive lockdowns in major cities have prevented collection activities and customers with weaker credit profiles, like the ones VietCredit focuses on, would have endured job losses and disruptions in income generation. As a result of these heightened operating challenges, VietCredit’s asset quality has deteriorated beyond the industry average.",
+     "page": 2,
+     "pipeline_status": "under_review"
+    },
+    {
+     "company_id": "vcr",
+     "headline": "FiinRatings chờ đánh giá phục hồi và khả năng chống chịu của VietCredit",
+     "summary": "FiinRatings cho biết triển vọng phục hồi của VietCredit vẫn chưa rõ do điều kiện hoạt động bất định và tác động của các khoản vay được gia hạn, gồm cơ cấu kỳ hạn và trì hoãn phân loại lại NPL. Cơ quan này dự kiến theo dõi NPL, mở rộng dư nợ, khả năng duy trì lợi nhuận, đa dạng hóa nguồn vốn và cải thiện thu hồi nợ.",
+     "keywords": [
+      "fiinratings",
+      "danh",
+      "gia",
+      "phuc",
+      "hoi",
+      "kha"
+     ],
+     "quote": "While the economy has reopened since the beginning of the fourth quarter of 2021, we believe the uncertain operating conditions related to the Covid-19 pandemic and the recovery prospects of VietCredit related to the forbearance loans (i.e., loan maturity restructuring and delays in NPL reclassification) remain to be seen in the upcoming periods. Hence, we will monitor:",
+     "page": 2,
+     "pipeline_status": "under_review"
+    }
+   ]
+  }
+ ]
+}

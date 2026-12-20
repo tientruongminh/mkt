@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiến trúc Market Intelligence</title>
+<meta name="claude:search" content="Trang trình bày kiến trúc hệ thống Market Intelligence: luồng từ nguồn công khai đến bản tin, chia 5 chặng với từng nút xử lý. Bấm vào một nút trên sơ đồ để xem nút đó làm gì, đầu vào, đầu ra, dùng AI hay luật cố định. Giống sơ đồ tuyến tàu với các ga, kèm bảng chú giải chi tiết.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a system explainer shown to management, graphics-desk calm
+   IDEA a transit route map: five stages as lines, each processing node a station, data as the train
+   PICTURE the full route with every station clickable, AI stations in claret, rule stations in teal
+   COLOUR pale pink ground, ink, teal for rules, claret for AI; night on deep brown
+   TYPE Libre Franklin 800 for titles, Libre Franklin for text
+   LAYOUT finding and figures across the top, route full width beneath, station notes below in stage bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#261c18);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5f5450,#b9aaa3);--line:light-dark(#e6c4ba,#3d2f29);--rule:light-dark(#0d7680,#3fb3bd);--ai:light-dark(#990f3d,#ff6f97)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.2vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:17px;margin:0}
+p{margin:0 0 10px;max-width:70ch}
+.lede{font-size:18px;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:22px 0 0}
+.fg{border-top:3px solid var(--ink);padding-top:8px}
+.fg b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:18px 0 0;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:22px;overflow-x:auto}
+.stage{position:relative;padding:0 14px 0 0}
+.stage+.stage{padding-left:14px;border-left:1px dashed var(--line)}
+.sh{display:flex;gap:8px;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:12px}
+.sh b{font-size:26px;font-weight:800;line-height:1}
+.sh span{font-weight:600;font-size:15px}
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.stops::before{content:"";position:absolute;left:9px;top:12px;bottom:12px;width:3px;background:var(--line)}
+.stops li{position:relative;margin:0 0 6px}
+.stop{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 8px 6px 0;cursor:pointer;border-radius:6px;font-size:14px;line-height:1.3}
+.stop:hover,.stop:focus-visible{background:var(--card)}
+.stop:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.dot{flex:none;width:21px;height:21px;border-radius:50%;background:var(--bg);border:4px solid var(--rule);position:relative;z-index:1}
+.ai .dot{border-color:var(--ai);background:var(--ai)}
+.stop em{font-style:normal;font-size:11px;font-weight:800;color:var(--ai);margin-left:auto;padding-left:6px}
+.out{margin-top:10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+.out b{color:var(--ink)}
+.arrow{position:absolute;right:-9px;top:4px;font-size:18px;color:var(--mute);background:var(--bg);z-index:2;line-height:1}
+.sec{border-top:1px solid var(--line)}
+.stagehead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;scroll-margin-top:24px}
+.card.hit{outline:3px solid var(--ink);outline-offset:2px}
+.card .t{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.tag{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--rule);border-radius:3px;padding:1px 6px}
+.tag.ai{background:var(--ai)}
+:root[data-theme=dark] .tag,:root:not([data-theme=light]) .tag{color:light-dark(#fff,#1c1512)}
+.card p{font-size:15px;margin:0 0 8px}
+.io{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:2px 8px;font-size:14px;margin:0 0 6px}
+.io dt{color:var(--mute)}
+.io dd{margin:0}
+.file{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.scroll{overflow-x:auto}
+code{font-size:14px;overflow-wrap:anywhere}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:14px;margin-top:14px}
+.fbox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.fbox h3{font-size:17px;margin:0 0 2px}
+.fbox .path{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere;margin:0 0 8px}
+.fbox table{font-size:14px}
+.fbox td:first-child{font:13px/1.45 ui-monospace,Consolas,monospace;font-weight:600;overflow-wrap:break-word;width:36%}
+.nl{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--rule);color:var(--rule);border-radius:10px;padding:0 7px;margin:2px 4px 0 0;text-decoration:none;white-space:nowrap}
+.nl.ai{border-color:var(--ai);color:var(--ai)}
+.nl:hover,.nl:focus-visible{background:var(--bg)}
+.dim{color:var(--mute)}
+.lanes{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.lanes i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.walk{list-style:none;margin:16px 0 0;padding:0;counter-reset:w}
+.walk>li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;position:relative;padding:0 0 14px}
+.walk>li::before{counter-increment:w;content:counter(w);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:800;color:#fff;background:var(--lc);position:relative;z-index:1}
+.walk>li:not(:last-child)::after{content:"";position:absolute;left:16px;top:34px;bottom:0;width:3px;background:var(--line)}
+.walk .wb{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lc);border-radius:8px;padding:10px 14px}
+.walk .wh{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;margin:0 0 4px}
+.walk .wh b{font-size:16px}
+.walk .wf{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere}
+.walk p{font-size:15px;margin:0 0 6px;max-width:none}
+.walk .wo{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 8px;font-size:14px;margin:0}
+.walk .wo dt{color:var(--mute)}
+.walk .wo dd{margin:0;overflow-wrap:anywhere}
+.walk code{font-size:13px}
+.l-br{--lc:#5b6b8c}.l-sv{--lc:#8a5a00}.l-pl{--lc:var(--rule)}.l-ai{--lc:var(--ai)}
+.fail{margin-top:6px;border:1px dashed var(--ai);border-radius:8px;padding:10px 14px;font-size:15px}
+@media(max-width:900px){.route{grid-template-columns:repeat(5,minmax(200px,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.route{display:block}.stage,.stage+.stage{padding:0 0 18px;border-left:0}.arrow{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}}
+@media(prefers-reduced-motion:no-preference){.card{transition:outline-color .3s}}
+.intro .step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 14px;padding:18px 0;border-top:1px solid var(--line)}
+.intro .step:first-of-type{border-top:0}
+.intro .num{font-size:30px;font-weight:800;line-height:1;color:var(--ai)}
+.intro .pts{margin:6px 0 10px;padding-left:20px;max-width:80ch}
+.intro .pts li{margin:0 0 4px}
+.intro .msg{display:inline-block;font-weight:700;border-left:4px solid var(--rule);padding:2px 10px}
+</style>
+</head>
+<body>
+<section class="band intro" id="intro">
+<div class="wrap">
+<h1>Market Intelligence</h1>
+<div class="step"><div class="num">01</div><div><h2>Mở đầu</h2><ul class="pts"><li><b>Market Intelligence</b>: bản tin đối thủ tạo tự động từ nguồn công khai.</li><li>Mỗi con số, mỗi nhận định đều bấm về được câu gốc trong tài liệu gốc.</li><li>Lộ trình: vấn đề → sáng kiến → demo bản tin → demo một lượt chạy → kiến trúc AI → kết quả → hạn chế → việc cần quyết định.</li></ul></div></div>
+<div class="step"><div class="num">02</div><div><h2>Vấn đề</h2><ul class="pts"><li>Theo dõi FE CREDIT, HD SAISON, Mcredit (Home Credit làm mốc) đang làm tay.</li><li>Nguồn rải rác: báo tin tức, báo cáo thường niên, BCTC, báo cáo xếp hạng, trang NHNN, trang công ty.</li><li><b>Tốn công:</b> mở từng trang, đọc PDF hàng trăm trang để lấy vài con số.</li><li><b>Dễ sót:</b> tin ra hằng ngày. Ví dụ tuần này: HD SAISON bị Thanh tra NHNN chỉ ra loạt tồn tại.</li><li><b>Khó kiểm lại:</b> con số trong slide, email thường không ghi lấy từ file nào, trang nào.</li></ul><div class="msg">Tốn công, dễ sót, không truy được nguồn.</div></div></div>
+<div class="step"><div class="num">03</div><div><h2>Sáng kiến và tác dụng</h2><ul class="pts"><li>Hệ thống tự chạy 3 ngày một lần: tìm nguồn → tải → đọc → AI trích số và viết nhận định → luật kiểm chứng → tự đăng bản tin lên GitLab Pages.</li><li><b>Nguyên tắc 1:</b> chỉ nguồn công khai. FiinGroup bị chặn trong cấu hình; dữ liệu nội bộ không bao giờ gửi lên AI.</li><li><b>Nguyên tắc 2:</b> AI chỉ đề xuất ở 3 chỗ (tìm link, trích số, viết thẻ); mọi bước khác là luật cố định, cùng đầu vào cho cùng kết quả.</li><li><b>Nguyên tắc 3:</b> không có câu trích có thật, đúng trang, đúng mã file thì không lên bản tin.</li><li><b>Tác dụng:</b> tiết kiệm thời gian (máy đọc, người duyệt chỗ chưa chắc).</li><li><b>Tác dụng:</b> không sót tin (mỗi lượt quét khoảng 300 link từ 18 trang tin, 7 trang báo cáo, 10 câu tìm web; link chưa đọc được giữ lại chấm lượt sau).</li><li><b>Tác dụng:</b> kiểm chứng được (bấm là thấy câu gốc, link gốc).</li><li><b>Tác dụng:</b> chi phí thấp, đoán trước được (khoảng 20 lượt gọi AI mỗi lượt chạy; tài liệu đã đọc không đọc lại).</li></ul><div class="msg">Nhanh như AI, kiểm chứng được như người làm.</div></div></div>
+<div class="step"><div class="num">04</div><div><h2>Demo bản tin</h2><ul class="pts"><li>Trang nhất: bản tin #25, bài mới của lượt có nhãn <b>Mới</b>.</li><li>Thẻ bài (ví dụ HD SAISON tài trợ Đại học Lạc Hồng): nguồn, ngày đăng và ngày hệ thống thu thập, cho thấy tin được phát hiện nhanh đến đâu.</li><li>Thẻ “HD SAISON đạt 804 tỷ lợi nhuận trước thuế nửa đầu 2026, tăng 13,4%”: thẻ đã tự duyệt, bấm ra câu trích nguyên văn và link bài gốc.</li><li>Cùng bài có thẻ giải ngân: hơn 19.300 tỷ, tăng 34,6%.</li><li>Tab <b>Số liệu</b>: con số 804 tỷ ở dạng số liệu vẫn chờ duyệt vì luật chưa đủ chắc về kỳ và định nghĩa. Thà để người xem còn hơn đưa số sai vào bảng so sánh.</li><li>Tab <b>Nguồn và dữ liệu</b>: đọc từ đâu, bao nhiêu link; nút Theo dõi / Bỏ qua cho công ty, chỉ tiêu AI mới phát hiện.</li></ul><div class="msg">Câu nào trên bản tin cũng bấm về được nguồn.</div></div></div>
+<div class="step"><div class="num">05</div><div><h2>Demo một lượt chạy</h2><ul class="pts"><li>Lệnh <code>scripts/run_scheduled.sh</code>: đúng lệnh lịch tự động gọi, chạy khoảng 2–4 phút.</li><li>Log chia 7 khung BƯỚC: thu thập nguồn, tải và đọc, AI trích số và kiểm chứng, AI viết thẻ, tự duyệt và lưu Gold, dựng bản tin, đăng GitLab.</li><li>Dòng <b>FOUND</b> là link tìm được, <b>SCORE</b> là điểm chấm, <b>SKIP</b> là nguồn bị chặn (FiinGroup).</li><li>Cuối log có bảng <b>TÓM TẮT LƯỢT</b>. Lượt #24: 302 link, chọn 2 tài liệu (bài HD SAISON, báo cáo VIS Rating), 3 số liệu mới, 8 thẻ tự duyệt, bản tin #24 tự đẩy lên GitLab, 2 phút 23 giây.</li></ul><div class="msg">Một lệnh chạy từ thu thập tới đăng bản tin.</div></div></div>
+</div>
+</section>
+<header class="band sec">
+<div class="wrap">
+<h1>Mỗi lượt chạy đi qua 5 chặng, chỉ 3 nút dùng AI</h1>
+<p class="lede">Hệ thống tìm tài liệu và tin tức công khai về các công ty tài chính tiêu dùng, đọc, trích số liệu kèm câu trích và số trang, kiểm chứng, rồi dựng bản tin. AI chỉ làm 3 việc: tìm link trên web, trích số liệu và viết ý chính. Mọi bước còn lại chạy bằng luật cố định, nên cùng đầu vào luôn cho cùng kết quả.</p>
+<div class="figs" id="figs"></div>
+<div class="key"><span><i style="background:var(--ai)"></i>Nút dùng AI</span><span><i style="border:3px solid var(--rule)"></i>Nút chạy bằng luật cố định</span><span>Bấm một nút để xem giải thích</span></div>
+<div class="route" id="route" role="list" aria-label="Sơ đồ 5 chặng xử lý"></div>
+</div>
+</header>
+
+<main id="details"></main>
+
+<section class="band sec">
+<div class="wrap two">
+<div>
+<h2>Dữ liệu nằm ở đâu</h2>
+<p>Mọi lượt ghi vào cùng một kho, nên dữ liệu cộng dồn qua các lượt, không lượt nào xóa lượt trước.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Nơi lưu</th><th>Chứa gì</th></tr></thead><tbody id="store"></tbody></table></div>
+</div>
+<div>
+<h2>Hiện tại và khi lên Hadoop</h2>
+<p>Cùng một code pipeline, cùng gọi AI thật. Hiện chạy theo lịch trên server edge01; gói nạp Hadoop đã chuẩn bị nhưng chưa chạy trên cụm.</p>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Hiện tại (server edge01)</th><th>Khi lên Hadoop</th></tr></thead><tbody id="modes"></tbody></table></div>
+</div>
+</div>
+</section>
+
+<section class="band sec">
+<div class="wrap">
+<h2>Các chốt an toàn trên đường đi</h2>
+<p>Những điểm chặn dữ liệu sai hoặc nhạy cảm trước khi lên bản tin.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Chốt</th><th>Ở nút</th><th>Chặn điều gì</th></tr></thead><tbody id="guards"></tbody></table></div>
+</div>
+</section>
+
+<section class="band sec" id="walk">
+<div class="wrap">
+<h2>Một lượt chạy đi qua các file thế nào</h2>
+<p>Từ lúc lịch chạy (hoặc nút Chạy trên trang pipeline) khởi động một lượt đến lúc bản tin hiện ra trên GitLab Pages. Có ba nơi chạy code: lệnh khởi động, server điều phối app/server.py, và một tiến trình Python riêng cho pipeline. Server chỉ điều phối và ghi log; mọi việc tìm, đọc, trích nằm trong tiến trình pipeline, nên pipeline lỗi không làm sập server.</p>
+<div class="lanes"><span><i style="background:#5b6b8c"></i>Cron / trình duyệt</span><span><i style="background:#8a5a00"></i>Server điều phối (app/server.py)</span><span><i style="background:var(--rule)"></i>Tiến trình pipeline, chạy bằng luật</span><span><i style="background:var(--ai)"></i>Tiến trình pipeline, có gọi AI</span></div>
+<ol class="walk" id="walklist"></ol>
+<div class="fail"><b>Nếu một bước lỗi:</b> tiến trình pipeline trả mã lỗi, server ghi <code>demo STOPPED</code> vào log, bảng tóm tắt ghi “DỪNG GIỮA CHỪNG”. Không có latest.json mới, không đăng GitLab, sổ lượt không đổi, bản tin vẫn mở lượt thành công gần nhất. Dữ liệu đã đọc xong vẫn nằm trong metadata.sqlite3, lượt sau dùng lại, không đọc lại từ đầu.</div>
+</div>
+</section>
+
+<section class="band sec" id="files">
+<div class="wrap">
+<h2>Kiến trúc file: file nào lo phần nào</h2>
+<p>Bốn khối, đi theo đúng chiều dữ liệu: cấu hình nói cần tìm gì, pipeline tìm và đọc, khối bản tin dựng trang, khối điều khiển chạy và hiển thị. Nhãn dưới mỗi dòng là nút trên sơ đồ ở đầu trang, bấm để xem nút đó.</p>
+<div class="fgrid" id="filegroups"></div>
+</div>
+</section>
+
+<script>
+{
+const S = [
+ {n:1,name:'Tìm nguồn',out:'2 tài liệu mới mỗi lượt, cùng toàn bộ link vào lịch sử',nodes:[
+  ['fixed','Trang nhà phát hành',0,'Mở 7 trang quan hệ nhà đầu tư và xếp hạng tín nhiệm đã khai báo (VPBank, HDBank, Home Credit, VIS Rating, TMR) và lấy các link PDF trên đó.','7 URL trong cấu hình','Link báo cáo PDF, gắn sẵn công ty và loại báo cáo','settings.yaml › entry_pages · collector/web_discovery.py'],
+  ['news','Trang tin theo dõi',0,'Đọc 18 trang ở mọi lượt: trang chủ đề từng công ty trên CafeF, VietnamBiz và tctd.vn; trang tin của Home Credit và HD SAISON; 2 trang ngành; 2 trang tin của Ngân hàng Nhà nước. Chỉ giữ bài có tiêu đề nhắc đúng công ty hoặc đúng chủ đề, tối đa 10 bài mỗi trang. Không phụ thuộc web search.','18 trang trong cấu hình','Cùng trang nhà phát hành: khoảng 130 link, gắn công ty','settings.yaml › monitor_pages · collector/monitored_pages.py'],
+  ['search','Web search',1,'Gửi 10 truy vấn cho công cụ tìm kiếm của AI: 4 tìm báo cáo (mỗi công ty 1), 4 tìm tin tức tiếng Việt có mốc ngày (6 ngày gần nhất, gấp đôi chu kỳ 3 ngày), 2 tìm tin ngành. Mỗi công ty mới do AI phát hiện thêm 2 truy vấn (tối đa 4 công ty). Chỉ lấy URL https mà AI trích dẫn, bỏ phần chữ AI viết. Kết quả dùng lại trong 6 giờ.','10 truy vấn ghép từ danh mục công ty và chỉ số','Khoảng 30 đến 50 link từ mọi trang web','collector/researcher.py › query_plan · core/llm.py › search_web'],
+  ['backlog','Danh sách chờ',0,'Link đủ điều kiện nhưng chưa được chọn ở lượt trước được giữ lại kèm điểm và hạn dùng: tin tức 7 ngày, báo cáo 90 ngày. Mỗi lượt chấm lại cùng link mới; link đã chọn, hết hạn hoặc thành tin cũ thì bị gỡ.','Bảng link_backlog','Khoảng 150 đến 180 link còn hạn','collector/history.py › backlog_live, backlog_keep, backlog_drop'],
+  ['dates','Gắn ngày đăng, loại tin cũ',0,'Chạy trước khi chấm điểm. Bài báo: thẻ meta của trang gốc, không có thì ngày trong URL. PDF: ngày ghi trên trang 1–2, rồi metadata của file, rồi header Last-Modified. Tin đăng trước mốc 6 ngày (news_lookback_days) bị loại hẳn, ghi lý do stale; tin không rõ ngày bị trừ điểm. Tối đa 120 trang mỗi lượt, tôn trọng robots.txt.','Link chưa có ngày','Ngày đăng kèm mức chính xác và nguồn của ngày (page, url, pdf_text, pdf_meta, http_header); danh sách tin cũ bị loại','collector/published.py › fill, from_text, from_pdf_meta, is_stale'],
+  ['rank','Chấm điểm theo 2 luồng',0,'Tin tức và báo cáo được chấm bằng hai thang riêng. Tin: độ mới, báo uy tín hoặc trang theo dõi, tên công ty trong tiêu đề, từ khóa sự kiện. Báo cáo: PDF, chữ báo cáo, chữ số liệu, công ty chính, công ty đang thiếu số, năm gần. Tin trùng tiêu đề (đăng lại trên nhiều báo) chỉ giữ bản điểm cao nhất. Gộp bản tiếng Anh và tiếng Việt của cùng một file.','Toàn bộ link của lượt, kể cả danh sách chờ','Hai danh sách xếp hạng: tin tức, báo cáo','collector/researcher.py › score_news, score_report, rank_streams'],
+  ['dedup','Chia suất, chặn bản sao',0,'Chia số tài liệu của lượt theo tỷ lệ tin 50%, báo cáo 35%, chỗ thiếu 15%: lượt 2 tài liệu lấy 1 tin + 1 báo cáo; luồng không có link thì nhường suất. Không tải mà vẫn nhận ra bản sao: cùng tên file chỉ khác hậu tố “-1”; cùng công ty, loại báo cáo và năm với tài liệu đã đọc. Trùng dung lượng byte chỉ là nghi ngờ, chỉ loại khi trùng thêm cùng máy chủ hoặc cùng báo cáo. Thêm tối đa 3 tài liệu cũ đến hạn kiểm tra lại.','Hai danh sách xếp hạng','2 tài liệu gửi đi tải và đọc, phần còn lại vào danh sách chờ','collector/researcher.py › slot_quota, pick_slots, pick_new']]},
+ {n:2,name:'Tải và đọc',out:'Văn bản đã cắt đoạn, biết thuộc công ty nào',nodes:[
+  ['intake','Nhận tài liệu',0,'Đăng ký từng link thành một hồ sơ tài liệu và xếp vào hàng đợi. Tài liệu tải lên từ máy cũng vào từ đây.','Link được chọn hoặc file tải lên','Hồ sơ tài liệu, trạng thái QUEUED','mi/intake'],
+  ['retrieval','Tải về',0,'Tải file, chỉ từ trang công khai (https, không phải mạng nội bộ); chặn nguồn trả phí và trang đăng nhập. Tính mã sha256: trùng nội dung với file đã có thì loại ngay, trước khi tốn AI. Lưu bản gốc theo mã đó, kèm header Last-Modified. Lỗi được phân loại: 404 và 410 không thử lại; quá thời gian, 429 và lỗi 5xx thì thử lại sau (theo Retry-After nếu có).','Hồ sơ tài liệu','File gốc lưu theo sha256, trạng thái FETCHED hoặc REJECTED, loại lỗi nếu hỏng','mi/retrieval/fetcher.py › classify_failure'],
+  ['extract','Đọc văn bản',0,'Rút chữ từ PDF hoặc HTML. Trang gần như không có chữ riêng (sau khi bỏ đầu trang, chân trang lặp lại) thì chạy OCR. Cắt văn bản thành các đoạn có số trang.','File gốc','Các đoạn văn bản kèm số trang','mi/extraction/text_extract.py'],
+  ['validate','Xác nhận công ty',0,'Xác định tài liệu nói về công ty nào. Tài liệu chỉ đọc được bằng OCR hoặc chưa rõ công ty thì giữ lại chờ người xem, không đưa tiếp.','Các đoạn văn bản','ACCEPTED, HELD hoặc REJECTED kèm lý do','mi/validation'],
+  ['coverage','Đối chiếu độ phủ',0,'So với danh mục báo cáo cần có (năm 2023 đến 2025 cho từng công ty) để biết còn thiếu gì. Chỗ thiếu được cộng điểm ở bước chấm điểm lượt sau.','Tài liệu đã nhận','Danh sách chỗ trống theo công ty và kỳ','mi/coverage']]},
+ {n:3,name:'AI trích xuất',out:'Số liệu đề xuất và ý chính, mỗi mục kèm câu trích và trang',nodes:[
+  ['prefilter','Lọc đoạn gửi AI',0,'Chỉ gửi đoạn có từ khóa chỉ số và có con số, tối đa 40 đoạn mỗi tài liệu. Không đoạn nào khớp mà tài liệu chỉ về một công ty thì gửi 10 đoạn nhiều số nhất. Bước này giữ chi phí AI thấp.','Các đoạn văn bản, ví dụ 162','Các đoạn đáng đọc, ví dụ 5','mi/mapping/prefilter.py'],
+  ['mapping','AI trích số liệu',1,'Với mỗi đoạn, AI đề xuất số liệu: công ty, chỉ số, kỳ, giá trị, đơn vị và nguyên văn câu trích. AI cũng ghi lại chỉ số đáng theo dõi nằm ngoài danh mục, thành đề xuất ở tab Nguồn. Kết quả lưu theo nội dung đoạn, đoạn đã đọc không gọi AI lại.','Đoạn đã lọc','Số liệu đề xuất và đề xuất chỉ số mới','mi/mapping/extract_figures.py'],
+  ['insights','AI viết ý chính',1,'Đọc các đoạn theo lô và viết ý chính: tiêu đề, tóm tắt, câu trích, số trang, chủ đề (nợ xấu, lợi nhuận, giải ngân…). Mỗi thẻ được kiểm: câu trích có trong đoạn (bỏ qua khác biệt dấu nháy, gạch nối, xuống dòng), công ty có trong đoạn hoặc là chủ báo cáo. Câu trả lời gốc của AI được lưu kèm số phiên bản prompt và bộ kiểm: khi sửa luật kiểm, các lô cũ được kiểm lại mà không gọi lại AI. Lô cũ chưa có câu trả lời gốc được đánh dấu cũ, chỉ đọc lại khi chạy lệnh --refresh-stale.','Đoạn của tài liệu đã nhận','Ý chính dạng nháp, trạng thái chờ duyệt, lý do loại của từng thẻ','research_insights.py › PROMPT_VERSION, VALIDATOR_VERSION']]},
+ {n:4,name:'Kiểm chứng và lưu',out:'Bảng Gold có checksum, review.json',nodes:[
+  ['verify','Kiểm chứng số liệu',0,'Kiểm tra bằng máy: câu trích có thật trong tài liệu, con số khớp câu trích, đơn vị và kỳ hợp lệ, hai giá trị khác nhau cùng kỳ thì đánh dấu xung đột. Số không qua thì bị loại hoặc chờ xem.','Số liệu đề xuất','Quyết định cho từng số: đủ điều kiện, chờ xem hoặc loại','mi/verify · integration.py'],
+  ['review','Duyệt',0,'Tự duyệt đang bật: số và ý đủ điều kiện được duyệt tự động, phần còn lại hiện “chờ duyệt”. Chuyên viên phân tích duyệt hoặc loại bằng lệnh review, có ghi tên và lý do. Tự duyệt ý chính dùng cùng chuẩn so câu trích với bước AI viết ý chính.','Quyết định kiểm chứng','Số đã duyệt hoặc chờ duyệt','auto_review.py · mi review'],
+  ['publish','Đóng gói Gold',0,'Ghi các bảng Gold dạng Parquet có checksum, cùng completed.json và review.json. Khi lên Hadoop, lô này được nạp vào Hive (gói deploy/hadoop_handoff, chưa chạy trên cụm).','Số liệu, ý chính, tài liệu','Một lô dữ liệu cố định, đối chiếu được','mi/publish · run_pipeline.py'],
+  ['funnel','Thống kê qua từng bước',0,'Cuối mỗi lượt đếm số lượng còn lại sau từng bước: link theo nguồn, link được chọn, tải được hay lỗi, nhận, giữ hay loại kèm lý do hay gặp nhất, số liệu đủ điều kiện hay chờ xem, ý chính được tạo hay bị loại, số được tự duyệt. Lỗi ở bước này không làm hỏng lượt chạy.','Kho của lượt','Khối funnel trong run_summary.json, bảng run_funnel','funnel.py › record_funnel']]},
+ {n:5,name:'Lên bản tin',out:'Bản tin 4 tab trên máy và trên GitLab Pages, mục mới có nhãn “Mới”',nodes:[
+  ['build','Dựng bản tin',0,'Gom ý chính của cùng một tài liệu thành một bài, gộp ý lặp lại, dựng bảng số liệu theo công ty và chỉ số, thống kê nguồn, tạo đề xuất theo dõi công ty và chỉ tiêu mới. Toàn bộ bằng luật, không gọi AI.','Lô Gold, review.json, lịch sử link','Khối dữ liệu bản tin','app/backend/dashboard.py'],
+  ['check','Kiểm tra và ghi sổ lượt',0,'Chỉ công bố khi đủ 9 phần dữ liệu; thiếu thì báo lỗi và giữ nguyên lượt trước. So với lượt thành công trước để đánh dấu link, tài liệu, số liệu, ý và bài mới, cùng số đã đổi giá trị. Ghi vào sổ chỉ sau khi file đã ghi xong.','Khối dữ liệu bản tin','Lượt cập nhật số N và danh sách mục mới','app/backend/editions.py · sqlite_export.py'],
+  ['json','latest.json và bản gốc',0,'Mỗi lượt một file JSON trong thư mục riêng, kèm bản PDF gốc lưu theo sha256 để link “trang N” mở đúng trang, không cần mạng.','Bản tin đã kiểm tra','runs/<lượt>/latest.json và evidence/','app/server.py › export_local'],
+  ['ui','Bản tin',0,'Bốn tab: Trang nhất (bài mới của lượt lên đầu), Tin tức (tìm theo từ khóa, tô vàng chỗ khớp), Số liệu (bảng theo chỉ số hoặc công ty), Nguồn và dữ liệu (thống kê, link, đề xuất). Menu “Xem lượt” chuyển giữa các lượt. Nút Theo dõi hoặc Bỏ qua ghi vào danh mục cho lượt sau.','latest.json','Trang market-intelligence.html','market-intelligence.html, .js · watch.py'],
+  ['live','Trang pipeline',0,'Chỉ mở được trên máy chạy server (127.0.0.1). Nút Chạy và tải file lên; 5 bước sáng dần theo tiến độ; log thời gian thực có lọc theo bước; dòng tổng kết “so với lượt trước”.','Log của lượt đang chạy','Trang live.html','app/web/live.html, live.js · app/server.py'],
+  ['pages','Đăng GitLab Pages',0,'Sau mỗi lượt thành công, tự dựng bản tĩnh (giao diện và latest.json, không có code hay dữ liệu thô), bỏ mục từ nguồn không công khai (access khác free trong sources.yaml), rồi commit và push lên repo GitLab. Job pages đăng trang sau khoảng 1 phút. Dữ liệu không đổi thì không push.','latest.json của lượt','Trang GitLab Pages','scripts/publish_pages.py → make_site.py']]}
+];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all = S.flatMap(s => s.nodes);
+const figs = [[all.length,'nút xử lý'],[all.filter(n => n[2]).length,'nút dùng AI'],['2','tài liệu đọc mỗi lượt'],['2–5 phút','một lượt chạy'],['3 ngày','chu kỳ chạy (cron 06:00)']];
+document.getElementById('figs').innerHTML = figs.map(([v,l]) => `<div class="fg"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+document.getElementById('route').innerHTML = S.map((s,i) => `<div class="stage" role="listitem">${i < S.length - 1 ? '<span class="arrow" aria-hidden="true">›</span>' : ''}
+  <div class="sh"><b>${s.n}</b><span>${esc(s.name)}</span></div>
+  <ul class="stops">${s.nodes.map(n => `<li class="${n[2] ? 'ai' : ''}"><button class="stop" type="button" data-go="${n[0]}"><span class="dot"></span>${esc(n[1])}${n[2] ? '<em>AI</em>' : ''}</button></li>`).join('')}</ul>
+  <div class="out">Ra: <b>${esc(s.out)}</b></div></div>`).join('');
+document.getElementById('details').innerHTML = S.map(s => `<section class="band sec"><div class="wrap">
+  <div class="stagehead"><h2>${s.n}. ${esc(s.name)}</h2><span class="file">Đầu ra của chặng: ${esc(s.out)}</span></div>
+  <div class="cards">${s.nodes.map(n => `<article class="card" id="n-${n[0]}"><div class="t"><h3>${esc(n[1])}</h3><span class="tag${n[2] ? ' ai' : ''}">${n[2] ? 'AI' : 'Luật'}</span></div>
+    <p>${esc(n[3])}</p><dl class="io"><dt>Vào</dt><dd>${esc(n[4])}</dd><dt>Ra</dt><dd>${esc(n[5])}</dd></dl><div class="file">${esc(n[6])}</div></article>`).join('')}</div></div></section>`).join('');
+const rows = (id, data) => { const head = [...document.getElementById(id).closest('table').tHead.rows[0].cells].map(c => c.textContent);
+  document.getElementById(id).innerHTML = data.map(r => `<tr>${r.map((c,i) => `<td data-l="${esc(head[i])}">${i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)}</td>`).join('')}</tr>`).join(''); };
+rows('store', [
+ ['metadata.sqlite3','Toàn bộ hồ sơ: tài liệu, đoạn, số liệu, quyết định, lịch sử link, danh sách chờ (link_backlog), thống kê từng lượt (run_funnel), cache AI kèm câu trả lời gốc của AI'],
+ ['run_summary.json','Tổng kết lượt vừa chạy, có khối funnel đếm số lượng qua từng bước'],
+ ['originals/','Bản gốc PDF và HTML, đặt tên theo sha256'],
+ ['gold/','Các lô Parquet có checksum (hệ thống chính đẩy lên Hadoop)'],
+ ['review.json, source_history.json','Ảnh chụp số liệu, ý chính và lịch sử link cho bản tin'],
+ ['editions.json','Sổ các lượt thành công và khóa của từng mục để so mới cũ'],
+ ['runs/<lượt>/latest.json','Bản tin của từng lượt, giữ lại để xem lại bằng menu “Xem lượt”'],
+ ['logs/<lượt>.log, logs/scheduled.log','Log từng lượt (khung BƯỚC n/7, bảng tóm tắt lượt) và nhật ký các lượt chạy theo lịch'],
+ ['llm_calls.jsonl','Nhật ký từng lượt gọi AI: loại việc, thời gian, token, lỗi; không chứa key'],
+ ['var/site/, var/pages/','Bản tĩnh của lượt mới nhất và bản sao repo GitLab Pages để push'],
+ ['config/watch_overrides.yaml','Công ty và chỉ tiêu người dùng bấm Theo dõi']]);
+rows('modes', [
+ ['Khởi động','Cron 06:00 mỗi 3 ngày gọi scripts/run_scheduled.sh','Notebook Spark gọi scripts/run_end_to_end.py'],
+ ['Tài liệu mỗi lượt','2','12'],
+ ['Duyệt số liệu','Tự duyệt số và ý đủ điều kiện, phần còn lại chờ duyệt','Như hiện tại'],
+ ['Nơi lưu','var/live/state trên server edge01','HDFS và bảng Hive'],
+ ['Đầu ra','latest.json cho từng lượt, tự đăng lên GitLab Pages','Gold lên Hive và latest.json']]);
+rows('guards', [
+ ['Chỉ trang công khai','Tải về, Gắn ngày đăng','Mạng nội bộ, trang đăng nhập, nguồn trả phí'],
+ ['robots.txt','Trang tin, Gắn ngày đăng','Trang không cho bot đọc'],
+ ['Loại tin cũ','Gắn ngày đăng, loại tin cũ','Tin đăng trước mốc 6 ngày chiếm suất đọc và hiện như tin mới'],
+ ['Chặn bản sao','Chặn bản sao, Tải về','Tốn suất đọc và tiền AI cho file đã có'],
+ ['Giữ lại chờ xem','Xác nhận công ty','Tài liệu không rõ công ty hoặc chỉ đọc được bằng OCR'],
+ ['Câu trích bắt buộc','AI trích số liệu, Kiểm chứng','Số AI tự bịa, không có trong tài liệu'],
+ ['Duyệt','Duyệt','Số chưa người xác nhận được dùng để ra quyết định'],
+ ['Kiểm tra đủ phần','Kiểm tra và ghi sổ lượt','Bản tin thiếu phần, lượt lỗi được coi là thành công'],
+ ['Chỉ nguồn công khai lên web','Đăng GitLab Pages','Tài liệu trả phí hoặc mật (ví dụ FiinGroup) lộ ra trang công khai']]);
+let last;
+const W = [
+ ['br','Lịch chạy gọi lệnh','crontab 0 6 */3 * * → scripts/run_scheduled.sh','Cron trên server edge01 gọi script lúc 06:00 mỗi 3 ngày; chạy tay cũng dùng đúng lệnh này. Script đọc key từ ~/.mi_gateway_key, đặt proxy công ty, khóa flock để không có hai lượt chồng nhau, rồi gọi app/server.py --once. Khi mở server bằng trình duyệt, nút Chạy trên live.html (POST /api/run) đi vào cùng hàm run_local.','logs/scheduled.log','START scheduled run · END rc=…'],
+ ['sv','Mở lượt mới','app/server.py › main (--once) → run_local · backend/runlog.py','Tạo mã lượt 32 ký tự và mở log của lượt. Mỗi dòng log đi qua runlog.py: thêm khung BƯỚC n/7 ở đầu mỗi bước và bảng TÓM TẮT LƯỢT ở cuối, giữ nguyên dòng gốc của pipeline.','logs/<lượt>.log','demo START mode=auto_collect'],
+ ['sv','Khởi động pipeline','app/server.py › run_local','Chạy lệnh run_pipeline.py sync --limit 2 --state-dir var/live/state trong một tiến trình Python riêng, bật tự duyệt (MI_AUTO_APPROVE=1). API key nằm trong biến môi trường do run_scheduled.sh nạp, tiến trình con thừa hưởng. Mỗi dòng tiến trình in ra được chép vào log.','—','—'],
+ ['pl','Dựng bối cảnh','run_pipeline.py › main → mi/__main__.py › _run_job, _cmd_sync → pipeline.py › build_context','Đọc cấu hình config/*.yaml qua core/config.py và reference/, mở kho metadata.sqlite3 qua core/storage.py, chuẩn bị core/llm.py để gọi AI. Ghi một dòng vào bảng runs.','runs trong metadata.sqlite3','—'],
+ ['ai','Tìm link','__main__.py › _cmd_collect → collector/runner.py › run_collector → collector/researcher.py › search','watchlist.py dựng danh sách cần theo dõi. web_discovery.py đọc trang nhà phát hành, monitored_pages.py đọc trang tin CafeF và VietnamBiz, query_plan ghép 10 truy vấn gửi llm.search_web (dùng lại kết quả trong 6 giờ), history.py thêm danh sách chờ. runner.py bổ sung ngày cho PDF đã đọc. published.py gắn ngày đăng và loại tin cũ, rank_streams chấm điểm tin và báo cáo riêng, pick_slots chia suất (1 tin + 1 báo cáo), pick_new chặn bản sao; link còn lại vào danh sách chờ.','web_search_cache, source_history, source_checks, link_backlog','collection PDFDATE… LINKS… STALE… DEDUP… SLOTS… DONE'],
+ ['pl','Nộp tài liệu','collector/runner.py › _submit_links → intake/intake.py › submit','Đăng ký 2 link mới cùng tài liệu cũ đến hạn kiểm tra lại thành hồ sơ tài liệu, trạng thái QUEUED.','documents','—'],
+ ['pl','Tải, đọc, xác nhận','__main__.py › _cmd_run → pipeline.py › STAGES: intake/ → retrieval/ → extraction/ → validation/ → coverage/','Các chặng chạy lần lượt theo danh sách STAGES. Tải file (chỉ trang công khai), tính sha256 và loại file trùng, lưu bản gốc; rút chữ, OCR khi cần, cắt đoạn có số trang; xác định công ty, giữ lại tài liệu khó đọc; tính chỗ thiếu so với lịch báo cáo.','originals/<sha256>, file_versions, chunks, coverage','intake / retrieval / extraction / validation / coverage START… DONE'],
+ ['ai','AI trích số liệu','pipeline.py › STAGES: mapping/ (prefilter.py → extract_figures.py)','Lọc đoạn có từ khóa chỉ số và con số, gửi AI đề xuất số liệu kèm câu trích; numbers.py đọc con số và đơn vị; dict_proposals.py ghi chỉ số mới gặp. Đoạn đã đọc thì lấy kết quả cũ.','figure proposals, metric_suggestions','mapping START… DONE'],
+ ['pl','Kiểm chứng và đóng chặng','pipeline.py › STAGES: verify/ → publish/','checks.py đối chiếu từng số với câu trích và định nghĩa, conflicts.py đánh dấu hai giá trị cùng kỳ, review_queue.py tạo quyết định ban đầu (chờ duyệt). publish/ ghi bản công bố của lượt.','figure_decisions, publication','verify / publish START… DONE'],
+ ['ai','AI viết ý chính','__main__.py › _cmd_sync → research_insights.py › run','Chọn tối đa 64 đoạn mỗi tài liệu, chia lô, bỏ lô đã đọc, gọi AI 4 luồng song song, lưu câu trả lời gốc, giữ ý có câu trích đúng. Lô đã đọc mà bộ kiểm đổi phiên bản thì kiểm lại từ câu trả lời gốc, không gọi AI.','research_insights, research_insight_runs, câu trả lời gốc trong objects','insights START / LINKS / REVALID / DONE (cached, revalidated, stale)'],
+ ['pl','Thống kê lượt','__main__.py › _cmd_sync → funnel.py › record_funnel','Đếm số lượng qua từng bước của lượt, kèm lý do loại hay gặp nhất. Ghi vào tổng kết lượt.','run_funnel, run_summary.json (khối funnel)','funnel DONE links=… selected=… accept=… insights=…'],
+ ['pl','Xuất file cho bản tin','run_pipeline.py › export_review, mi export, python -m mi.publish.batch_files','Tự duyệt số và ý đủ điều kiện (auto_review.py) rồi công bố lại. Xuất ảnh chụp số liệu, ý chính, lịch sử link; xuất lô hoàn tất; ghi bảng Gold dạng Parquet có checksum. Tiến trình pipeline kết thúc với mã 0.','state/review.json, source_history.json, completed.json, gold/','auto-review DONE… delivery DONE'],
+ ['sv','Dựng bản tin của lượt','app/server.py › export_local → app/backend/storage.py → sqlite_export.py › export_tables → dashboard.py, editions.py','Đọc lô Gold vừa ghi, dựng khối bản tin (bài, bảng số, nguồn, đề xuất), so với lượt thành công trước để đánh dấu mục Mới, kiểm đủ 9 phần (thiếu thì dừng, lượt trước giữ nguyên). Ghi latest.json, rồi mới ghi sổ lượt.','runs/<lượt>/data/latest.json, evidence/, state/editions.json','ui-export DONE · edition DONE number=N'],
+ ['sv','Đăng lên GitLab','app/server.py › publish_pages → scripts/publish_pages.py → make_site.py','Dựng var/site/ từ lượt vừa xong (chỉ nguồn công khai), chép sang var/pages/ kèm .gitlab-ci.yml và README từ deploy/pages/, commit và push qua SSH. GitLab chạy job pages, trang cập nhật sau khoảng 1 phút. Lỗi đăng không làm hỏng lượt.','var/site/, var/pages/ → repo GitLab','pages DONE commit=… pushed=1'],
+ ['sv','Đóng lượt','app/server.py › run_local','Ghi biên nhận của lượt và chuyển trạng thái sang hoàn tất.','runs/<lượt>/run.json','summary DONE · demo DONE'],
+ ['br','Theo dõi tiến độ','tail -f logs/<lượt>.log · live.js › refresh()','Trên server: xem log của lượt bằng tail -f, mỗi bước có khung riêng. Khi chạy từ live.html: cứ 0,8 giây hỏi server một lần, đọc tên bước trong log để sáng dần 5 bước, hiện log và cuối cùng là nút mở bản tin.','GET /api/run','—'],
+ ['br','Mở bản tin','market-demo-config.js → market-intelligence.js › load()','Trên GitLab Pages: chế độ tĩnh, đọc ./data/latest.json của lượt mới nhất. Trên server local: lấy mã lượt từ ?run= hoặc /api/editions. Dựng 4 tab, không gọi AI, không tính toán lại.','GET data/latest.json','—']];
+const laneName = {br: 'Cron / trình duyệt', sv: 'Server điều phối', pl: 'Pipeline', ai: 'Pipeline · AI'};
+document.getElementById('walklist').innerHTML = W.map(([lane, title, file, what, writes, log]) => `<li class="l-${lane}"><div class="wb">
+  <div class="wh"><b>${esc(title)}</b><span class="tag${lane === 'ai' ? ' ai' : ''}" style="background:var(--lc)">${esc(laneName[lane])}</span></div>
+  <div class="wf">${esc(file)}</div>
+  <p>${esc(what)}</p>
+  <dl class="wo"><dt>Ghi ra</dt><dd>${esc(writes)}</dd><dt>Dòng log</dt><dd>${esc(log)}</dd></dl></div></li>`).join('');
+const F = [
+ {h:'1. Cấu hình: cần tìm gì, ở đâu',path:'config/',rows:[
+  ['settings.yaml','Chu kỳ chạy (3 ngày), mốc tin cũ (6 ngày), số tài liệu mỗi lượt và tỷ lệ chia suất (slots), hạn của danh sách chờ (backlog_days), điểm trừ tin không rõ ngày, danh sách báo uy tín và từ khóa sự kiện, trang nhà phát hành, trang tin CafeF và VietnamBiz, giới hạn gắn ngày đăng, số luồng gọi AI.',['fixed','news','search','dates','rank','dedup','backlog']],
+  ['entities.yaml','Danh sách công ty, tên gọi khác, vai trò (nhóm chính, đối thủ, ngân hàng mẹ). Dùng để ghép truy vấn và nhận ra công ty trong văn bản.',['search','validate','mapping']],
+  ['indicators.yaml','Danh mục chỉ số (nợ xấu, lợi nhuận, giải ngân…) kèm định nghĩa và đơn vị.',['prefilter','mapping','verify']],
+  ['indicator_competitor.yaml','Với từng chỉ số và công ty: có công bố không, thường nằm ở báo cáo nào, phạm vi riêng lẻ hay hợp nhất.',['coverage']],
+  ['sources.yaml','Sổ đăng ký nguồn: tên miền nào miễn phí, nào trả phí (bị chặn).',['retrieval']],
+  ['watch_overrides.yaml','Công ty và chỉ tiêu người dùng bấm Theo dõi. Ghi bởi nút trên bản tin, lượt sau đọc vào.',['ui']]]},
+ {h:'2. Pipeline: tìm, tải, đọc, trích, kiểm chứng',path:'src/mi/, scripts/, deploy/',rows:[
+  ['run_pipeline.py','Lệnh chạy một lượt (sync): gọi lần lượt từ tìm nguồn đến xuất file.',[]],
+  ['mi/pipeline.py, mi/__main__.py','Thứ tự gọi các chặng; lệnh sync gọi tìm nguồn, các chặng, viết ý chính rồi thống kê lượt.',['funnel']],
+  ['collector/researcher.py','Ghép 10 truy vấn, gọi web search, chấm điểm tin và báo cáo theo 2 thang, chia suất, gộp tin trùng tiêu đề, chặn bản sao, chọn 2 tài liệu.',['search','rank','dedup']],
+  ['collector/web_discovery.py','Đọc trang nhà phát hành, lấy link PDF thật.',['fixed']],
+  ['collector/monitored_pages.py','Đọc trang chủ đề CafeF, VietnamBiz, lọc bài theo tên công ty.',['news']],
+  ['collector/published.py','Lấy ngày đăng: thẻ meta, JSON-LD hoặc URL cho bài báo; chữ trang 1–2, metadata PDF, header Last-Modified cho PDF. Xác định tin cũ.',['dates']],
+  ['collector/history.py','Lịch sử từng link: đã thấy, đã đọc, lỗi (vĩnh viễn hay tạm thời), tin cũ; danh sách chờ có hạn dùng.',['backlog','dates']],
+  ['collector/runner.py, watchlist.py','Chạy chặng tìm nguồn và gửi kết quả sang bước nhận; bổ sung ngày cho PDF đã đọc; dựng danh sách cần theo dõi từ độ phủ.',['backlog','dates','coverage']],
+  ['intake/','Đăng ký tài liệu (từ link hoặc file tải lên), tra nguồn trong sources.yaml.',['intake']],
+  ['retrieval/','fetcher.py tải file và phân loại lỗi; public_url.py chặn mạng nội bộ; access_check.py chặn nguồn trả phí.',['retrieval']],
+  ['extraction/','text_extract.py rút chữ (và lấy ngày đăng của PDF), ocr.py cho trang ảnh, chunker.py cắt đoạn có số trang.',['extract','dates']],
+  ['validation/','Xác định công ty, chặn trùng byte (dedup.py), đánh giá trang đọc được, giữ lại tài liệu OCR chờ xem.',['validate']],
+  ['coverage/','expectations.py đọc lịch báo cáo cần có; gaps.py tính chỗ thiếu và lý do ô trống.',['coverage']],
+  ['mapping/','prefilter.py lọc đoạn; extract_figures.py gọi AI trích số; numbers.py đọc con số và đơn vị; dict_proposals.py ghi chỉ số mới.',['prefilter','mapping']],
+  ['research_insights.py','Gọi AI viết ý chính theo lô, kiểm câu trích (locate) và công ty, lưu câu trả lời gốc theo phiên bản prompt; kiểm lại lô cũ khi bộ kiểm đổi phiên bản mà không gọi AI; lệnh --refresh-stale để đọc lại lô cũ (tốn AI).',['insights']],
+  ['verify/','checks.py so số với câu trích và định nghĩa; conflicts.py đánh dấu hai giá trị cùng kỳ; review_queue.py tạo quyết định ban đầu.',['verify']],
+  ['integration.py, auto_review.py, insights.py','Nối kết quả đọc với kiểm chứng; tự duyệt (đang bật), dùng cùng chuẩn so câu trích với bước viết ý chính; duyệt ý chính.',['verify','review']],
+  ['funnel.py','Đếm số lượng qua từng bước của mỗi lượt, ghi vào run_summary.json và bảng run_funnel. Chạy riêng: python -m mi.funnel --state-dir …',['funnel']],
+  ['eval/ (mi.eval)','Bộ đo chất lượng: build_golden.py chọn tài liệu chuẩn và sinh nhãn nháp; python -m mi.eval chạy lại các bước trên bộ chuẩn rồi chấm precision và recall cho gán công ty, ngày đăng, độ liên quan, số liệu, ý chính, tỷ lệ tự duyệt. Không gọi AI khi chưa cho phép.',['validate','mapping','insights']],
+  ['eval/golden/','labels.json: nhãn nháp cho 19 tài liệu chuẩn, chờ xác nhận; REVIEW.md hướng dẫn duyệt nhãn. Bản gốc của 19 tài liệu (~300 MB) không chép lên server. Kết quả từng lần đo nằm ở eval/results/. Không đẩy lên Git.',[]],
+  ['publish/','batch_files.py ghi Parquet có checksum; sink.py công bố lô hoàn tất; aggregate.py chọn một số đã duyệt cho mỗi ô; gitlab_trigger.py báo GitLab sau khi lô lên Hadoop.',['publish']],
+  ['core/','llm.py gọi AI và web search; storage.py đọc ghi metadata.sqlite3; config.py đọc YAML; runlock.py chặn hai lượt chạy chồng nhau.',['search','mapping','insights']],
+  ['reference/','Nạp entities.yaml và indicators.yaml thành danh mục dùng chung.',[]],
+  ['deploy/hadoop_handoff/','Hệ thống chính: nạp lô Gold vào Hadoop, schema bảng.',['publish']]]},
+ {h:'3. Dựng bản tin: từ lô dữ liệu thành latest.json',path:'app/backend/',rows:[
+  ['backend/dashboard.py','Gom ý chính thành bài, gộp ý lặp, dựng bảng số liệu, thống kê nguồn, kiểm đủ 9 phần.',['build','check']],
+  ['backend/editions.py','Sổ lượt: so với lượt thành công trước, đánh dấu mục mới và số đổi giá trị.',['check']],
+  ['backend/sqlite_export.py','Đọc kho của lượt, gọi dashboard và editions, ghi latest.json.',['check','json']],
+  ['backend/watch.py','Đề xuất theo dõi công ty và chỉ tiêu mới; ghi quyết định Theo dõi hoặc Bỏ qua.',['build','ui']],
+  ['backend/batch.py, storage.py','Đọc lô Parquet Gold vừa ghi và ghép các bảng cho bản tin.',['build']],
+  ['app/update_data.py, deploy/notebook/','Hệ thống chính: xuất lô đã lên Hadoop thành latest.json (notebook đẩy lên GitLab).',['json','ui']]]},
+ {h:'4. Chạy và hiển thị',path:'app/, scripts/, deploy/pages/, var/',rows:[
+  ['scripts/run_scheduled.sh','Lệnh cron gọi: nạp key từ ~/.mi_gateway_key, đặt proxy, chặn hai lượt chồng nhau, chạy app/server.py --once, ghi logs/scheduled.log.',[]],
+  ['app/server.py','Điều phối một lượt (--once cho cron, hoặc nút Chạy khi mở server): chạy pipeline (2 tài liệu, bật tự duyệt), xuất latest.json, đăng GitLab. Khi mở server thì trả log, sổ lượt, nhận file tải lên và lệnh Theo dõi.',['json','live','pages']],
+  ['app/backend/runlog.py','Trình bày log: khung BƯỚC n/7 cho từng bước và bảng TÓM TẮT LƯỢT ở cuối, giữ nguyên dòng gốc.',['live']],
+  ['app/web/live.html, live.js','Trang pipeline: nút Chạy, 5 bước sáng dần, log thời gian thực.',['live']],
+  ['app/web/market-intelligence.html, .js','Bản tin 4 tab, tìm kiếm tô vàng, nhãn Mới, menu Xem lượt.',['ui']],
+  ['app/web/market-demo-config.js','Chọn lượt cần mở: theo ?run= hoặc lượt mới nhất trong sổ.',['ui']],
+  ['scripts/make_site.py, publish_pages.py','Bản tĩnh cho GitLab Pages: tạo var/site/ từ lượt vừa chạy, chép sang var/pages/ rồi commit và push; link PDF trỏ về bản gốc công khai.',['pages']],
+  ['deploy/pages/','Mẫu .gitlab-ci.yml và README cho repo GitLab Pages, được chép sang mỗi lần đăng.',['pages']],
+  ['var/live/','Kho dữ liệu thật (state/), kết quả (runs/) và log (logs/) từng lượt. Không đẩy lên Git.',['json']],
+  ['~/.mi_gateway_key','API key trên server, quyền 600, chỉ run_scheduled.sh đọc. Không đẩy lên Git, không chia sẻ.',[]],
+  ['docs/','Tài liệu kiến trúc (KIEN_TRUC_HE_THONG.md) và trang này (presentation/).',[]]]}];
+const names = Object.fromEntries(all.map(n => [n[0], [n[1], n[2]]]));
+document.getElementById('filegroups').innerHTML = F.map(g => `<div class="fbox"><h3>${esc(g.h)}</h3><div class="path">${esc(g.path)}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>File</th><th>Làm gì</th></tr></thead><tbody>${g.rows.map(([f, what, ids]) =>
+  `<tr><td data-l="File">${esc(f).replace(/\//g, '/<wbr>')}</td><td data-l="Làm gì">${esc(what)}${ids.length ? '<br>' + ids.map(id => `<a class="nl${names[id][1] ? ' ai' : ''}" href="#n-${id}" data-go="${id}">${esc(names[id][0])}</a>`).join('') : ''}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
+document.getElementById('filegroups').addEventListener('click', e => {
+  const a = e.target.closest('[data-go]'); if (!a) return;
+  const card = document.getElementById('n-' + a.dataset.go); if (!card) return;
+  e.preventDefault(); last?.classList.remove('hit'); card.classList.add('hit'); last = card;
+  card.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+});
+
+document.getElementById('route').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const card = document.getElementById('n-' + b.dataset.go); if (!card) return;
+  last?.classList.remove('hit'); card.classList.add('hit'); last = card;
+  card.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+});
+}
+</script>
+</body>
+</html>

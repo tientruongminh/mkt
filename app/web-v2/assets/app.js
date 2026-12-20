@@ -1,0 +1,738 @@
+/* Market Intelligence v2: renders every page from reports/<id>/report.json.
+   Plain browser JS, no build step. Design decisions D1–D32: co-so-khoa-hoc.html */
+(function () {
+  'use strict';
+
+  var PAGES = [
+    ['index.html', 'Báo cáo'],
+    ['so-sanh.html', 'Bảng so sánh'],
+    ['tin-tuc.html', 'Tin tức'],
+    ['bao-cao.html', 'Kho báo cáo'],
+    ['on-nhanh.html', 'Ôn nhanh']
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel) { return document.querySelector(sel); }
+  function param(name) { return new URLSearchParams(location.search).get(name); }
+  function tag(n) { return '<a class="dtag" href="co-so-khoa-hoc.html#d' + n + '" title="Quyết định thiết kế D' + n + '">D' + n + '</a>'; }
+  function tags() { return Array.prototype.map.call(arguments, tag).join(''); }
+  // [n] references become source chips (D19)
+  var SRC = {};
+  function refs(text) {
+    return esc(text).replace(/\[(\d+)\]/g, function (m, n) {
+      var s = SRC[n];
+      return s ? '<a class="src" href="' + esc(s.url) + '" target="_blank" rel="noopener" title="[' + n + '] ' + esc(s.title) + '">' + n + '</a>'
+        : '<span class="src" title="Nguồn [' + n + ']">' + n + '</span>';
+    });
+  }
+  function conf(n) {
+    var word = n >= 3 ? 'Cao' : n === 2 ? 'Trung bình' : 'Thấp';
+    var dots = [1, 2, 3].map(function (i) { return '<span class="dot' + (i <= n ? '' : ' off') + '"></span>'; }).join('');
+    return '<span class="conf" aria-label="Độ tin cậy ' + word + '">' + dots + '<span style="margin-left:4px">Tin cậy: <b>' + word + '</b></span></span>';
+  }
+  function status(s) {
+    if (s === 'Mới') return '<span class="chip new">Mới</span>';
+    if (s === 'Cập nhật') return '<span class="chip upd">Cập nhật từ số trước</span>';
+    return '';
+  }
+
+  /* ---------- shell ---------- */
+  function shell(report) {
+    var here = location.pathname.split('/').pop() || 'index.html';
+    if (here === 'cau-chuyen.html') here = 'index.html';
+    var q = report ? '?r=' + encodeURIComponent(report.id) : '';
+    var nav = PAGES.map(function (p) {
+      var cur = p[0] === here ? ' aria-current="page"' : '';
+      var keep = p[0] === 'bao-cao.html' || p[0] === 'co-so-khoa-hoc.html' ? '' : q;
+      return '<a href="' + p[0] + keep + '"' + cur + '>' + p[1] + '</a>';
+    }).join('');
+    var meta = report ? 'Số ' + report.number + ' · ' + esc(report.period_label) : '';
+    // D34: on phones the same five destinations sit in a bottom tab bar (thumb zone)
+    var tabs = PAGES.map(function (p, k) {
+      var cur = p[0] === here ? ' aria-current="page"' : '';
+      var keep = p[0] === 'bao-cao.html' ? '' : q;
+      return '<a href="' + p[0] + keep + '"' + cur + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>' + SHORT[k] + '</a>';
+    }).join('');
+    if (!$('.tabbar')) {
+      var tb = document.createElement('nav');
+      tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Chính (di động)');
+      document.body.appendChild(tb);
+    }
+    $('.tabbar').innerHTML = tabs;
+    $('#top').innerHTML =
+      '<a class="skip" href="#main">Bỏ qua tới nội dung</a>' +
+      '<div class="top-in">' +
+      '<a class="brand" href="index.html' + q + '"><span class="logo" aria-hidden="true">MI</span><span><b>Market Intelligence</b><span class="sub">Phân tích từ nguồn công khai</span></span></a>' +
+      '<nav class="nav" aria-label="Chính">' + nav + '</nav>' +
+      '<div class="top-meta"><span class="num">' + meta + '</span>' +
+      '<button type="button" class="tagtoggle" id="tagtoggle" aria-pressed="true" title="Hiện hoặc ẩn mã quyết định thiết kế">Mã D</button></div>' +
+      '</div>';
+    var btn = $('#tagtoggle');
+    function apply(on) {
+      document.body.classList.toggle('tags-off', !on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? 'Ẩn mã D' : 'Hiện mã D';
+    }
+    // D33: design codes are for reviewers, not readers, so they start hidden
+    apply(store.get('mi.tags') === '1');
+    btn.addEventListener('click', function () {
+      var on = document.body.classList.contains('tags-off');
+      store.set('mi.tags', on ? '1' : '0');
+      apply(on);
+    });
+  }
+
+  // localStorage can throw (private mode, disabled storage): never let that break a page
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  };
+  var SHORT = ['Báo cáo', 'So sánh', 'Tin tức', 'Kho', 'Ôn nhanh'];
+  var ICONS = [
+    '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>',
+    '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    '<path d="M4 7h16v13H4z"/><path d="M9 11h6M2 3h20v4H2z"/>',
+    '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+  ];
+
+  function loadIndex() {
+    return fetch('reports/index.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+  }
+  function loadReport() {
+    return loadIndex().then(function (idx) {
+      var id = param('r');
+      var entry = idx.reports.filter(function (x) { return x.id === id; })[0] ||
+        idx.reports.filter(function (x) { return x.kind === 'week'; })[0] || idx.reports[0];
+      return fetch('reports/' + entry.id + '/report.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (R) {
+        SRC = {}; (R.sources || []).forEach(function (x) { SRC[x.n] = x; });
+        if (!R.pdf && entry.files) entry.files.forEach(function (f) { if (/\.pdf$/i.test(f.href)) R.pdf = f.href; });
+        return R;
+      });
+    });
+  }
+  // D38: plain-language error with a way out (Nielsen heuristic #9); technical detail kept for support
+  function fail(err) {
+    $('#main').innerHTML = '<div class="card err"><b style="font-size:18px">Chưa mở được báo cáo này</b>' +
+      '<span style="color:var(--ink-2)">Có thể mạng đang chậm, hoặc báo cáo đã được đổi tên. Thử tải lại; nếu vẫn lỗi, mở Kho báo cáo để chọn số khác.</span>' +
+      '<div class="pills"><button type="button" class="btn primary" onclick="location.reload()">Tải lại</button><a class="btn" href="bao-cao.html">Mở Kho báo cáo</a></div>' +
+      '<span class="small muted">Mã lỗi cho bộ phận hỗ trợ: ' + esc(err && err.message || 'không rõ') + '</span></div>';
+  }
+  function readKey(R, i) { return 'mi.read.' + R.id + '.' + i; }
+
+  /* ---------- home: weekly report ---------- */
+  function home(R) {
+    var q = '?r=' + encodeURIComponent(R.id);
+    var summary = R.summary.map(function (s, i) {
+      return '<li><span class="n num">' + (i + 1) + '</span><span><b>' + esc(s.claim) + '</b> ' + esc(s.rest) + '</span><span class="owner">' + esc(s.owner) + '</span></li>';
+    }).join('');
+    var decisions = R.decisions.map(function (d) {
+      return '<div class="card"><span class="small muted" style="font-weight:600">' + esc(d.owner) + ' · ' + esc(d.due) + '</span>' +
+        '<span class="q">' + esc(d.question) + '</span><span class="small" style="color:var(--ink-3)">Khuyến nghị: ' + esc(d.advice) + '</span></div>';
+    }).join('');
+    var nRead = 0;
+    var stories = R.stories.map(function (s, i) {
+      var sw = s.sowhat[0];
+      var read = store.get(readKey(R, i)) === '1';
+      if (read) nRead++;
+      return '<article class="card story' + (read ? ' read' : '') + '">' +
+        '<div class="meta"><span class="chip">' + esc(s.company) + '</span>' + status(s.status) + conf(s.confidence) +
+        (read ? '<span class="readmark" style="margin-left:auto">✓ Đã đọc</span>' : '') + '</div>' +
+        '<div style="display:flex;gap:8px 20px;align-items:flex-start;flex-wrap:wrap"><h3 style="flex:1 1 420px"><a href="cau-chuyen.html' + q + '&s=' + i + '">' + esc(s.title) + '</a></h3>' +
+        '<div class="statbox" style="flex:0 0 auto;text-align:right;max-width:200px"><div class="stat num">' + esc(s.stat) + '</div><div class="small muted" style="line-height:1.35">' + esc(s.stat_label) + '</div></div></div>' +
+        '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(sw.text) + '</p>' +
+        '<div class="foot"><span>Nên làm: <b style="color:var(--ink-2)">' + esc(s.todo.map(function (t) { return t.owner; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(' · ')) + '</b></span>' +
+        '<span class="num">' + (s.sources.match(/\[\d+\]/g) || []).length + ' nguồn</span>' +
+        '<a class="go" href="cau-chuyen.html' + q + '&s=' + i + '">Đọc đầy đủ →</a></div></article>';
+    }).join('');
+    var theses = R.theses.map(function (t) {
+      var cls = t.trend.indexOf('▼') === 0 ? 'down' : 'up';
+      return '<div><div class="h"><b>' + esc(t.company) + '</b><span class="' + cls + '">' + esc(t.trend) + '</span></div><span style="color:var(--ink-2)">' + esc(t.text) + '</span></div>';
+    }).join('');
+    var cal = R.calendar.map(function (c) { return '<b class="num">' + esc(c[0]) + '</b><span>' + refs(c[1]) + '</span>'; }).join('');
+    var O = R.overview;
+    var kpis = O ? '<section class="stack" aria-labelledby="ov"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between"><h2 id="ov">Toàn cảnh ngành</h2><a href="ban-day-du.html' + q + '#b" style="font-weight:600">Xu hướng, bản đồ cạnh tranh, hồ sơ đối thủ →</a></div>' +
+      '<p style="color:var(--ink-2);max-width:900px">' + esc(O.headline) + '</p><div class="kpis">' + O.kpis.map(function (k) {
+        return '<div class="kpi"><b class="num">' + esc(k.v) + '</b><span>' + esc(k.l) + ' ' + refs(k.src) + '</span></div>'; }).join('') + '</div></section>' : '';
+
+    var total = R.stories.length;
+    var readbar = '<div class="readbar" aria-live="polite"><span class="track" aria-hidden="true"><i style="width:' + Math.round(nRead / total * 100) + '%"></i></span><span class="num">' +
+      (nRead === total ? '✓ Đã đọc hết ' + total + ' câu chuyện' : 'Đã đọc ' + nRead + '/' + total) + '</span>' + tag(37) + '</div>';
+    $('#main').classList.add('enter');
+    $('#main').innerHTML =
+      '<section class="card bluf" aria-labelledby="bluf">' +
+      '<div><span class="eyebrow">Đọc trong 60 giây · Số ' + R.number + ' · ' + esc(R.period_label) + '</span>' + tags(1, 2) + '</div>' +
+      '<h1 id="bluf">' + esc(R.headline) + tag(3) + '</h1><ol>' + summary + '</ol>' + actions(R) + '</section>' +
+      '<section class="decide stack" aria-labelledby="decide"><h2 id="decide">Cần quyết định' + tag(5) + '</h2><div class="grid2">' + decisions + '</div></section>' + kpis +
+      '<div class="row"><section class="col-main" aria-labelledby="stories"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between"><h2 id="stories">Các câu chuyện, quan trọng nhất trước' + tags(15, 4, 6, 14) + '</h2>' + readbar + '</div>' + stories + '</section>' +
+      '<aside class="col-side">' +
+      '<section class="card stack" aria-labelledby="th"><h2 id="th" style="font-size:17px">Luận điểm về từng đối thủ' + tag(11) + '</h2><div class="thesis">' + theses + '</div></section>' +
+      '<section class="card stack" aria-labelledby="cal"><h2 id="cal" style="font-size:17px">Sắp tới' + tag(12) + '</h2><div class="cal">' + cal + '</div></section>' +
+      '<section class="dashed stack small" aria-labelledby="sk"><h2 id="sk" style="font-size:15px">Số này đã bỏ qua' + tag(13) + '</h2><span class="num">' + esc(R.source_log) + '</span><a href="tin-tuc.html' + q + '" style="font-weight:600">Xem tin đã lọc</a></section>' +
+      '<section class="card stack small no-print" aria-labelledby="dl"><h2 id="dl" style="font-size:17px">Báo cáo này</h2>' + actions(R) + '<a href="bao-cao.html#lich-su" style="font-weight:600">Xem các số trước và lịch sử của bạn →</a></section>' +
+      '</aside></div>' +
+      '<p class="foot-note">Chỉ dùng nguồn công khai. Mọi con số có nguồn [n]; nhận định không có trong nguồn gắn nhãn SUY LUẬN. ' + esc(R.disclaimer) + tags(7, 29) + '</p>';
+    document.title = 'Báo cáo tuần · Số ' + R.number + ' · Market Intelligence';
+  }
+
+  /* ---------- one story ---------- */
+  function story(R) {
+    var i = Math.max(0, Math.min(R.stories.length - 1, parseInt(param('s') || '0', 10) || 0));
+    var s = R.stories[i], q = '?r=' + encodeURIComponent(R.id);
+    var what = s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
+    var sowhat = s.sowhat.map(function (w) { return '<p style="font-size:17px">' + (w.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(w.text) + '</p>'; }).join('');
+    var todo = s.todo.map(function (t) { return '<tr><th scope="row">' + esc(t.owner) + '</th><td>' + esc(t.task) + '</td><td class="num">' + esc(t.due) + '</td></tr>'; }).join('');
+    var change = (s.change || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
+    var calc = '';
+    if (s.calc) {
+      var pct = s.progress != null ? '<div role="img" aria-label="Đạt ' + s.progress + '% kế hoạch, mốc đúng tiến độ ' + s.target + '%" class="stack" style="gap:6px">' +
+        '<div class="bar"><i style="width:' + s.progress + '%"></i><b style="left:' + s.target + '%"></b></div>' +
+        '<div class="legend num"><span><i class="k"></i>Đã đạt <b style="color:var(--red-ink)">' + s.progress + '%</b></span><span><i class="k line"></i>Đúng tiến độ: ' + s.target + '%</span></div></div>' : '';
+      calc = '<section class="card strong stack col-side" aria-labelledby="calc"><h2 id="calc" class="label" style="color:var(--ink-2)">Phép tính · tự kiểm được' + tags(16, 17) + '</h2>' +
+        '<div class="calc num">' + esc(s.calc) + '</div>' + pct + '</section>';
+    } else {
+      calc = '<section class="card stack col-side" aria-labelledby="calc"><h2 id="calc" class="label">Con số chính</h2><div class="stat num" style="font-size:40px">' + esc(s.stat) + '</div><span class="small muted">' + esc(s.stat_label) + '</span></section>';
+    }
+    var prev = i > 0 ? '<a class="btn" href="cau-chuyen.html' + q + '&s=' + (i - 1) + '">← Câu trước</a>' : '<span></span>';
+    var next = i < R.stories.length - 1 ? '<a class="btn primary" href="cau-chuyen.html' + q + '&s=' + (i + 1) + '">Câu sau →</a>' : '<a class="btn primary" href="on-nhanh.html' + q + '">Ôn nhanh 2 phút →</a>';
+    store.set(readKey(R, i), '1');
+    $('#main').classList.add('enter');
+
+    $('#main').innerHTML =
+      '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><a href="index.html' + q + '" style="font-weight:600;text-decoration:none;min-height:44px;display:flex;align-items:center">← Báo cáo tuần · Số ' + R.number + '</a><span class="small muted num">Câu chuyện ' + (i + 1) + ' / ' + R.stories.length + '</span></div>' +
+      '<div class="stack" style="max-width:980px"><div class="pills" style="gap:10px"><span class="chip">' + esc(s.company) + '</span>' + status(s.status) + conf(s.confidence) + (s.confidence_note ? '<span class="small muted">· ' + esc(s.confidence_note) + '</span>' : '') + tag(6) + '</div>' +
+      '<h1 class="story-h1">' + esc(s.title) + tag(3) + '</h1>' +
+      (s.bottom_line ? '<p class="lead">Kết luận cho Home Credit: <b>' + esc(s.bottom_line) + '</b>' + tag(1) + '</p>' : '') + '</div>' +
+      '<div class="row"><section class="card stack col-main" aria-labelledby="what"><h2 id="what" class="label">1 · Chuyện gì xảy ra' + tags(4, 28) + '</h2><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;display:flex;flex-direction:column;gap:8px">' + what + '</ul></section>' + calc + '</div>' +
+      '<section class="card stack" style="max-width:980px" aria-labelledby="sw"><h2 id="sw" class="label">2 · Vậy thì sao với Home Credit' + tag(7) + '</h2>' + sowhat + '</section>' +
+      '<section class="stack" style="max-width:980px" aria-labelledby="td"><h2 id="td" class="label">3 · Nên làm' + tag(5) + '</h2><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:22%">Khối</th><th scope="col" style="width:56%">Việc</th><th scope="col" style="width:22%">Hạn</th></tr></thead><tbody>' + todo + '</tbody></table></div></section>' +
+      (change ? '<section class="dashed stack" style="max-width:980px" aria-labelledby="ch"><h2 id="ch" style="font-size:16px">Điều gì sẽ làm nhận định này sai?' + tag(8) + '</h2><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">' + change + '</ul></section>' : '') +
+      '<section class="stack small" style="max-width:980px" aria-labelledby="sr"><h2 id="sr" style="font-size:16px">Nguồn' + tags(19, 22) + '</h2><p class="num" style="color:var(--ink-2)">' + refs(s.sources) + '</p><span class="small muted">Bấm số để mở bài gốc ở tab mới.</span></section>' +
+      '<section class="card no-print" style="max-width:980px;display:flex;flex-wrap:wrap;align-items:center;gap:12px" aria-labelledby="fb"><h2 id="fb" style="font-size:16px;flex:1 1 280px">Câu chuyện này có giúp bạn ra quyết định không?' + tag(31) + '</h2>' +
+      '<button type="button" class="btn" data-vote="yes" aria-pressed="false">Có, dùng được</button><button type="button" class="btn" data-vote="no" aria-pressed="false">Không, vì…</button>' +
+      '<span id="fbmsg" class="small" style="flex-basis:100%;color:var(--ink-2)" aria-live="polite"></span></section>' +
+      '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:980px">' + prev + '<span class="kbd" aria-hidden="true">Phím <kbd>←</kbd> <kbd>→</kbd> để chuyển câu</span>' + next + '</div>';
+    var key = 'mi.vote.' + R.id + '.' + i;
+    function mark(v) {
+      document.querySelectorAll('[data-vote]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.vote === v ? 'true' : 'false'); });
+      if (v) $('#fbmsg').textContent = 'Đã ghi nhận. Phản hồi này dùng để xếp ưu tiên chủ đề ở các số sau.';
+    }
+    mark(store.get(key));
+    document.querySelectorAll('[data-vote]').forEach(function (b) {
+      b.addEventListener('click', function () { store.set(key, b.dataset.vote); mark(b.dataset.vote); });
+    });
+    // D40: keyboard shortcuts for frequent readers (Shneiderman's "shortcuts" rule)
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
+      var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+      if (to >= 0 && to < R.stories.length) location.href = 'cau-chuyen.html' + q + '&s=' + to;
+    });
+    document.title = s.company + ' · ' + s.title.slice(0, 60) + '… · Market Intelligence';
+  }
+
+  /* ---------- scorecard ---------- */
+  function score(R) {
+    var S = R.scorecard;
+    function plot(title, note, values, labels, max) {
+      var rows = S.companies.map(function (c, k) {
+        var hc = c === 'Home Credit';
+        return '<div class="dp-row"><span style="font-weight:' + (hc ? 700 : 500) + ';font-size:14px">' + esc(c) + '</span>' +
+          '<div class="dp-track"><span class="dp-dot' + (hc ? ' hc' : '') + '" style="left:' + Math.min(100, values[k] / max * 100).toFixed(1) + '%"></span></div>' +
+          '<span class="v small num"><b>' + esc(labels[k][0]) + '</b> <span class="muted" style="font-size:12px">' + esc(labels[k][1]) + '</span></span></div>';
+      }).join('');
+      return '<div class="dp"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>' + esc(title) + '</b><span class="small muted">' + esc(note) + '</span></div>' + rows + '</div>';
+    }
+    var vn = function (x) { return String(x).replace('.', ','); };
+    var npl = plot('Tỷ lệ nợ xấu (thấp hơn là tốt hơn)', 'Thang 0–16%. Kỳ khác nhau giữa các công ty.', S.npl,
+      S.npl.map(function (v, k) { return [vn(v) + '%', S.npl_period[k]]; }), 16);
+    var growth = plot('Tăng dư nợ H1/2026', 'Thang 0–20%. Cùng kỳ, cùng nguồn [2].', S.loan_growth_h1,
+      S.loan_growth_h1.map(function (v) { return ['+' + vn(v) + '%', 'H1/2026']; }), 20);
+    var pbt = plot('Lợi nhuận trước thuế H1/2026', 'Thang 0–1.800 tỷ đồng.', S.pbt_h1,
+      S.pbt_h1.map(function (v) { return [v.toLocaleString('vi-VN') + ' tỷ', 'H1/2026']; }), 1800);
+    var head = '<tr><th scope="col" style="width:20%">Chỉ tiêu</th>' + S.companies.map(function (c) {
+      return '<th scope="col" style="width:20%"' + (c === 'Home Credit' ? ' class="hc"' : '') + '>' + esc(c) + (c === 'Home Credit' ? ' (mốc)' : '') + '</th>';
+    }).join('') + '</tr>';
+    var body = S.rows.map(function (r) {
+      return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v, k) {
+        var hc = S.companies[k] === 'Home Credit' ? ' class="hc"' : '';
+        var na = /không có trong nguồn|chưa công bố/.test(v);
+        return '<td' + hc + '>' + (na ? '<span class="na">' + esc(v) + '</span>' : refs(v)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    $('#main').innerHTML =
+      '<div class="stack" style="max-width:920px"><span class="eyebrow">Số ' + R.number + ' · ' + esc(R.period_label) + '</span>' +
+      '<h1>' + esc(S.headline) + tag(3) + '</h1><p class="lead">Mỗi ô ghi kỳ và nguồn. Số của riêng công ty tài chính, không phải số hợp nhất của ngân hàng mẹ. Kỳ khác nhau được ghi rõ, không ghép như cùng kỳ.' + tag(19) + '</p></div>' +
+      '<section class="card stack" style="gap:26px" aria-labelledby="dots"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline"><h2 id="dots">Ba chỉ số trên cùng một thang' + tags(18, 20, 30) + '</h2><span class="small muted">Chấm đỏ = Home Credit (mốc). Chấm rỗng = đối thủ.</span></div>' + npl + growth + pbt + '</section>' +
+      '<section class="stack" aria-labelledby="full"><h2 id="full">Bảng đầy đủ</h2><div class="tw"><table class="t" style="min-width:900px"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+      '<p class="small muted">"Không có trong nguồn" được để trống có chủ đích: một ô trống trung thực tốt hơn một ô đoán.</p></section>';
+    document.title = 'Bảng so sánh · Số ' + R.number + ' · Market Intelligence';
+  }
+
+  /* ---------- news ---------- */
+  function news(R) {
+    var N = R.news, q = '?r=' + encodeURIComponent(R.id);
+    var groups = [['all', 'Tất cả']].concat(N.groups);
+    var state = 'all';
+    function draw() {
+      var list = N.events.filter(function (e) { return state === 'all' || e.group === state; });
+      $('#pills').innerHTML = groups.map(function (g) {
+        var n = g[0] === 'all' ? N.events.length : N.events.filter(function (e) { return e.group === g[0]; }).length;
+        return '<button type="button" class="pill" data-g="' + g[0] + '" aria-pressed="' + (state === g[0]) + '">' + esc(g[1]) + ' <span class="num" style="opacity:.75">' + n + '</span></button>';
+      }).join('') + tags(10, 32);
+      $('#events').innerHTML = list.length ? list.map(function (e) {
+        var link = e.story != null ? '<a href="cau-chuyen.html' + q + '&s=' + e.story + '" class="small" style="font-weight:600;text-decoration:none;white-space:nowrap;min-height:44px;display:flex;align-items:center">Phân tích trong báo cáo →</a>' : '';
+        return '<article class="card ev"><div class="num" style="display:flex;flex-direction:column"><b style="font-size:16px">' + esc(e.date) + '</b><span class="muted" style="font-size:12px">' + esc(e.ago) + '</span></div>' +
+          '<div class="stack" style="gap:6px;min-width:0"><div class="pills" style="gap:8px"><span class="chip">' + esc(e.tag) + '</span><span class="small muted">' + esc(e.topic) + '</span></div><h3>' + esc(e.title) + '</h3><span class="small" style="color:var(--ink-3)">' + esc(e.publishers) + '</span></div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="small num" style="font-weight:600;white-space:nowrap">' + e.n + ' nguồn</span>' + link + '</div></article>';
+      }).join('') : '<div class="card empty">Không có sự kiện nào trong nhóm này.</div>';
+      document.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { state = b.dataset.g; draw(); }); });
+    }
+    $('#main').innerHTML =
+      '<div class="stack" style="max-width:900px"><span class="eyebrow">Số ' + R.number + ' · ' + esc(R.period_label) + '</span><h1>' + esc(N.headline) + '</h1>' +
+      '<p class="lead">Mỗi dòng là một sự kiện, không phải một bài báo. Ngày là ngày đăng của bài mới nhất, không phải ngày hệ thống thu thập.' + tags(21, 22) + '</p></div>' +
+      '<div class="dashed small" style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center"><b>Đã lọc khỏi trang</b>' + N.filtered.map(function (f) { return '<span class="num">' + esc(f) + '</span>'; }).join('') + tag(13) + '</div>' +
+      '<div class="pills" id="pills" role="group" aria-label="Lọc theo nhóm"></div><div class="stack" id="events"></div>';
+    draw();
+    document.title = 'Tin tức · Số ' + R.number + ' · Market Intelligence';
+  }
+
+  /* ---------- reports archive ---------- */
+  function archive() {
+    loadIndex().then(function (idx) {
+      var kinds = [['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng'], ['year', 'Năm']];
+      var state = param('k') || 'week';
+      function draw() {
+        $('#kinds').innerHTML = kinds.map(function (k) {
+          var n = idx.reports.filter(function (r) { return r.kind === k[0]; }).length;
+          return '<button type="button" class="pill" data-k="' + k[0] + '" aria-pressed="' + (state === k[0]) + '">' + k[1] + ' <span class="num" style="opacity:.75">' + n + '</span></button>';
+        }).join('');
+        var list = idx.reports.filter(function (r) { return r.kind === state; });
+        var note = idx.schedule[state];
+        $('#list').innerHTML = list.length ? list.map(function (r) {
+          var files = (r.files || []).map(function (f) {
+            return '<a class="btn" href="' + esc(f.href) + '" download>' + esc(f.label) + '</a>';
+          }).join('');
+          var rq = '?r=' + encodeURIComponent(r.id);
+          return '<article class="card rep"><div class="stack" style="gap:6px"><div class="pills" style="gap:8px"><span class="chip">' + esc(r.kind_label) + '</span><span class="small muted num">Phát hành ' + esc(r.published) + '</span></div>' +
+            '<h3 style="font-size:19px">' + esc(r.title) + '</h3><span class="small" style="color:var(--ink-3)">' + esc(r.summary) + '</span></div>' +
+            '<div class="pills"><a class="btn primary" href="index.html' + rq + '">Xem</a><a class="btn" href="ban-day-du.html' + rq + '">Bản đầy đủ</a>' + files + '<a class="btn" href="on-nhanh.html' + rq + '">Ôn nhanh</a></div></article>';
+        }).join('') : '<div class="card empty stack" style="align-items:center"><b style="color:var(--ink-2)">Chưa có báo cáo ' + esc(kinds.filter(function (k) { return k[0] === state; })[0][1].toLowerCase()) + '</b><span>' + esc(note) + '</span></div>';
+        document.querySelectorAll('[data-k]').forEach(function (b) {
+          b.addEventListener('click', function () { state = b.dataset.k; history.replaceState(null, '', '?k=' + state); draw(); });
+        });
+      }
+      $('#main').innerHTML =
+        '<div class="stack" style="max-width:900px"><span class="eyebrow">Kho báo cáo</span><h1>Tải báo cáo theo ngày, tuần, tháng, năm</h1>' +
+        '<p class="lead">Mọi số đã phát hành được giữ ở đây, không bị ghi đè. Mỗi số có bản web, bản đầy đủ, file PDF và phần ôn nhanh riêng; link của một số luôn mở lại đúng số đó.' + tag(10) + '</p></div>' +
+        '<div class="pills" id="kinds" role="group" aria-label="Chọn kỳ báo cáo"></div><div class="stack" id="list"></div>' +
+        historyBlock(idx) +
+        '<div class="dashed small stack"><b>Lịch phát hành</b>' + kinds.map(function (k) { return '<span><b>' + k[1] + ':</b> ' + esc(idx.schedule[k[0]]) + '</span>'; }).join('') + '</div>';
+      draw();
+      $('#clearhist').onclick = function () {
+        if (!confirm('Xoá toàn bộ lịch sử đọc và ôn trên trình duyệt này?')) return;
+        try { Object.keys(localStorage).filter(function (k) { return /^mi\.(read|hist|cards|vote)\./.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
+        archive();
+      };
+      if (location.hash === '#lich-su') { var h = $('#lich-su'); if (h) h.scrollIntoView(); }
+    }).catch(fail);
+  }
+
+  /* ---------- quiz (D23–D27, sensory layer D39–D43) ---------- */
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // D41: earcons synthesized with Web Audio (0 files). Only after a user gesture, never while the tab is hidden.
+  var sound = {
+    ctx: null,
+    on: function () { return store.get('mi.sound') !== '0'; },
+    tone: function (notes, type, dur, gain, lowpass) {
+      if (!this.on() || document.hidden) return;
+      try {
+        var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        this.ctx = this.ctx || new C();
+        var ctx = this.ctx, t0 = ctx.currentTime + 0.01, master = ctx.createGain();
+        master.gain.value = 0.5; master.connect(ctx.destination);
+        var out = master;
+        if (lowpass) { var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lowpass; f.connect(master); out = f; }
+        notes.forEach(function (hz, k) {
+          var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + k * dur * 0.55;
+          o.type = type; o.frequency.value = hz;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+        });
+      } catch (e) { /* audio is optional */ }
+    },
+    ok: function () { this.tone([659, 880], 'sine', 0.18, 0.25); },
+    miss: function () { this.tone([220, 165], 'triangle', 0.16, 0.22, 1200); },
+    end: function (ratio) {
+      if (ratio >= 0.8) this.tone([523, 659, 784, 1047], 'sine', 0.28, 0.22);
+      else if (ratio >= 0.5) this.tone([523, 659], 'sine', 0.3, 0.2);
+      else this.tone([440], 'sine', 0.4, 0.16);
+    }
+  };
+  // D42: vibration is an Android-only bonus; icon + colour + text carry the meaning on their own
+  function buzz(p) { try { if (!reduceMotion && 'vibrate' in navigator) navigator.vibrate(p); } catch (e) { /* ignore */ } }
+
+  function quiz(R) {
+    var Q = R.quiz, i = 0, guess = null, sure = null, shown = false, log = [];
+    function fmt(v, q) { return String(+(+v).toFixed(2)).replace('.', ',') + q.unit; }
+    function pos(v, q) { return ((v - q.min) / (q.max - q.min) * 100).toFixed(1); }
+    function progress(done) {
+      var pct = Math.round(done / Q.length * 100), bar = $('#prog');
+      // never moves backwards (Harrison et al. 2007)
+      if (parseFloat(bar.style.width || '0') <= pct) bar.style.width = pct + '%';
+      $('#progwrap').setAttribute('aria-valuenow', String(pct));
+    }
+    function soundBtn() {
+      var b = $('#snd'), on = sound.on();
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = (on ? '🔊' : '🔇') + '<span>' + (on ? 'Âm thanh' : 'Đã tắt tiếng') + '</span>';
+      b.setAttribute('aria-label', on ? 'Tắt âm thanh' : 'Bật âm thanh');
+    }
+
+    function results() {
+      var right = log.filter(function (x) { return x.close; }).length, n = Q.length, ratio = right / n;
+      var sureN = log.filter(function (x) { return x.sure === 'sure'; }), sureRight = sureN.filter(function (x) { return x.close; }).length;
+      var guessN = log.filter(function (x) { return x.sure === 'guess'; }), guessRight = guessN.filter(function (x) { return x.close; }).length;
+      // D44: specific feedback about judgement, not a generic "well done" (Deci, Koestner & Ryan 1999)
+      var insight = sureN.length && sureRight < sureN.length
+        ? 'Có ' + (sureN.length - sureRight) + ' câu bạn khá chắc mà vẫn lệch. Đó là những con số nên đọc lại: nhầm khi đang tự tin thì sửa xong nhớ lâu nhất.'
+        : sureN.length && sureRight === sureN.length
+          ? 'Mọi câu bạn khá chắc đều đúng: độ tự tin của bạn đang khớp với hiểu biết thật.'
+          : ratio >= 0.5 ? 'Bạn nắm được phần lớn con số chính của số này.' : 'Các con số tuần này khó đoán. Đọc lại câu chuyện của những câu lệch, số sau chúng sẽ quay lại.';
+      var R_ = 70, C = 2 * Math.PI * R_;
+      var review = log.map(function (x) {
+        var q = Q[x.k];
+        return '<li><span class="ic ' + (x.close ? 'ok' : 'miss') + '" aria-hidden="true">' + (x.close ? '✓' : '✕') + '</span><span><span class="sr">' + (x.close ? 'Gần đúng: ' : 'Lệch: ') + '</span>' + esc(q.text) +
+          ' <b class="num">' + fmt(q.answer, q) + '</b>' + (!x.close && q.story != null ? ' · <a href="cau-chuyen.html?r=' + encodeURIComponent(R.id) + '&s=' + q.story + '">đọc lại</a>' : '') + '</span></li>';
+      }).join('');
+      $('#game').innerHTML =
+        '<div class="card stack" style="gap:16px;text-align:center"><h1 style="font-size:24px">Xong số ' + R.number + tag(44) + '</h1>' +
+        '<div class="ring" role="img" aria-label="' + right + ' trên ' + n + ' câu gần đúng"><svg width="168" height="168" viewBox="0 0 168 168"><circle class="bg" cx="84" cy="84" r="' + R_ + '"/><circle class="fg" id="ringfg" cx="84" cy="84" r="' + R_ + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"/></svg>' +
+        '<div class="val"><b class="num" id="ringval">' + (reduceMotion ? right : 0) + '/' + n + '</b><span>câu gần đúng</span></div></div>' +
+        '<p style="color:var(--ink-2);text-align:left">' + esc(insight) + '</p>' +
+        (sureN.length || guessN.length ? '<div class="calib" style="text-align:left"><div><span>Khi “khá chắc”</span><b class="num">' + sureRight + '/' + sureN.length + ' đúng</b></div><div><span>Khi “chỉ đoán”</span><b class="num">' + guessRight + '/' + guessN.length + ' đúng</b></div></div>' : '') +
+        '</div>' +
+        '<section class="card stack" aria-labelledby="rv"><h2 id="rv" style="font-size:16px">Đáp án từng câu' + tag(26) + '</h2><ul class="review">' + review + '</ul>' +
+        '<span class="small muted">Câu lệch nhiều sẽ quay lại ở số sau để ôn giãn cách.</span></section>' +
+        '<div class="grid2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn" id="again" style="min-height:52px">Chơi lại</button><a class="btn primary" style="min-height:52px" href="index.html?r=' + encodeURIComponent(R.id) + '">Về báo cáo tuần</a></div>';
+      progress(n); $('#count').textContent = n + '/' + n;
+      var past = hist.get(quizKey(R.id)) || [], prev = past[past.length - 1];
+      past.push({ t: Date.now(), right: right, n: n }); hist.set(quizKey(R.id), past.slice(-30));
+      var best = past.reduce(function (m, a) { return Math.max(m, a.right); }, 0);
+      $('#game').insertAdjacentHTML('beforeend', '<div class="small muted" style="text-align:center">' + (prev ? 'Lần trước: ' + prev.right + '/' + prev.n + ' (' + fmtDate(prev.t) + ') · ' : 'Lần đầu chơi số này · ') +
+        'Tốt nhất: ' + best + '/' + n + ' · <a href="bao-cao.html#lich-su">Xem lịch sử</a></div>');
+      sound.end(ratio); buzz(ratio >= 0.8 ? [20, 60, 20, 60, 40] : 0);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { $('#ringfg').style.strokeDashoffset = (C * (1 - ratio)).toFixed(1); });
+      });
+      if (!reduceMotion) {
+        var t0 = performance.now();
+        (function step(t) {
+          var p = Math.min(1, (t - t0) / 900), v = Math.round(right * (1 - Math.pow(1 - p, 3)));
+          var el = $('#ringval'); if (!el) return;
+          el.textContent = v + '/' + n; if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      }
+      $('#again').onclick = function () { i = 0; guess = null; sure = null; shown = false; log = []; $('#prog').style.width = '0'; draw(); };
+    }
+
+    function draw() {
+      if (i >= Q.length) return results();
+      var q = Q[i];
+      var mid = Math.round((q.min + q.max) / 2 / q.step) * q.step;
+      if (guess === null) guess = mid;
+      $('#count').textContent = (i + 1) + '/' + Q.length;
+      progress(i + (shown ? 1 : 0));
+      var kind = '<div><span class="eyebrow" style="color:' + (q.review ? 'var(--blue)' : 'var(--red-ink)') + '">' + esc(q.kind) + '</span>' + tags(23, 26) + '</div><h1 style="font-size:23px;line-height:1.35">' + esc(q.text) + '</h1>';
+      if (!shown) {
+        $('#game').innerHTML = kind +
+          '<div class="card stack" style="gap:8px"><label for="g" class="small" style="color:var(--ink-2)">Kéo để đoán' + tag(27) + '</label>' +
+          '<output id="gv" for="g" class="num guess-out">' + fmt(guess, q) + '</output>' +
+          '<input id="g" class="range" type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + guess + '">' +
+          '<div class="small muted num" style="display:flex;justify-content:space-between"><span>' + fmt(q.min, q) + '</span><span>' + fmt(q.max, q) + '</span></div></div>' +
+          '<div class="stack" style="gap:8px"><span class="small" style="color:var(--ink-2)">Bạn chắc đến đâu? <span class="muted">(không bắt buộc)</span>' + tag(24) + '</span><div class="grid2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn" data-s="sure" aria-pressed="' + (sure === 'sure') + '">Khá chắc</button><button type="button" class="btn" data-s="guess" aria-pressed="' + (sure === 'guess') + '">Chỉ đoán</button></div></div>' +
+          '<button type="button" class="btn primary" id="reveal" style="min-height:52px">Xem đáp án</button>';
+        $('#g').addEventListener('input', function (e) { guess = Number(e.target.value); $('#gv').textContent = fmt(guess, q); });
+        document.querySelectorAll('[data-s]').forEach(function (b) {
+          b.onclick = function () {
+            sure = sure === b.dataset.s ? null : b.dataset.s; buzz(8);
+            document.querySelectorAll('[data-s]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.s === sure ? 'true' : 'false'); });
+          };
+        });
+        $('#reveal').onclick = function () {
+          var off = Math.abs(guess - q.answer), close = off <= (q.max - q.min) * 0.15;
+          log.push({ k: i, close: close, sure: sure, off: off });
+          shown = true; draw();
+          if (close) { sound.ok(); buzz([12, 40, 18]); } else { sound.miss(); buzz([30, 40, 30]); }
+        };
+      } else {
+        var x = log[log.length - 1], close = x.close, off = x.off;
+        var verdict = close ? 'Gần đúng, lệch ' + fmt(off, q) + '.' : (x.sure === 'sure' ? 'Bạn khá chắc nhưng lệch ' + fmt(off, q) + '. Loại câu này sẽ nhớ lâu nhất.' : 'Lệch ' + fmt(off, q) + '.');
+        var band = (q.max - q.min) * 0.15, lo = Math.max(q.min, q.answer - band), hi = Math.min(q.max, q.answer + band);
+        $('#game').innerHTML = kind +
+          '<div class="card stack">' +
+          '<div class="verdict ' + (close ? 'ok' : 'miss shake') + '" role="status"><span class="ic" aria-hidden="true">' + (close ? '✓' : '✕') + '</span><span>' + esc(verdict) + '</span>' + tag(25) + '</div>' +
+          '<div class="grid2" style="grid-template-columns:1fr 1fr"><div><span class="small muted">Bạn đoán</span><div class="num" style="font-size:28px;font-weight:700;color:var(--ink-2)">' + fmt(guess, q) + '</div></div><div><span class="small muted">Thực tế</span><div class="num" style="font-size:28px;font-weight:700;color:var(--red-ink)">' + fmt(q.answer, q) + '</div></div></div>' +
+          '<div class="ans" role="img" aria-label="Thang ' + fmt(q.min, q) + ' đến ' + fmt(q.max, q) + ': bạn đoán ' + fmt(guess, q) + ', thực tế ' + fmt(q.answer, q) + '">' +
+          '<span class="band" style="left:' + pos(lo, q) + '%;width:' + (pos(hi, q) - pos(lo, q)).toFixed(1) + '%"></span>' +
+          '<span class="m real" style="left:' + pos(q.answer, q) + '%"></span><span class="m you" id="you" style="left:' + (reduceMotion ? pos(guess, q) : pos(q.answer, q)) + '%"></span></div>' +
+          '<div class="ans-legend"><span><i style="background:var(--red)"></i>Thực tế</span><span><i style="border:2px solid var(--ink-2)"></i>Bạn đoán</span><span><i style="background:var(--red-tint);border-radius:3px;width:16px"></i>Vùng “gần đúng” (±15% thang)</span></div>' +
+          '<p style="color:var(--ink-2)">' + esc(q.why) + '</p><span class="small muted">Nguồn ' + esc(q.src) + '</span>' +
+          (q.story != null ? '<a href="cau-chuyen.html?r=' + encodeURIComponent(R.id) + '&s=' + q.story + '" style="font-weight:600;min-height:44px;display:flex;align-items:center">Đọc câu chuyện →</a>' : '') + '</div>' +
+          '<button type="button" class="btn primary" id="next" style="min-height:52px">' + (i === Q.length - 1 ? 'Xem kết quả' : 'Câu tiếp →') + '</button>';
+        if (!reduceMotion) requestAnimationFrame(function () { requestAnimationFrame(function () { var y = $('#you'); if (y) y.style.left = pos(guess, q) + '%'; }); });
+        $('#next').onclick = function () { i++; guess = null; sure = null; shown = false; draw(); };
+        $('#next').focus({ preventScroll: true });
+      }
+    }
+    $('#mode').innerHTML =
+      '<div class="stack">' +
+      '<div class="quiz-head"><div><b style="font-size:18px">Ôn nhanh 2 phút</b><div class="small muted">Số ' + R.number + ' · đoán trước, xem sau</div></div>' +
+      '<div style="display:flex;align-items:center;gap:10px"><b class="num" id="count"></b><button type="button" class="snd" id="snd"></button></div></div>' +
+      '<div class="qprog" id="progwrap" role="progressbar" aria-label="Tiến độ ôn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="prog"></div></div>' +
+      '<div id="game" class="stack" style="gap:16px" aria-live="polite"></div></div>';
+    soundBtn();
+    $('#snd').onclick = function () { store.set('mi.sound', sound.on() ? '0' : '1'); soundBtn(); if (sound.on()) sound.ok(); };
+    draw();
+    document.title = 'Ôn nhanh · Số ' + R.number + ' · Market Intelligence';
+  }
+
+  /* ---------- history kept on this device (D47) ---------- */
+  var hist = {
+    get: function (k) { try { return JSON.parse(store.get(k) || 'null'); } catch (e) { return null; } },
+    set: function (k, v) { store.set(k, JSON.stringify(v)); }
+  };
+  function quizKey(id) { return 'mi.hist.quiz.' + id; }
+  function cardsKey(id) { return 'mi.cards.' + id; }
+  function fmtDate(t) {
+    var d = new Date(t);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function readCount(id, n) {
+    var c = 0; for (var i = 0; i < n; i++) if (store.get('mi.read.' + id + '.' + i) === '1') c++; return c;
+  }
+
+  /* ---------- action bar on every report view (D45) ---------- */
+  function actions(R, opts) {
+    var q = '?r=' + encodeURIComponent(R.id);
+    opts = opts || {};
+    var pdf = R.pdf ? '<a class="btn primary" href="' + esc(R.pdf) + '" download><svg class="ic16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Tải PDF</a>'
+      : '<button type="button" class="btn primary" onclick="window.print()">In / lưu PDF</button>';
+    return '<div class="actions no-print" role="group" aria-label="Thao tác với báo cáo">' + pdf +
+      (opts.full ? '' : '<a class="btn" href="ban-day-du.html' + q + '">Đọc bản đầy đủ</a>') +
+      '<a class="btn" href="on-nhanh.html' + q + '"><svg class="ic16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Ôn nhanh</a>' +
+      (opts.full ? '<button type="button" class="btn" onclick="window.print()">In</button>' : '') + tag(45) + '</div>';
+  }
+
+  /* ---------- full report: the document of record (D46) ---------- */
+  function scatter(L) {
+    var W = 640, H = 360, pl = 56, pr = 24, pt = 20, pb = 48, xmax = 45, ymax = 16;
+    function X(v) { return pl + v / xmax * (W - pl - pr); }
+    function Y(v) { return H - pb - v / ymax * (H - pt - pb); }
+    var g = '';
+    [0, 10, 20, 30, 40].forEach(function (v) { g += '<line x1="' + X(v) + '" y1="' + pt + '" x2="' + X(v) + '" y2="' + (H - pb) + '" class="gl"/><text x="' + X(v) + '" y="' + (H - pb + 18) + '" text-anchor="middle" class="tk">' + v + '%</text>'; });
+    [0, 4, 8, 12, 16].forEach(function (v) { g += '<line x1="' + pl + '" y1="' + Y(v) + '" x2="' + (W - pr) + '" y2="' + Y(v) + '" class="gl"/><text x="' + (pl - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="tk">' + v + '%</text>'; });
+    g += '<text x="' + ((W + pl - pr) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="ax">Tăng dư nợ →</text>';
+    g += '<text transform="translate(14 ' + ((H - pb + pt) / 2) + ') rotate(-90)" text-anchor="middle" class="ax">Nợ xấu ↑ (xấu hơn)</text>';
+    g += '<text x="' + (W - pr - 6) + '" y="' + (H - pb - 8) + '" text-anchor="end" class="qd">tăng nhanh, nợ xấu thấp</text>';
+    L.points.forEach(function (p) {
+      var cx = X(p.x), cy = Y(p.y), right = p.x < 30;
+      g += '<circle cx="' + cx + '" cy="' + cy + '" r="8" class="' + (p.hc ? 'pt hc' : p.other_period ? 'pt dash' : 'pt') + '"/>' +
+        '<text x="' + (cx + (right ? 14 : -14)) + '" y="' + (cy + 4) + '" text-anchor="' + (right ? 'start' : 'end') + '" class="lb' + (p.hc ? ' hc' : '') + '">' + esc(p.name) +
+        ' <tspan class="pv">' + String(p.x).replace('.', ',') + '% · ' + String(p.y).replace('.', ',') + '%</tspan></text>';
+    });
+    var alt = L.points.map(function (p) { return p.name + ': tăng ' + p.x + '%, nợ xấu ' + p.y + '%'; }).join('; ');
+    return '<figure class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(alt) + '">' + g + '</svg><figcaption class="small muted">' + refs(L.note) + '</figcaption></figure>';
+  }
+  function dots(n) {
+    if (!n) return '<span class="muted">không có</span>';
+    return '<span class="rate" aria-label="' + n + ' trên 3">' + [1, 2, 3].map(function (k) { return k <= n ? '●' : '○'; }).join('') + '</span>';
+  }
+  function bullets(list) {
+    return '<ul class="bl">' + list.map(function (p) { return '<li>' + (p.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(p.text) + '</li>'; }).join('') + '</ul>';
+  }
+  function storyFull(s, i, q) {
+    var what = s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
+    var todo = s.todo.map(function (t) { return '<tr><th scope="row">' + esc(t.owner) + '</th><td>' + esc(t.task) + '</td><td class="num">' + esc(t.due) + '</td></tr>'; }).join('');
+    return '<article class="fstory" id="s' + (i + 1) + '"><div class="pills" style="gap:8px"><span class="chip">' + (i + 1) + ' · ' + esc(s.company) + '</span>' + status(s.status) + conf(s.confidence) + '</div>' +
+      '<h3>' + esc(s.title) + '</h3>' +
+      (s.bottom_line ? '<p class="bl-line"><b>Kết luận cho Home Credit:</b> ' + esc(s.bottom_line) + '</p>' : '') +
+      '<div class="fgrid"><div><h4>Chuyện gì xảy ra</h4><ul class="bl">' + what + '</ul></div>' +
+      '<div><h4>Vậy thì sao với Home Credit</h4>' + bullets(s.sowhat) + '</div></div>' +
+      (s.calc ? '<div class="calc num"><b>Phép tính:</b> ' + refs(s.calc) + '</div>' : '') +
+      '<h4>Nên làm</h4><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:24%">Khối</th><th scope="col">Việc</th><th scope="col" style="width:20%">Hạn</th></tr></thead><tbody>' + todo + '</tbody></table></div>' +
+      ((s.change || []).length ? '<p class="small"><b>Điều gì sẽ làm nhận định này sai:</b> ' + s.change.map(esc).join(' · ') + '</p>' : '') +
+      '<p class="small muted"><b>Độ tin cậy:</b> ' + esc(s.confidence_note) + '. <b>Nguồn:</b> ' + refs(s.sources) +
+      '<span class="no-print"> · <a href="cau-chuyen.html' + q + '&s=' + i + '">mở riêng câu chuyện này</a></span></p></article>';
+  }
+  function full(R) {
+    var q = '?r=' + encodeURIComponent(R.id), O = R.overview, L = R.landscape, C = R.comparison, Y = R.synthesis, M = R.method, S = R.scorecard;
+    var toc = [['a', 'Tóm tắt cho lãnh đạo'], ['b', 'Toàn cảnh ngành'], ['c', 'Bản đồ cạnh tranh'], ['d', 'Hồ sơ đối thủ'], ['e', 'So sánh 4 công ty'],
+      ['f', 'Các câu chuyện'], ['g', 'Tin ngắn'], ['h', 'Lợi thế bền vững và tín hiệu đổi nhận định'], ['i', 'Cần theo dõi và cần tìm thêm'], ['j', 'Phương pháp và giới hạn'], ['k', 'Nhật ký 50 nguồn']];
+    var sec = function (id, n, title, body) { return '<section class="fsec" id="' + id + '" aria-labelledby="h' + id + '"><h2 id="h' + id + '"><span class="secno">' + n + '</span>' + esc(title) + '</h2>' + body + '</section>'; };
+
+    var A = '<ol class="sum">' + R.summary.map(function (s) { return '<li><b>' + esc(s.claim) + '</b> ' + esc(s.rest) + ' <span class="owner">' + esc(s.owner) + '</span></li>'; }).join('') + '</ol>' +
+      '<h3 class="sub">Cần quyết định</h3><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:30%">Câu hỏi</th><th scope="col">Khuyến nghị</th><th scope="col" style="width:18%">Khối</th><th scope="col" style="width:16%">Hạn</th></tr></thead><tbody>' +
+      R.decisions.map(function (d) { return '<tr><th scope="row">' + esc(d.question) + '</th><td>' + esc(d.advice) + '</td><td>' + esc(d.owner) + '</td><td class="num">' + esc(d.due) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    var B = '<p class="lead"><b>' + esc(O.headline) + '</b></p><div class="kpis">' + O.kpis.map(function (k) {
+      return '<div class="kpi"><b class="num">' + esc(k.v) + '</b><span>' + esc(k.l) + ' ' + refs(k.src) + '</span></div>'; }).join('') + '</div>' +
+      O.trends.map(function (t, k) { return '<h3 class="sub">' + (k + 1) + '. ' + esc(t.title) + '</h3>' + bullets(t.points); }).join('');
+    var Cc = '<p class="lead"><b>' + esc(L.headline) + '</b></p>' + scatter(L) +
+      '<div class="grid2">' + L.groups.map(function (g) { return '<div class="card stack" style="gap:6px"><b>' + esc(g.name) + '</b><span class="small muted">' + esc(g.members) + '</span><span class="small">' + refs(g.text) + '</span></div>'; }).join('') + '</div>';
+    var D = R.profiles.map(function (p) {
+      var cell = function (list) { return '<ul class="bl">' + list.map(function (x) { return '<li>' + (x.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(x.text) + '</li>'; }).join('') + '</ul>'; };
+      return '<article class="prof"><div class="prof-h"><h3>' + esc(p.company) + '</h3><span class="' + (p.trend.indexOf('▼') === 0 ? 'down' : 'up') + '">' + esc(p.trend) + '</span><span class="small muted">' + refs(p.owner) + '</span></div>' +
+        '<p>' + refs(p.business) + '</p><div class="prof-g"><table class="t kv"><tbody>' + p.metrics.map(function (m) { return '<tr><th scope="row">' + esc(m[0]) + '</th><td class="num">' + refs(m[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        '<div class="qual"><div><h4>Điểm mạnh</h4>' + cell(p.strengths) + '</div><div><h4>Điểm yếu</h4>' + cell(p.weaknesses) + '</div><div><h4>Chiến lược</h4>' + cell(p.strategy) + '</div></div></div>' +
+        '<p class="small"><b>Lợi thế cạnh tranh:</b> ' + esc(p.moat) + '</p></article>';
+    }).join('') + '<article class="prof hcp"><div class="prof-h"><h3>' + esc(R.benchmark.company) + '</h3></div><table class="t kv"><tbody>' +
+      R.benchmark.metrics.map(function (m) { return '<tr><th scope="row">' + esc(m[0]) + '</th><td class="num">' + refs(m[1]) + '</td></tr>'; }).join('') + '</tbody></table></article>';
+    var E = '<p class="lead">' + esc(C.headline) + '</p><div class="tw"><table class="t cmp"><thead><tr><th scope="col">Công ty</th>' + C.dims.map(function (d) { return '<th scope="col">' + esc(d) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      C.rows.map(function (r) { var hc = r[0] === 'Home Credit' ? ' class="hc"' : ''; return '<tr' + hc + '><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (c) { return '<td>' + dots(c[0]) + ' <span class="num">' + esc(c[1]) + '</span></td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div><p class="small muted">' + esc(C.note) + '</p>' +
+      '<h3 class="sub">Bảng số liệu đầy đủ</h3><div class="tw"><table class="t full-t"><thead><tr><th scope="col">Chỉ tiêu</th>' + S.companies.map(function (c) { return '<th scope="col"' + (c === 'Home Credit' ? ' class="hc"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      S.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v, k) { var na = /không có trong nguồn/.test(v); return '<td' + (S.companies[k] === 'Home Credit' ? ' class="hc"' : '') + '>' + (na ? '<span class="na">' + esc(v) + '</span>' : refs(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    var F = R.stories.map(function (s, i) { return storyFull(s, i, q); }).join('');
+    var G = '<ul class="bl">' + R.short_news.map(function (n) { return '<li>' + esc(n.text) + ' ' + refs(n.src) + '</li>'; }).join('') + '</ul>';
+    var H = '<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Công ty</th><th scope="col">Lợi thế bền vững</th><th scope="col">Điểm yếu khó sửa</th><th scope="col">Quỹ đạo</th></tr></thead><tbody>' +
+      Y.rows.map(function (r) { return '<tr><th scope="row">' + esc(r.company) + '</th><td>' + esc(r.durable) + '</td><td>' + esc(r.vulnerable) + '</td><td>' + esc(r.trajectory) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<h3 class="sub">Tín hiệu đổi nhận định</h3><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Ai</th><th scope="col">Nếu thấy</th><th scope="col">Thì</th></tr></thead><tbody>' +
+      Y.signposts.map(function (r) { return '<tr><th scope="row">' + esc(r.who) + '</th><td>' + refs(r.signal) + '</td><td>' + esc(r.then) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small muted"><span class="inf">SUY LUẬN</span>' + esc(Y.signpost_note) + '</p>';
+    var I = '<div class="cal big">' + R.calendar.map(function (c) { return '<b class="num">' + esc(c[0]) + '</b><span>' + refs(c[1]) + '</span>'; }).join('') + '</div>' +
+      '<h3 class="sub">Cần tìm thêm</h3><ul class="bl">' + R.need_more.map(function (t) { return '<li>' + refs(t) + '</li>'; }).join('') + '</ul>';
+    var J = '<p><b>Phạm vi.</b> ' + esc(M.scope) + '</p><ul class="bl">' + M.process.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><b>Khung.</b> ' + esc(M.frameworks) + '</p>' +
+      '<p><b>Giới hạn.</b></p><ul class="bl">' + M.limits.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+    var K = '<p class="small">' + esc(R.source_log) + '</p><div class="tw"><table class="t srclog"><thead><tr><th scope="col" style="width:5%">n</th><th scope="col" style="width:44%">Nguồn</th><th scope="col" style="width:11%">Ngày</th><th scope="col" style="width:9%">Đọc được</th><th scope="col">Dùng ở đâu / lý do bỏ</th></tr></thead><tbody>' +
+      R.sources.map(function (s) { return '<tr id="n' + s.n + '"><th scope="row" class="num">' + s.n + '</th><td><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></td><td class="num">' + esc(s.date || '') + '</td><td>' + esc(s.read || '') + '</td><td>' + esc(s.use || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+
+    $('#main').classList.add('enter');
+    $('#main').innerHTML =
+      '<header class="cover"><span class="eyebrow">Số ' + R.number + (R.edition ? ' · ' + esc(R.edition) : '') + ' · ' + esc(R.period_label) + '</span>' +
+      '<h1>' + esc(R.title) + tag(46) + '</h1><p class="lead">' + esc(R.headline) + '</p>' +
+      '<dl class="meta"><div><dt>Phát hành</dt><dd class="num">' + esc(R.published.split('-').reverse().join('/')) + '</dd></div><div><dt>Người đọc</dt><dd>' + esc(R.audience) + '</dd></div><div><dt>Nguồn</dt><dd>' + esc(R.source_log) + '</dd></div></dl>' +
+      actions(R, { full: true }) + '</header>' +
+      '<nav class="toc" aria-label="Mục lục"><b>Mục lục</b><ol>' + toc.map(function (t) { return '<li><a href="#' + t[0] + '">' + esc(t[1]) + '</a></li>'; }).join('') + '</ol></nav>' +
+      sec('a', 'A', 'Tóm tắt cho lãnh đạo', A) + sec('b', 'B', 'Toàn cảnh ngành', B) + sec('c', 'C', 'Bản đồ cạnh tranh', Cc) + sec('d', 'D', 'Hồ sơ đối thủ', D) +
+      sec('e', 'E', 'So sánh 4 công ty', E) + sec('f', 'F', 'Các câu chuyện, quan trọng nhất trước', F) + sec('g', 'G', 'Tin ngắn', G) +
+      sec('h', 'H', 'Lợi thế bền vững và tín hiệu đổi nhận định', H) + sec('i', 'I', 'Cần theo dõi và cần tìm thêm', I) + sec('j', 'J', 'Phương pháp và giới hạn', J) + sec('k', 'K', 'Nhật ký 50 nguồn', K) +
+      '<p class="foot-note">' + esc(R.disclaimer) + '</p>';
+    document.title = 'Bản đầy đủ · Số ' + R.number + ' · Market Intelligence';
+  }
+
+  /* ---------- practice: quiz or flashcards (D48) ---------- */
+  function practice(R) {
+    var q = '?r=' + encodeURIComponent(R.id);
+    var mode = param('m') || store.get('mi.mode') || 'quiz';
+    if (mode !== 'cards') mode = 'quiz';
+    $('#main').innerHTML = '<div class="practice stack"><div class="seg" role="tablist" aria-label="Chế độ ôn">' +
+      '<a role="tab" href="on-nhanh.html' + q + '&m=quiz" aria-selected="' + (mode === 'quiz') + '">Quiz đoán số <span class="num">' + R.quiz.length + '</span></a>' +
+      '<a role="tab" href="on-nhanh.html' + q + '&m=cards" aria-selected="' + (mode === 'cards') + '">Thẻ ghi nhớ <span class="num">' + (R.flashcards || []).length + '</span></a>' + tag(48) + '</div>' +
+      '<div id="mode" role="tabpanel"></div></div>';
+    store.set('mi.mode', mode);
+    if (mode === 'cards') cards(R); else quiz(R);
+  }
+
+  function cards(R) {
+    var D = R.flashcards || [], key = cardsKey(R.id);
+    var st = hist.get(key) || { box: {}, sessions: [] };
+    var queue, cur, flipped;
+    function mastered() { return D.filter(function (c, k) { return (st.box[k] || 0) >= 2; }).length; }
+    function build(all) {
+      queue = D.map(function (c, k) { return k; }).filter(function (k) { return all || (st.box[k] || 0) < 2; });
+      queue.sort(function (a, b) { return (st.box[a] || 0) - (st.box[b] || 0); });
+    }
+    function save() { hist.set(key, st); }
+    function head() {
+      var m = mastered();
+      return '<div class="quiz-head"><div><b style="font-size:18px">Thẻ ghi nhớ</b><div class="small muted">Số ' + R.number + ' · lật thẻ, tự chấm nhớ hay chưa</div></div><b class="num">' + m + '/' + D.length + ' đã nhớ chắc</b></div>' +
+        '<div class="qprog" role="progressbar" aria-label="Số thẻ đã nhớ chắc" aria-valuemin="0" aria-valuemax="' + D.length + '" aria-valuenow="' + m + '"><div style="width:' + Math.round(m / D.length * 100) + '%"></div></div>';
+    }
+    function done() {
+      st.sessions.push({ t: Date.now(), mastered: mastered(), n: D.length }); st.sessions = st.sessions.slice(-20); save();
+      $('#mode').innerHTML = head() + '<div class="card stack" style="text-align:center;gap:14px"><div class="verdict ok" style="justify-content:center"><span class="ic" aria-hidden="true">✓</span><span>Bạn đã nhớ chắc cả ' + D.length + ' thẻ của số này</span></div>' +
+        '<p style="color:var(--ink-2)">Thẻ nhớ chắc là thẻ bạn trả lời "Nhớ rồi" hai lần. Quay lại sau vài ngày để ôn lại: nhắc lại cách quãng giúp nhớ lâu hơn học dồn.</p>' +
+        '<div class="grid2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn" id="again" style="min-height:52px">Ôn lại tất cả</button><a class="btn primary" style="min-height:52px" href="on-nhanh.html?r=' + encodeURIComponent(R.id) + '&m=quiz">Chơi quiz</a></div></div>';
+      $('#again').onclick = function () { st.box = {}; save(); build(true); next(); };
+      sound.end(1);
+    }
+    function next() {
+      if (!queue.length) return done();
+      cur = queue.shift(); flipped = false; draw();
+    }
+    function draw() {
+      var c = D[cur], box = st.box[cur] || 0;
+      var lvl = box === 0 ? 'Thẻ mới hoặc chưa nhớ' : 'Đã nhớ 1 lần';
+      $('#mode').innerHTML = head() +
+        '<div class="small muted" style="display:flex;justify-content:space-between"><span>' + lvl + '</span><span class="num">còn ' + (queue.length + 1) + ' thẻ trong lượt</span></div>' +
+        '<button type="button" class="flash' + (flipped ? ' on' : '') + '" id="flip" aria-pressed="' + flipped + '" aria-label="' + (flipped ? 'Mặt sau: đáp án' : 'Mặt trước: câu hỏi. Bấm để lật') + '">' +
+        '<span class="face front"><span class="eyebrow">Câu hỏi</span><span class="fq">' + esc(c.q) + '</span><span class="small muted">Nghĩ ra câu trả lời trước, rồi bấm hoặc nhấn Space để lật</span></span>' +
+        '<span class="face back"><span class="eyebrow" style="color:var(--blue)">Đáp án</span><span class="fa num">' + esc(c.a) + '</span><span class="fn">' + esc(c.note) + '</span><span class="small muted">Nguồn ' + esc(c.src) + '</span></span></button>' +
+        (flipped ? '<div class="grid2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn" id="no" style="min-height:52px">✕ Chưa nhớ <kbd class="kb">1</kbd></button><button type="button" class="btn primary" id="yes" style="min-height:52px">✓ Nhớ rồi <kbd class="kb">2</kbd></button></div>' +
+          (c.story != null ? '<a href="cau-chuyen.html?r=' + encodeURIComponent(R.id) + '&s=' + c.story + '" style="font-weight:600;min-height:44px;display:flex;align-items:center">Đọc câu chuyện liên quan →</a>' : '')
+          : '<button type="button" class="btn primary" id="show" style="min-height:52px">Lật thẻ</button>');
+      $('#flip').onclick = flip;
+      if (!flipped) $('#show').onclick = flip;
+      else {
+        $('#no').onclick = function () { grade(false); };
+        $('#yes').onclick = function () { grade(true); };
+      }
+    }
+    function flip() { flipped = !flipped; buzz(8); draw(); var f = $('#flip'); if (f) f.focus({ preventScroll: true }); }
+    function grade(ok) {
+      if (ok) { st.box[cur] = (st.box[cur] || 0) + 1; sound.ok(); buzz([12, 40, 18]); if (st.box[cur] < 2) queue.push(cur); }
+      else { st.box[cur] = 0; sound.miss(); buzz([30, 40, 30]); queue.splice(Math.min(2, queue.length), 0, cur); }
+      save(); next();
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!$('#flip')) return;
+      if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement && document.activeElement.id === 'flip') return; e.preventDefault(); if (!flipped) flip(); }
+      else if (flipped && e.key === '1') grade(false);
+      else if (flipped && e.key === '2') grade(true);
+    });
+    build(false);
+    if (!D.length) { $('#mode').innerHTML = '<div class="card empty">Số này chưa có thẻ ghi nhớ.</div>'; return; }
+    next();
+    document.title = 'Thẻ ghi nhớ · Số ' + R.number + ' · Market Intelligence';
+  }
+
+  /* ---------- personal history (D47) ---------- */
+  function historyBlock(idx) {
+    var rows = idx.reports.map(function (r) {
+      var qh = hist.get(quizKey(r.id)) || [], ch = hist.get(cardsKey(r.id)) || { box: {} };
+      var best = qh.reduce(function (m, a) { return Math.max(m, a.right); }, 0), last = qh[qh.length - 1];
+      var nc = r.counts ? r.counts.cards : 0, ns = r.counts ? r.counts.stories : 0, nq = r.counts ? r.counts.quiz : 0;
+      var m = Object.keys(ch.box || {}).filter(function (k) { return ch.box[k] >= 2; }).length;
+      var q = '?r=' + encodeURIComponent(r.id);
+      return '<tr><th scope="row"><a href="index.html' + q + '">' + esc(r.title) + '</a></th>' +
+        '<td class="num">' + readCount(r.id, ns) + '/' + ns + '</td>' +
+        '<td class="num">' + (last ? last.right + '/' + nq + ' <span class="muted small">(' + fmtDate(last.t) + ')</span>' : '<span class="muted">chưa chơi</span>') + '</td>' +
+        '<td class="num">' + (qh.length ? best + '/' + nq + ' · ' + qh.length + ' lần' : '–') + '</td>' +
+        '<td class="num">' + m + '/' + nc + '</td></tr>';
+    }).join('');
+    var attempts = [];
+    idx.reports.forEach(function (r) { (hist.get(quizKey(r.id)) || []).forEach(function (a) { attempts.push({ t: a.t, title: r.title, txt: 'Quiz ' + a.right + '/' + a.n }); }); });
+    idx.reports.forEach(function (r) { ((hist.get(cardsKey(r.id)) || {}).sessions || []).forEach(function (a) { attempts.push({ t: a.t, title: r.title, txt: 'Thẻ ghi nhớ: nhớ chắc ' + a.mastered + '/' + a.n }); }); });
+    attempts.sort(function (a, b) { return b.t - a.t; });
+    var log = attempts.slice(0, 12).map(function (a) { return '<li><span class="num muted">' + fmtDate(a.t) + '</span> · ' + esc(a.txt) + ' <span class="muted">· ' + esc(a.title) + '</span></li>'; }).join('');
+    return '<section class="stack" id="lich-su" aria-labelledby="hist"><h2 id="hist">Lịch sử của bạn' + tag(47) + '</h2>' +
+      '<p class="small muted">Lưu trên trình duyệt này, không gửi lên máy chủ. Đổi máy hoặc xoá dữ liệu trình duyệt thì lịch sử bắt đầu lại.</p>' +
+      '<div class="tw"><table class="t"><thead><tr><th scope="col">Báo cáo</th><th scope="col">Câu chuyện đã đọc</th><th scope="col">Quiz gần nhất</th><th scope="col">Quiz tốt nhất</th><th scope="col">Thẻ nhớ chắc</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (log ? '<h3 style="font-size:16px">Các lần ôn gần đây</h3><ul class="bl small">' + log + '</ul>' : '<p class="small muted">Chưa có lần ôn nào. Mở Ôn nhanh để bắt đầu.</p>') +
+      '<div><button type="button" class="btn" id="clearhist">Xoá lịch sử trên máy này</button></div></section>';
+  }
+
+  /* ---------- boot ---------- */
+  var page = document.body.dataset.page;
+  if (page !== 'rationale') $('#main').innerHTML = '<div class="loading" role="status"><span class="spin" aria-hidden="true"></span>Đang mở báo cáo…</div>';
+  if (page === 'archive' || page === 'rationale') { shell(null); if (page === 'archive') archive(); return; }
+  loadReport().then(function (R) {
+    shell(R);
+    ({ home: home, story: story, score: score, news: news, quiz: practice, full: full })[page](R);
+    if (param('print') === '1') setTimeout(function () { window.print(); }, 600);
+  }).catch(function (e) { shell(null); fail(e); });
+})();

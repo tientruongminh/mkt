@@ -1,0 +1,228 @@
+# Entity registry (draft). ids match the UI prototype where they exist (hc, fe, hds, mc, sector).
+# Legal names and parents must be confirmed by the owner. Ownership changes over time: out of scope for now.
+# role: benchmark | competitor | sector | parent
+# tier: 0 = benchmark / reference, 1 = pilot, 2-3 = on discovery
+# active controls scheduled collection, not recognition in a document.
+# Consumer-finance sample covers VIS Rating's 2025 Outlook, Appendix, PDF page 8.
+
+entities:
+  - id: hc
+    name: Home Credit Vietnam
+    legal_name_vi: Công ty Tài chính TNHH MTV Home Credit Việt Nam
+    role: benchmark
+    tier: 0
+    active: true
+    parent: null
+    aliases: [HCVN, Home Credit, Home Credit Vietnam Finance Company Limited]
+
+  - id: fe
+    name: FE CREDIT
+    legal_name_vi: Công ty Tài chính TNHH Ngân hàng Việt Nam Thịnh Vượng SMBC
+    role: competitor
+    tier: 1
+    active: true
+    parent: vpbank
+    aliases: [FECredit, VPBank SMBC Finance, VPBank SMBC Finance Company Limited]
+
+  - id: hds
+    name: HD SAISON
+    legal_name_vi: Công ty Tài chính TNHH HD SAISON
+    role: competitor
+    tier: 1
+    active: true
+    parent: hdbank
+    aliases: [HDSaison, "HD Saison Finance Co.,Ltd"]
+
+  - id: mc
+    name: Mcredit
+    legal_name_vi: Công ty Tài chính TNHH MB SHINSEI
+    role: competitor
+    tier: 1
+    active: true
+    parent: mb
+    # 'MB Shinsei' must be an alias: without it the legal name '... TNHH MB Shinsei' resolves to MB (the bank).
+    aliases: [MB Shinsei, MB Shinsei Finance, MB Shinsei Consumer Credit Finance Limited Liability Company]
+
+  - id: svfc
+    name: Shinhan Finance
+    legal_name_vi: Công ty Tài chính TNHH MTV Shinhan Việt Nam
+    role: competitor
+    tier: 2
+    active: false
+    parent: null
+    aliases: [SVFC, Shinhan Vietnam Finance Company Limited, Shinhan Vietnam Finance]
+
+  - id: ltf
+    name: Lotte Finance
+    legal_name_vi: Công ty Tài chính TNHH MTV Lotte Việt Nam
+    role: competitor
+    tier: 2
+    active: false
+    parent: null
+    aliases: [LotteFinance, Lotte Finance Vietnam Company Limited]
+
+  - id: mafc
+    name: Mirae Asset Finance
+    legal_name_vi: Công ty Tài chính TNHH MTV Mirae Asset (Việt Nam)
+    role: competitor
+    tier: 2
+    active: false
+    parent: null
+    aliases: [MAFC, Mirae Asset Finance Company (Viet Nam) Limited]
+
+  - id: shbf
+    name: SHB Finance
+    legal_name_vi: Công ty Tài chính TNHH MTV Ngân hàng TMCP Sài Gòn – Hà Nội
+    role: competitor
+    tier: 2
+    active: false
+    parent: null
+    aliases: [SHBFinance, SHBank Finance Company Limited]
+
+  - id: ptf
+    name: PTF
+    legal_name_vi: Công ty Tài chính TNHH MTV Bưu điện
+    role: competitor
+    tier: 3
+    active: false
+    parent: null
+    aliases: [Post And Telecommunication Finance Company Limited]
+
+  - id: jivf
+    name: JACCS
+    legal_name_vi: Công ty Tài chính TNHH MTV Quốc tế Việt Nam JACCS
+    role: competitor
+    tier: 3
+    active: false
+    parent: null
+    aliases: [JIVF, JACCS International Vietnam Finance Company Limited]
+
+  - id: vcr
+    name: VietCredit
+    legal_name_vi: Công ty Tài chính cổ phần Tín Việt
+    role: competitor
+    tier: 3
+    active: false
+    parent: null
+    aliases: [Viet Credit, VietCredit Finance Joint Stock Company, VietCredit Finance JSC]
+
+  - id: tfsvn
+    name: Toyota Financial Services Vietnam
+    role: competitor
+    tier: 3
+    aliases: [TFSVN, Toyota Financial Services Vietnam Company Limited, Tài chính Toyota Việt Nam]
+
+  - id: tnexf
+    name: TNEX Finance
+    role: competitor
+    tier: 3
+    aliases: [TNEX Finance Company Limited, Tài chính TNEX]
+
+  - id: hafic
+    name: Handico Finance
+    role: competitor
+    tier: 3
+    aliases: [HAFIC, Handico Finance Joint Stock Company, Tài chính Handico]
+
+  - id: sbicf
+    name: SBIC Finance
+    role: competitor
+    tier: 3
+    aliases: [Vietnam Shipbuilding Finance Company Limited, Tài chính Công nghiệp Tàu thủy]
+
+  - id: sector
+    name: Sector reference
+    legal_name_vi: null
+    role: sector
+    tier: 0
+    active: true
+    parent: null
+    aliases: []
+
+  # Banks and related entities provide context to distinguish their figures from lenders.
+  - id: vpbank
+    name: VPBank
+    legal_name_vi: Ngân hàng TMCP Việt Nam Thịnh Vượng
+    role: parent
+    tier: 0
+    active: true
+    parent: null
+    aliases: [VPB]
+
+  - id: hdbank
+    name: HDBank
+    legal_name_vi: Ngân hàng TMCP Phát triển TP.HCM
+    role: parent
+    tier: 0
+    active: true
+    parent: null
+    aliases: [HDB]
+
+  - id: mb
+    name: MB
+    legal_name_vi: Ngân hàng TMCP Quân đội
+    role: parent
+    tier: 0
+    active: true
+    parent: null
+    aliases: [MBBank, MB Bank, Military Bank, Military Commercial Joint Stock Bank]
+
+  - id: mbc
+    name: MB Cambodia
+    role: parent
+    aliases: [MBCambodia, MB Bank Cambodia, MB Cambodia Bank]
+
+  - id: shb
+    name: SHB
+    role: parent
+    aliases: [Saigon Hanoi Commercial Joint Stock Bank, Ngân hàng Sài Gòn Hà Nội]
+
+  - id: shinhanbankvn
+    name: Shinhan Bank Vietnam
+    role: parent
+    aliases: [Shinhan Bank Vietnam Limited, Ngân hàng Shinhan Việt Nam]
+
+  - id: vcb
+    name: Vietcombank
+    role: parent
+    aliases: [Joint Stock Commercial Bank for Foreign Trade of Vietnam, Ngân hàng Ngoại thương Việt Nam]
+
+  - id: ctg
+    name: VietinBank
+    role: parent
+    aliases: [Vietnam Joint Stock Commercial Bank for Industry and Trade, Ngân hàng Công Thương Việt Nam]
+
+  - id: bidv
+    name: BIDV
+    role: parent
+    aliases: [Joint Stock Commercial Bank for Investment and Development of Vietnam, Ngân hàng Đầu tư và Phát triển Việt Nam]
+
+  - id: tcb
+    name: Techcombank
+    role: parent
+    aliases: [Vietnam Technological and Commercial Joint Stock Bank, Ngân hàng Kỹ Thương Việt Nam]
+
+  - id: stb
+    name: Sacombank
+    role: parent
+    aliases: [Saigon Thuong Tin Commercial Joint Stock Bank, Ngân hàng Sài Gòn Thương Tín]
+
+  - id: acb
+    name: ACB
+    role: parent
+    aliases: [Asia Commercial Joint Stock Bank, Ngân hàng Á Châu]
+
+  - id: vib
+    name: VIB
+    role: parent
+    aliases: [Vietnam International Commercial Joint Stock Bank, Ngân hàng Quốc tế Việt Nam]
+
+  - id: tpb
+    name: TPBank
+    role: parent
+    aliases: [Tien Phong Commercial Joint Stock Bank, Ngân hàng Tiên Phong]
+
+  - id: ocb
+    name: OCB
+    role: parent
+    aliases: [Orient Commercial Joint Stock Bank, Ngân hàng Phương Đông]

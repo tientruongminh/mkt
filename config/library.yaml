@@ -1,0 +1,82 @@
+# Company library: collect everything public about one company into one file (mi.collector.library).
+# Separate from the scheduled run: the cron job does not read this file.
+# Two steps: fixed_sources are read first (no AI, every run the same pages), then the open search looks everywhere else.
+# The search is never told to prefer these outlets; it is only told which stories are already held.
+
+search:
+  recent_days: 21                  # default run: only pages published in the last N days
+  recent_rounds: 1                 # 2 = ask again for other sites; on 16/12/2026 that doubled the cost and gave no new story
+  since: "2023-01-01"             # --history run: oldest content wanted
+  max_queries: 24                  # per company and run: the cost ceiling (each query is one paid web search)
+  rounds: 2                        # --history run: round 2 repeats topics that gave new links, asking for other sites
+  stop_below_new_links: 3          # a topic that gave fewer new links than this is not asked again
+  cache_days: 7                    # reuse a search made in the last N days
+
+# Default run (last recent_days): one open question, then three angles that promotion and results news drown out.
+company_asks:
+  all:     {ask: "mọi sự việc có nhắc tới công ty này, không giới hạn chủ đề, gồm cả bản tin công ty chứng khoán, chương trình của đối tác và bài chỉ nhắc tới công ty một đoạn"}
+  risk:    {ask: "tin bất lợi và rủi ro, ví dụ lừa đảo mạo danh công ty, gian lận hồ sơ vay, nhân viên hoặc cộng tác viên vi phạm, đòi nợ gây tranh cãi, vụ án, xử phạt, khiếu nại, lộ dữ liệu, sự cố ứng dụng"}
+  people:  {ask: "con người và mạng lưới, ví dụ tuyển dụng số lượng lớn, ngày hội việc làm, vị trí mới mở, thay đổi lãnh đạo, cắt giảm nhân sự, mở hoặc đóng điểm giao dịch, lương thưởng, văn hóa công ty"}
+  social:  {ask: "mạng xã hội và cộng đồng, ví dụ bài của trang chính thức trên LinkedIn, Facebook, TikTok, YouTube; người dùng bàn luận trên Voz, Tinh tế, Reddit, hội nhóm vay tiêu dùng; đánh giá ứng dụng trên App Store và Google Play"}
+
+# Step 1, no AI. Checked readable and allowed by robots.txt on 16/12/2026.
+fixed_sources:
+  companies:
+    fe:
+      lists:                       # topic pages about the company: every headline is considered
+        - https://cafef.vn/fe-credit.html
+        - https://vietnambiz.vn/fe-credit.html
+        - https://tctd.vn/tag/fe-credit.html
+        - https://tuoitre.vn/fe-credit.html
+        - https://tuoitre.vn/nld/fe-credit.html
+      pages:                       # the page itself is the content and changes over time
+        - https://careerviet.vn/viec-lam/fe-credit-k-vi.html
+        - https://play.google.com/store/apps/details?hl=vi&id=com.fecredit.feonline
+  shared:                          # general pages: a headline must match title_words, then the text must name the company
+    - https://cand.vn/phap-luat/
+    - https://congan.com.vn/vu-an
+    # bocongan.gov.vn answered with a bot-check page on 16/12/2026: left out, not worked around.
+    - https://tuoitre.vn/phap-luat.htm
+    - https://tuoitre.vn/plo/phap-luat.htm
+    - https://thanhnien.vn/thoi-su/phap-luat.htm
+    - https://vnexpress.net/phap-luat
+    - https://dantri.com.vn/phap-luat.htm
+    - https://baophapluat.vn/
+    - https://sbv.gov.vn/vi/tin-tuc-su-kien
+  title_words: [lừa đảo, vay, cho vay, tín dụng, công ty tài chính, tài chính tiêu dùng, đòi nợ, thu hồi nợ, nợ xấu, bùng nợ,
+                mạo danh, giả danh, chiếm đoạt, căn cước, cccd, dữ liệu cá nhân, trả góp, tổ chức tín dụng]
+
+# --history run only: years of content do not fit one question, so it is split by topic.
+topics:
+  results:            {ask: "kết quả kinh doanh, lợi nhuận, doanh thu, dư nợ, nợ xấu, dự phòng, báo cáo tài chính, báo cáo thường niên"}
+  funding_org:        {ask: "cổ đông, mua bán sáp nhập, tăng vốn, trái phiếu, khoản vay hợp vốn, xếp hạng tín nhiệm, lãnh đạo, nhân sự, tái cấu trúc"}
+  product_channel:    {ask: "sản phẩm vay, thẻ tín dụng, mua trước trả sau, lãi suất, ứng dụng, điểm bán, kênh phân phối, chương trình mới"}
+  partners:           {ask: "hợp tác với nhà bán lẻ, ngân hàng, ví điện tử, fintech, sàn thương mại điện tử, hãng xe, trường học"}
+  credit_collection:  {ask: "thẩm định, chấm điểm tín dụng, thu hồi nợ, cơ cấu nợ, khách hàng bùng nợ, tranh chấp khoản vay"}
+  fraud_security:     {ask: "lừa đảo, mạo danh, giả giấy tờ, lộ dữ liệu, tấn công mạng, nhân viên vi phạm, cảnh báo của công an"}
+  regulation_legal:   {ask: "thanh tra, xử phạt, giấy phép, vụ án, kiện tụng, quy định mới ảnh hưởng tới công ty"}
+  customer_society:   {ask: "phản ánh và khiếu nại của khách hàng, đánh giá dịch vụ, giáo dục tài chính, hoạt động cộng đồng, giải thưởng"}
+  tech_data:          {ask: "trí tuệ nhân tạo, dữ liệu, chuyển đổi số, hệ thống lõi, đối tác công nghệ, tự động hóa"}
+  competition:        {ask: "thị phần, so sánh với công ty tài chính khác, chiến lược, phân tích của chuyên gia, công ty chứng khoán"}
+  international:      {ask: "English-language coverage: investors, parent group, rating agencies, regional expansion, interviews", language: en}
+
+fetch:
+  per_host_delay_seconds: 1.5
+  timeout_seconds: 30
+  max_bytes: 200000000            # VPBank annual report 2025 is over 60 MB
+  workers: 6
+  min_text_chars: 300
+  # Read only through search results, never opened: these sites forbid automated access or need a login.
+  search_only_hosts: [linkedin.com, facebook.com, tiktok.com, instagram.com, x.com, twitter.com, threads.net, zalo.me, youtube.com]
+  # Confidential to the project: never opened and never kept, not even as a search snippet.
+  excluded_hosts: [fiingroup.vn, fiinratings.vn, fiinratings.com, fiingate.vn, fiintrade.vn, fiinpro.com, fiinx.vn]
+  excluded_extensions: [.xlsx, .xls, .xlsm, .csv, .zip, .rar, .exe, .apk, .jpg, .jpeg, .png, .gif, .webp, .mp4]
+
+# LinkedIn company pages, read through the search index only. Pages of people (/in/...) are always dropped.
+linkedin:
+  fe: {slug: fe-credit}
+  # Do not add a date window here: on 16/12/2026 a 30-day window returned nothing, the index holds old snapshots.
+  asks:
+    - 'site:linkedin.com/feed/update/ "{name}" 2026'
+    - 'site:linkedin.com/posts/{slug} "{name}" hợp tác, công nghệ, giải thưởng, kết quả kinh doanh'
+    - 'site:linkedin.com/company/{slug} OR site:linkedin.com/feed/update/ "{name}" bài đăng mới nhất, tuyển dụng, sự kiện'

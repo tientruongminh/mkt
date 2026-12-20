@@ -1,0 +1,18 @@
+# Source registry seed (draft), taken from the prototype's evidence library.
+# source_type / reliability_tier / access policy: to be reviewed (RESEARCH TODO in intake/source_registry.py).
+
+sources:
+  - {domain: vpbank.com.vn,      publisher: VPBank,            source_type: annual_report,   access: free}
+  - {domain: cdn.hdbank.com.vn,  publisher: HDBank,            source_type: annual_report,   access: free}
+  - {domain: hdbank.com.vn,      publisher: HDBank,            source_type: annual_report,   access: free}
+  - {domain: mcredit.com.vn,     publisher: Mcredit,           source_type: audited_fs,      access: free}
+  - {domain: cms.fiinratings.vn, publisher: FiinRatings,       source_type: rating_report,   access: free}
+  - {domain: visrating.com,      publisher: VIS Rating,        source_type: rating_report,   access: free}
+  - {domain: bsc.com.vn,         publisher: BSC Research,      source_type: broker_research, access: free}
+  - {domain: fiingroup.vn,       publisher: FiinGroup,         source_type: industry_report, access: paid_demo}
+  - {domain: cafef.vn,           publisher: CafeF,             source_type: news,            access: free}
+  - {domain: cafef1.mediacdn.vn, publisher: CafeF (file mirror), source_type: mirror,        access: free}
+  - {domain: vietnambiz.vn,      publisher: Vietnambiz,        source_type: news,            access: free}
+  - {domain: webcdn.mbbank.com.vn, publisher: MB,              source_type: annual_report,  access: free}
+  - {domain: homecredit.vn,       publisher: Home Credit Vietnam, source_type: website,      access: free}
+  - {domain: tmr.vn,              publisher: Thiên Minh Rating, source_type: rating_report,  access: free}

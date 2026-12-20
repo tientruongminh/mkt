@@ -1,0 +1,124 @@
+# Global settings. No secrets here: credentials come from environment variables.
+# Deployment: this folder runs under cron on the server and writes to Hadoop.
+# The UI is a separate project that reads the tables this pipeline writes.
+
+project:
+  name: Market Intelligence
+  owner_company: hc               # Home Credit Vietnam = benchmark
+  period_from: FY2023             # collect and show from FY2023 onwards
+
+storage:
+  backend: local                  # local pilot | memory for dry-run | hadoop for future deployment
+  directory: var/pilot            # relative to the project root unless absolute
+  hdfs:                           # original files: write-once, named by sha256
+    namenode_env: MI_HDFS_NAMENODE
+    originals_path: /data/market_intel/originals
+  hive:                           # tables the UI reads (Hive or Impala)
+    host_env: MI_HIVE_HOST
+    database: market_intel
+    table_prefix: mi_
+
+runtime:
+  lock_max_age_hours: 12          # a lock older than this is treated as left by a crashed run
+  llm_workers: 4
+  extraction_workers: 0           # processes for PDF table detection; 0 = one per CPU core
+
+llm:
+  provider: openai                # OpenAI-compatible Chat Completions
+  base_url: https://tienkiep.com/v1
+  allow_http: false
+  model: gpt-6-luna               # OPENAI_MODEL can override the gateway model ID.
+  api_key_env: OPENAI_API_KEY
+  monthly_budget_usd: TBD
+  allow_internal_data: false      # internal Home Credit data is never sent to the LLM
+
+mapping:
+  max_chunks_per_document: 40     # cap on AI calls per document; passages with most figures go first
+  fallback_chunks: 10             # when no passage names company + indicator, send up to 10 numeric passages
+
+validation:
+  parent_dominance_ratio: 5      # parent bank named >= 5x its finance arm -> HOLD parent_bank_document
+
+display:
+  show_derived_values: false      # decision: show disclosed values only (prototype 'derived' items pending review)
+
+collector:
+  history:
+    enabled: true
+    recheck_hours: 168
+    retry_hours: 6
+    max_rechecks: 3
+    permanent_recheck_days: 365    # HTTP 404/410: not retried (timeouts, 429, 5xx retry after retry_hours or Retry-After)
+  # Fixed news pages read on every run (no web search needed): each company's topic page on CafeF and
+  # VietnamBiz, plus two industry pages. Only article links whose title names the company are kept.
+  monitor_pages:
+    - {url: 'https://cafef.vn/home-credit-viet-nam.html', company_id: hc, include_pattern: '^https://cafef\.vn/[a-z0-9-]+-\d{15,}\.chn$', title_pattern: 'home[ -]?credit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://vietnambiz.vn/home-credit-viet-nam.html', company_id: hc, include_pattern: '^https://vietnambiz\.vn/[a-z0-9-]+-\d{12,}\.htm$', title_pattern: 'home[ -]?credit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://cafef.vn/fe-credit.html', company_id: fe, include_pattern: '^https://cafef\.vn/[a-z0-9-]+-\d{15,}\.chn$', title_pattern: 'fe[ -]?credit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://vietnambiz.vn/fe-credit.html', company_id: fe, include_pattern: '^https://vietnambiz\.vn/[a-z0-9-]+-\d{12,}\.htm$', title_pattern: 'fe[ -]?credit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://cafef.vn/hd-saison.html', company_id: hds, include_pattern: '^https://cafef\.vn/[a-z0-9-]+-\d{15,}\.chn$', title_pattern: 'hd[ -]?saison', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://vietnambiz.vn/hd-saison.html', company_id: hds, include_pattern: '^https://vietnambiz\.vn/[a-z0-9-]+-\d{12,}\.htm$', title_pattern: 'hd[ -]?saison', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://cafef.vn/mcredit.html', company_id: mc, include_pattern: '^https://cafef\.vn/[a-z0-9-]+-\d{15,}\.chn$', title_pattern: 'mcredit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://vietnambiz.vn/mcredit.html', company_id: mc, include_pattern: '^https://vietnambiz\.vn/[a-z0-9-]+-\d{12,}\.htm$', title_pattern: 'mcredit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://cafef.vn/cong-ty-tai-chinh.html', company_id: other, title_pattern: 'cong ty tai chinh|tai chinh tieu dung|cho vay tieu dung|vay tieu dung|tra gop|no xau|finance|credit', include_pattern: '^https://cafef\.vn/[a-z0-9-]+-\d{15,}\.chn$', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://vietnambiz.vn/tai-chinh-tieu-dung.html', company_id: other, title_pattern: 'cong ty tai chinh|tai chinh tieu dung|cho vay tieu dung|vay tieu dung|tra gop|no xau|finance|credit', include_pattern: '^https://vietnambiz\.vn/[a-z0-9-]+-\d{12,}\.htm$', search_kind: news, recheck_hours: 0, max_links: 10}
+    # Company newsrooms (checked 13/12/2026). Not listed: FE CREDIT (403 to automated clients) and Mcredit
+    # (robots.txt answers 403, so permission cannot be confirmed).
+    # title_pattern drops promotions, maintenance notices and policy pages that share the article URL shape.
+    - {url: 'https://www.homecredit.vn/tin-tuc', company_id: hc, include_pattern: '^https://www\.homecredit\.vn/tin-tuc/[a-z0-9-]+$', title_pattern: '^(?!.*(sale|khuyen mai|uu dai|bao tri|qua tang|trung thuong|tra gop 0|san deal|lich nghi))', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://www.hdsaison.com.vn/vn/tin-tuc', company_id: hds, link_selector: '#ext_news a[href]', include_pattern: '^https://www\.hdsaison\.com\.vn/vn/[a-z0-9]+(-[a-z0-9]+){4,}\.html$', title_pattern: '^(?!.*(du lieu ca nhan|lien he|kenh truyen thong|nhung dieu can biet|khuyen mai|uu dai))', search_kind: news, recheck_hours: 0, max_links: 10}
+    # tctd.vn ("Tài chính - Tín dụng") topic pages per company; the sidebar lists unrelated stories, so the title must name the company.
+    - {url: 'https://tctd.vn/tag/home-credit.html', company_id: hc, include_pattern: '^https://tctd\.vn/[a-z0-9-]+-a\d+\.html$', title_pattern: 'home[ -]?credit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://tctd.vn/tag/fe-credit.html', company_id: fe, include_pattern: '^https://tctd\.vn/[a-z0-9-]+-a\d+\.html$', title_pattern: 'fe[ -]?credit', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://tctd.vn/tag/hd-saison.html', company_id: hds, include_pattern: '^https://tctd\.vn/[a-z0-9-]+-a\d+\.html$', title_pattern: 'hd[ -]?saison', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://tctd.vn/tag/mcredit.html', company_id: mc, include_pattern: '^https://tctd\.vn/[a-z0-9-]+-a\d+\.html$', title_pattern: 'mcredit|mb shinsei', search_kind: news, recheck_hours: 0, max_links: 10}
+    # State Bank of Vietnam news and press releases: only items about finance companies / consumer lending / new rules.
+    - {url: 'https://sbv.gov.vn/vi/tin-tuc-su-kien', company_id: other, include_pattern: '^https://sbv\.gov\.vn/vi/(w/)?[^/]*(-[^/-]+){6,}$', title_pattern: '^(?!.*ty le no xau trong tong).*(cong ty tai chinh|tai chinh tieu dung|cho vay tieu dung|tin dung tieu dung|no xau|thanh tra|xu phat|phi ngan hang)', search_kind: news, recheck_hours: 0, max_links: 10}
+    - {url: 'https://sbv.gov.vn/vi/thong-cao-bao-chi', company_id: other, include_pattern: '^https://sbv\.gov\.vn/vi/(w/)?[^/]*(-[^/-]+){6,}$', title_pattern: '^(?!.*ty le no xau trong tong).*(cong ty tai chinh|tai chinh tieu dung|cho vay tieu dung|tin dung tieu dung|no xau|thanh tra|xu phat|phi ngan hang)', search_kind: news, recheck_hours: 0, max_links: 10}
+  # Default search per run: 1 report query + 1 dated Vietnamese news query per company, plus 2 market-wide
+  # news queries. News queries ask only for articles from {since} = news_lookback_days ago until today.
+  run_interval_days: 3             # how often the scheduled run happens
+  news_lookback_days: 6            # 2 x run_interval_days, so a late or skipped run leaves no gap
+  # Set search_queries to a list to replace the default search (placeholders: {since}, {today}).
+  # Publication date of each link: from the page's own metadata, else a date in the URL. No AI.
+  # News links get their date first; PDFs get one from page 1-2 text, then metadata, then Last-Modified.
+  published_dates: {enabled: true, fetch_limit: 120, timeout_seconds: 8, pdf_backfill_limit: 20}
+  # Each run's --limit is split between streams by these shares (largest remainder, total = limit);
+  # an empty stream gives its slots to the others. limit 2 -> 1 news + 1 report; limit 4 -> 2/1/1.
+  slots: {news: 0.5, report: 0.35, gap: 0.15}
+  undated_penalty: -2              # news without a publication date (news older than news_lookback_days are skipped)
+  backlog_days: {news: 7, report: 90}   # unpicked links stay candidates this long
+  trusted_news_hosts: [cafef.vn, vnexpress.net, vietnambiz.vn, thoibaonganhang.vn, tuoitre.vn, thanhnien.vn,
+                       vneconomy.vn, baodautu.vn, vietstock.vn, tinnhanhchungkhoan.vn, nhandan.vn, sbv.gov.vn,
+                       vietnamnet.vn, dantri.com.vn, laodong.vn, znews.vn,
+                       homecredit.vn, hdsaison.com.vn, mcredit.com.vn]
+  news_event_terms: [lợi nhuận, nợ xấu, giải ngân, ra mắt, hợp tác, ký kết, bổ nhiệm, tổng giám đốc, tăng vốn,
+                     vốn điều lệ, trái phiếu, xếp hạng, thanh tra, xử phạt, sáp nhập, thoái vốn, chuyển nhượng,
+                     mua lại, thông tư, quy định, profit, launch, partnership, appoint, merger, acquisition,
+                     rating, bond, fine]
+  search_cache_hours: 6            # reuse a web search made in the last 6 hours (0 = always search)
+  max_documents: 12
+  web_search: true
+  entry_pages:
+    - {url: 'https://www.homecredit.vn/sustainability/home-credit-viet-nam-cong-bo-bao-cao-phat-trien-ben-vung-2025', company_id: hc, report_type: sustainability_report, period: FY2025}
+    - {url: 'https://www.vpbank.com.vn/en/quan-he-nha-dau-tu/bao-cao-thuong-nien', company_id: fe, report_type: annual_report}
+    - {url: 'https://hdbank.com.vn/vi/investor/editor/bao-cao-thuong-nien/ban-tin-nha-dau-tu', company_id: hds, report_type: annual_report}
+    - {url: 'https://visrating.com/rating-results/report/20250612-rating-announcement-mcredit-en-pdf.55.html', company_id: mc, report_type: rating_report, period: FY2024}
+    - {url: 'https://visrating.com/rating-results/report/rating-announcement-mcredit-11062026.153.html', company_id: mc, report_type: rating_report}
+    - {url: 'https://www.tmr.vn/bao-cao/bao-cao-xep-hang-tin-nhiem-to-chuc-phat-hanh-cong-ty-tai-chinh-tin-dung-tieu-dung-tnhh-mb-shinsei/', company_id: mc, report_type: rating_report, period: FY2025}
+    - {url: 'https://www.homecredit.vn/sustainability/home-credit-viet-nam-cong-bo-bao-cao-phat-trien-ben-vung-nam-2024', company_id: hc, report_type: sustainability_report, period: FY2024}
+
+coverage:
+  periods: [FY2023, FY2024, FY2025]
+  # Pilot report inventory. Due dates can be added once disclosure deadlines are agreed.
+  expected_reports:
+    - {company_id: fe, report_type: annual_report, period: FY2023, required_sources: [vpbank.com.vn]}
+    - {company_id: fe, report_type: annual_report, period: FY2024, required_sources: [vpbank.com.vn]}
+    - {company_id: fe, report_type: annual_report, period: FY2025, required_sources: [vpbank.com.vn]}
+    - {company_id: hds, report_type: annual_report, period: FY2023, required_sources: [cdn.hdbank.com.vn]}
+    - {company_id: hds, report_type: annual_report, period: FY2024, required_sources: [cdn.hdbank.com.vn]}
+    - {company_id: hds, report_type: annual_report, period: FY2025, required_sources: [cdn.hdbank.com.vn]}
+    - {company_id: mc, report_type: annual_report, period: FY2024, required_sources: [webcdn.mbbank.com.vn]}
+    - {company_id: mc, report_type: annual_report, period: FY2025, required_sources: [webcdn.mbbank.com.vn]}
+    - {company_id: hc, report_type: company_disclosure, period: FY2023, required_sources: [homecredit.vn]}
+    - {company_id: hc, report_type: company_disclosure, period: FY2024, required_sources: [homecredit.vn]}

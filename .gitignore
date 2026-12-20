@@ -1,0 +1,17 @@
+# Secrets: never commit
+private/
+.env
+*.xlsx
+*.xls
+
+# Run data and build output (state, runs, uploads, static site, notebook exports)
+var/
+
+# Eval golden-set originals (public PDFs, ~300 MB) and eval run outputs
+eval/golden/docs/
+eval/results/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/

@@ -1,0 +1,14 @@
+# GitLab Pages: publishes the static Market UI from site/ (built locally with `python make_site.py`).
+# No pipeline run and no API key here: the job only copies files.
+# No `image:` on purpose: internal runners sit in different zones with different registries
+# (Docker Hub is blocked), so the job uses each runner's default image. It only needs sh, cp and rm.
+pages:
+  stage: deploy
+  script:
+    - test -f site/data/latest.json || (echo "site/ missing - run python make_site.py and commit site/" && exit 1)
+    - rm -rf public && cp -r site public && rm -f public/.mi-static-site
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,82 @@
+{
+  "insights": [
+    {
+      "chunk_id": "doc-47765e9ccf091b3f4216a68f-011d9f0e2fac230ef973d3302f57aa473d0bb717012efb5ac4d1a0f06eba05d3:p0:8",
+      "company_id": "hds",
+      "company_name": "HD SAISON",
+      "headline": "Thanh tra NHNN nêu tồn tại trong thu nợ, thu lãi và hợp đồng tín dụng",
+      "indicator_id": null,
+      "indicator_label": "Thanh tra và tồn tại trong hoạt động tín dụng",
+      "lender_evidence": "HD SAISON",
+      "period": null,
+      "period_evidence": null,
+      "quote": "Đáng chú ý, kết quả thanh tra phát hiện một số tồn tại liên quan đến thu nợ khoản vay bị quá hạn trả nợ, thu lãi nợ quá hạn, lãi chậm trả và lập hợp đồng cấp tín dụng .",
+      "summary": "Kết luận thanh tra chỉ ra một số vấn đề liên quan đến thu nợ khoản vay quá hạn, thu lãi nợ quá hạn và lãi chậm trả, cũng như lập hợp đồng cấp tín dụng. Đây là các nội dung gắn trực tiếp với hoạt động cho vay tiêu dùng và nghĩa vụ trả nợ của khách hàng."
+    },
+    {
+      "chunk_id": "doc-47765e9ccf091b3f4216a68f-011d9f0e2fac230ef973d3302f57aa473d0bb717012efb5ac4d1a0f06eba05d3:p0:12",
+      "company_id": "hds",
+      "company_name": "HD SAISON",
+      "headline": "HD SAISON phải thực hiện 8 kiến nghị và báo cáo định kỳ",
+      "indicator_id": null,
+      "indicator_label": "Yêu cầu khắc phục sau thanh tra",
+      "lender_evidence": "HD SAISON",
+      "period": null,
+      "period_evidence": null,
+      "quote": "Đồng thời, cơ quan thanh tra yêu cầu doanh nghiệp thực hiện 8 kiến nghị nhằm bảo đảm hoạt động an toàn, hiệu quả, tuân thủ quy định pháp luật và quy định nội bộ, đồng thời phòng ngừa rủi ro.",
+      "summary": "Thanh tra NHNN yêu cầu HD SAISON thực hiện 8 kiến nghị nhằm bảo đảm hoạt động an toàn, hiệu quả và tuân thủ quy định, đồng thời phòng ngừa rủi ro. Công ty phải báo cáo kết quả thực hiện hằng quý."
+    },
+    {
+      "chunk_id": "doc-47765e9ccf091b3f4216a68f-011d9f0e2fac230ef973d3302f57aa473d0bb717012efb5ac4d1a0f06eba05d3:p0:13",
+      "company_id": "hds",
+      "company_name": "HD SAISON",
+      "headline": "HD SAISON phải báo cáo kết quả khắc phục mỗi quý",
+      "indicator_id": null,
+      "indicator_label": "Tần suất báo cáo kiến nghị thanh tra",
+      "lender_evidence": "HD SAISON",
+      "period": null,
+      "period_evidence": null,
+      "quote": "HD SAISON phải định kỳ hằng quý, vào ngày 10 của tháng đầu quý, báo cáo kết quả thực hiện các kiến nghị về Thanh tra NHNN.",
+      "summary": "HD SAISON được yêu cầu gửi Thanh tra NHNN báo cáo định kỳ về tiến độ thực hiện các kiến nghị, tạo nghĩa vụ giám sát tiếp diễn sau kết luận thanh tra."
+    },
+    {
+      "chunk_id": "doc-47765e9ccf091b3f4216a68f-011d9f0e2fac230ef973d3302f57aa473d0bb717012efb5ac4d1a0f06eba05d3:p0:16",
+      "company_id": "hds",
+      "company_name": "HD SAISON",
+      "headline": "HD SAISON có gần 29.000 điểm giới thiệu dịch vụ tại 34 tỉnh, thành",
+      "indicator_id": null,
+      "indicator_label": "Mạng lưới điểm giới thiệu dịch vụ",
+      "lender_evidence": "HD SAISON",
+      "period": "31/7/2026",
+      "period_evidence": "đến ngày 31/7/2026",
+      "quote": "Theo thông báo, đến ngày 31/7/2026, HD SAISON có trụ sở chính, một chi nhánh tại Hà Nội và 28.998 điểm giới thiệu dịch vụ đang hoạt động tại 34 tỉnh, thành phố.",
+      "summary": "Theo thông báo, mạng lưới hoạt động của HD SAISON gồm một trụ sở chính, một chi nhánh tại Hà Nội và 28.998 điểm giới thiệu dịch vụ trên 34 tỉnh, thành phố."
+    },
+    {
+      "chunk_id": "doc-47765e9ccf091b3f4216a68f-011d9f0e2fac230ef973d3302f57aa473d0bb717012efb5ac4d1a0f06eba05d3:p0:21",
+      "company_id": "hds",
+      "company_name": "HD SAISON",
+      "headline": "Thanh tra ghi nhận HD SAISON có lãi và đáp ứng tỷ lệ an toàn vốn",
+      "indicator_id": null,
+      "indicator_label": "Ghi nhận về hoạt động kinh doanh, an toàn vốn và thu hồi nợ",
+      "lender_evidence": "HD SAISON",
+      "period": null,
+      "period_evidence": null,
+      "quote": "Doanh nghiệp hoạt động có lãi, bảo đảm vốn điều lệ và tỷ lệ an toàn vốn theo quy định . Công tác xử lý nợ xấu cũng đã ghi nhận kết quả thu hồi một phần các khoản nợ được kiểm tra.",
+      "summary": "Bên cạnh các hạn chế, cơ quan thanh tra ghi nhận HD SAISON hoạt động có lãi, bảo đảm vốn điều lệ và tỷ lệ an toàn vốn theo quy định; công ty cũng đã thu hồi một phần các khoản nợ được kiểm tra."
+    },
+    {
+      "chunk_id": "doc-47765e9ccf091b3f4216a68f-011d9f0e2fac230ef973d3302f57aa473d0bb717012efb5ac4d1a0f06eba05d3:p0:22",
+      "company_id": "hds",
+      "company_name": "HD SAISON",
+      "headline": "NHNN chấp thuận HD SAISON chuyển sang mô hình công ty cổ phần",
+      "indicator_id": null,
+      "indicator_label": "Chuyển đổi mô hình pháp nhân",
+      "lender_evidence": "HD SAISON",
+      "period": "5/11/2026",
+      "period_evidence": "ngày 5/11/2026",
+      "quote": "Đáng chú ý, ngày 5/11/2026, NHNN đã cấp giấy phép chấp thuận HD SAISON chuyển đổi từ mô hình công ty tài chính TNHH sang công ty tài chính tín dụng tiêu dùng cổ phần .",
+      "summary": "NHNN cấp phép cho HD SAISON chuyển từ công ty tài chính TNHH sang công ty tài chính tín dụng tiêu dùng cổ phần. Giấy phép cũ sẽ hết hiệu lực khi công ty theo mô hình cổ phần khai trương hoạt động."
+    }
+  ]
+}
