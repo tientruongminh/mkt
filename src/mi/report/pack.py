@@ -222,17 +222,25 @@ def build_pack(batch: dict[str, Any], period: Period, *, history: dict[str, Any]
     origins = _origins(dashboard, history)
     sources: list[dict[str, Any]] = []
     by_key: dict[str, int] = {}
+    by_url: dict[str, int] = {}
 
-    def number_for(key: str, url: str | None, title: str | None, publisher: str | None, day: date | None) -> int:
+    def number_for(key: str, url: str | None, title: str | None, publisher: str | None, day: date | None,
+                   read: bool = True) -> int:
         key = key or url or title or ""
+        if key not in by_key and url and url in by_url:     # a collected link to a document already read
+            by_key[key] = by_url[url]
         if key in by_key:
+            if read:
+                sources[by_key[key] - 1]["read"] = "Có"
             return by_key[key]
         n = len(sources) + 1
         by_key[key] = n
+        if url:
+            by_url.setdefault(url, n)
         sources.append({"n": n, "title": _clean(title, 200) or (_host(url or "") or "Tài liệu nguồn"),
                         "url": url if (url or "").startswith("https://") else None,
                         "publisher": publisher or _host(url or ""), "date": day.strftime("%d/%m/%Y") if day else "",
-                        "read": "Có", "use": ""})
+                        "read": "Có" if read else "Chỉ tiêu đề", "use": ""})
         return n
 
     def source_of(item_source: dict[str, Any]) -> tuple[int, date | None, date | None]:
@@ -289,7 +297,8 @@ def build_pack(batch: dict[str, Any], period: Period, *, history: dict[str, Any]
         day = published or seen
         if day and day < lookback:
             continue
-        n = number_for(item.get("url") or item.get("title"), item.get("url"), item.get("title"), item.get("publisher"), published)
+        n = number_for(item.get("url") or item.get("title"), item.get("url"), item.get("title"), item.get("publisher"), published,
+                       read=False)      # collected links: only the headline was kept
         publisher = item.get("publisher") or _host(item.get("url") or "")
         news.append({"title": press_title(item.get("title"), publisher, brand_names) or publisher, "publisher": publisher,
                      "date": day.strftime("%d/%m/%Y") if day else "", "day": day, "company_ids": item.get("company_ids") or [],

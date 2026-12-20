@@ -339,6 +339,18 @@
       if (!label.length) label = [x.e.tag];
       return label.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
     }
+    // Every row opens the same way: the original article, then the analysis or why there is none.
+    function detail(e, analysed) {
+      var src = e.count != null ? (R.sources || []).filter(function (s) { return s.n === e.n; })[0] : null;
+      var original = !src ? '' : src.url
+        ? '<a href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">Đọc bài gốc' + (src.publisher ? ' trên ' + esc(src.publisher) : '') + ' ↗</a>'
+        : '<span class="muted">Nguồn này không được đưa đường dẫn lên trang (nguồn trả phí hoặc nội bộ).</span>';
+      var more = (e.count || 1) > 1 ? '<span>Cùng sự kiện, ' + (e.count - 1) + ' bài đăng lại ở: ' + esc(e.publishers) + '.</span>' : '';
+      var why = analysed
+        ? '<a href="cau-chuyen.html' + q + '&s=' + e.story + '" style="font-weight:600">Đọc phân tích trong báo cáo →</a>'
+        : '<span>Báo cáo kỳ này không phân tích tin này' + (src && src.read === 'Có' ? ': hệ thống đã đọc nội dung, nhưng tin không được chọn vào câu chuyện nào của số này.' : ': hệ thống mới lưu tiêu đề, chưa đọc nội dung bài.') + '</span>';
+      return '<details class="evmore"><summary>Chi tiết</summary><div class="stack small" style="gap:6px;padding-top:6px">' + original + more + why + '</div></details>';
+    }
     function draw() {
       var list = events.filter(function (x) { return coOk(x, state.co) && topicOk(x, state.topic) && wordsOk(x); });
       $('#f-co').innerHTML = '<span class="flabel">Công ty</span>' + chips(companies, 'co', function (id) {
@@ -350,11 +362,13 @@
       var filtered = state.co !== 'all' || state.topic !== 'all' || state.words;
       $('#count').innerHTML = filtered ? '<b class="num">' + list.length + '</b>/' + events.length + ' tin khớp bộ lọc · <button type="button" class="linkbtn" id="clear">Bỏ lọc</button>' : '';
       $('#events').innerHTML = list.length ? list.map(function (x) {
-        var e = x.e;
-        var link = e.story != null ? '<a href="cau-chuyen.html' + q + '&s=' + e.story + '" class="small" style="font-weight:600;text-decoration:none;white-space:nowrap;min-height:44px;display:flex;align-items:center">Phân tích trong báo cáo →</a>' : '';
+        var e = x.e, count = e.count != null ? e.count : e.n;
+        var analysed = e.story != null;
         return '<article class="card ev"><div class="num" style="display:flex;flex-direction:column"><b style="font-size:16px">' + esc(e.date) + '</b><span class="muted" style="font-size:12px">' + esc(e.ago) + '</span></div>' +
-          '<div class="stack" style="gap:6px;min-width:0"><div class="pills" style="gap:8px">' + names(x) + '<span class="small muted">' + esc(e.topic) + '</span></div><h3>' + esc(e.title) + '</h3><span class="small" style="color:var(--ink-3)">' + esc(e.publishers) + '</span></div>' +
-          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="small num" style="font-weight:600;white-space:nowrap">' + e.n + ' nguồn</span>' + link + '</div></article>';
+          '<div class="stack" style="gap:6px;min-width:0"><div class="pills" style="gap:8px">' + names(x) + '<span class="small muted">' + esc(e.topic) + '</span>' +
+          (analysed ? '<span class="chip done">Có phân tích</span>' : '') + '</div><h3>' + esc(e.title) + '</h3><span class="small" style="color:var(--ink-3)">' + esc(e.publishers) + '</span>' +
+          detail(e, analysed) + '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="small num" style="font-weight:600;white-space:nowrap">' + count + ' bài</span></div></article>';
       }).join('') : '<div class="card empty">Không có tin nào khớp. Thử bỏ bớt bộ lọc.</div>';
       document.querySelectorAll('[data-co]').forEach(function (b) { b.addEventListener('click', function () { state.co = b.dataset.co; draw(); }); });
       document.querySelectorAll('[data-topic]').forEach(function (b) { b.addEventListener('click', function () { state.topic = b.dataset.topic; draw(); }); });

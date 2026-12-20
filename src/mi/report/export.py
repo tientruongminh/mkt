@@ -99,10 +99,15 @@ def compose(pack: Pack, written: dict[str, Any], quiz: list[dict[str, Any]], car
         landscape["headline"] = written["landscape_headline"]
     landscape["groups"] = written.get("groups") or []
     news = build.news_block(pack, published)
+    # A story that cites the event's source analyses it, even when the editor's news_story list missed it.
+    cited: dict[int, int] = {}
+    for index, story in enumerate(written.get("stories") or []):
+        for text in story.get("what") or []:
+            for n in refs_in(text):
+                cited.setdefault(n, index)
     for event in news["events"]:
         story = (written.get("news_story") or {}).get(event["n"])
-        if story is not None:
-            event["story"] = story
+        event["story"] = story if story is not None else cited.get(event["n"])
     edition = EDITION[period.kind]
     report = {
         "id": period.id, "kind": period.kind, "number": number,

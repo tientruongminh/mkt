@@ -175,6 +175,7 @@ def news_block(pack: Pack, published: date) -> dict[str, Any]:
                        "topic": item["topic"], "date": item["day"].strftime("%d/%m") if item["day"] else "",
                        "ago": ("hôm nay" if days == 0 else f"{days} ngày trước") if days is not None and days >= 0 else "",
                        "title": item["title"], "publishers": item["publisher"], "n": item["n"], "story": None,
+                       "count": 1 + item["more"],    # articles on this event; "n" is the source number
                        # News page filters: every company named (core or not) and the topic
                        "cos": list(dict.fromkeys(item["company_ids"])), "topic_id": item["topic"]})    # keyed by label: two ids can share one label
     used = {event["group"] for event in events}
