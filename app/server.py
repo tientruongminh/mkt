@@ -30,14 +30,17 @@ REPORTS = DATA / 'reports'                        # web-v2 reports written by `p
 MAX_UPLOAD = 64 * 1024 * 1024
 # GitLab Pages repository: every successful run is pushed there (MI_PUBLISH_PAGES=0 turns it off).
 PAGES_REPO = Path(os.environ.get('MI_PAGES_REPO') or ROOT / 'var' / 'pages')
-DOCUMENTS_PER_RUN = 2
+# Documents read per run: collector.max_documents in config/settings.yaml; MI_DOCUMENTS_PER_RUN overrides it.
+DOCUMENTS_PER_RUN = os.environ.get('MI_DOCUMENTS_PER_RUN', '')
 ASSETS = {'live.html', 'live.js',
           'market-intelligence.html', 'market-intelligence.js', 'market-demo-config.js'}
 RUN_FILE = re.compile(r'/runs/([a-f0-9]{32})/(latest\.json|review\.json|source_history\.json|batch\.json|evidence/[a-f0-9]{64}\.(?:pdf|txt))')
 RUN_LOG = re.compile(r'/runs/([a-f0-9]{32})/run\.log')
 LOGO_FILE = re.compile(r'logos/[a-z0-9]+\.(?:svg|png|jpg)')   # company badges shown in the bulletin
 V2_PAGE = re.compile(r'[a-z0-9-]+\.html|assets/[a-z0-9-]+\.(?:js|css|svg|png|woff2)')
-V2_REPORT = re.compile(r'reports/(?:index\.json|(?:\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?)/(?:report\.json|[\w.-]+\.pdf))')
+REPORT_ID = r'(?:\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?|nen-\d{4}-\d{2})'   # period ids, plus hand-written baselines
+V2_REPORT = re.compile(r'reports/(?:index\.json|' + REPORT_ID + r'/(?:report\.json|[\w.-]+\.pdf))')
+SERVER = {'port': None}                             # set in main(); the report step prints its PDF through it
 LOCK = Lock()
 MAX_LINES = 3000
 RUN = {'status': 'idle', 'lines': deque(maxlen=MAX_LINES)}
@@ -120,7 +123,8 @@ def write_report(run_id, out):
         out('  report      SKIPPED  MI_REPORT=0')
         return 'off'
     command = [sys.executable, '-u', '-m', 'mi.report', '--run-dir', str(DATA / 'runs' / run_id),
-               '--out', str(REPORTS), '--kind', os.environ.get('MI_REPORT_KIND', 'week')]
+               '--out', str(REPORTS), '--kind', os.environ.get('MI_REPORT_KIND', 'week'),
+               '--prior-dir', str(WEB_V2 / 'reports')]           # the baseline report is the first point of comparison
     if os.environ.get('MI_REPORT_AI', '1') == '0':
         command.append('--no-ai')
     env = dict(os.environ, PYTHONIOENCODING='utf-8',
@@ -132,7 +136,66 @@ def write_report(run_id, out):
         if process.wait():
             out('  report      WARN     report writer stopped; the bulletin is unchanged')
             return 'failed'
+    print_report_pdf(out)
     return 'written'
+
+
+def find_chrome():
+    """Chrome or Chromium for printing the report to PDF; None when the machine has neither."""
+    names = [os.environ.get('MI_CHROME'), 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome']
+    for name in filter(None, names):
+        found = shutil.which(name) or (name if Path(name).is_file() else None)
+        if found:
+            return found
+    for path in (r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+                 r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'):
+        if Path(path).is_file():
+            return path
+    return None
+
+
+def print_report_pdf(out):
+    """Print the newest report's full version to PDF and list it in index.json. Best effort: never fails the run."""
+    chrome, port = find_chrome(), SERVER['port']
+    if not chrome or not port:
+        out('  report-pdf  SKIPPED  ' + ('no Chrome/Chromium on this machine' if not chrome else 'server port unknown'))
+        return
+    try:
+        index = json.loads((REPORTS / 'index.json').read_text(encoding='utf-8'))
+        entry = max(index['reports'], key=lambda row: (row.get('published', '')[-4:], row.get('published', '')[3:5],
+                                                         row.get('published', '')[:2], row.get('number', 0)))
+        report_id = entry['id']
+        if not re.fullmatch(REPORT_ID, report_id):
+            raise ValueError('unexpected report id')
+        target = REPORTS / report_id / f"MI-So{entry.get('number', 0)}-{report_id}.pdf"
+        for old in (REPORTS / report_id).glob('*.pdf'):
+            old.unlink()
+        url = f'http://127.0.0.1:{port}/v2/ban-day-du.html?r={report_id}'
+        subprocess.run([chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=8000',
+                        f'--print-to-pdf={target.resolve()}', url], check=True, timeout=180,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not target.is_file():
+            raise RuntimeError('Chrome wrote no file')
+        entry['files'] = [{'label': 'Tải PDF', 'href': f'reports/{report_id}/{target.name}'}]
+        (REPORTS / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
+        out(f'  report-pdf  DONE     {target.name} {target.stat().st_size // 1024} KB')
+    except Exception as error:  # noqa: BLE001 - the PDF is a convenience, the report itself is already written
+        out(f'  report-pdf  WARN     {type(error).__name__}: {error}')
+
+
+def merged_index():
+    """Reports written on this computer first, then the ones shipped with the site (e.g. the baseline) not overridden."""
+    def read(folder):
+        try:
+            return json.loads((folder / 'index.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return {'reports': []}
+    local, shipped = read(REPORTS), read(WEB_V2 / 'reports')
+    ids = {row.get('id') for row in local.get('reports', [])}
+    merged = dict(shipped, **local)
+    merged['schedule'] = dict(shipped.get('schedule') or {}, **(local.get('schedule') or {}))
+    merged['reports'] = local.get('reports', []) + [row for row in shipped.get('reports', []) if row.get('id') not in ids]
+    return merged
 
 
 def save_progress(run_id, progress):
@@ -165,8 +228,8 @@ def run_local(run_id, *, resume=False, upload=None):
             elif resume:
                 command.append('--resume')
             else:
-                # 2 documents per run keeps AI cost close to before; raise it once the budget is agreed.
-                command.extend(['--limit', str(DOCUMENTS_PER_RUN)])
+                if DOCUMENTS_PER_RUN.isdigit():
+                    command.extend(['--limit', DOCUMENTS_PER_RUN])
             with subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
                 for line in process.stdout:
@@ -271,6 +334,9 @@ class DemoHandler(BaseHTTPRequestHandler):
             file = path.removeprefix('/v2/')
             if V2_PAGE.fullmatch(file):
                 self.send_file(WEB_V2 / file)
+                return
+            if file == 'reports/index.json':
+                self.reply(200, merged_index())
                 return
             if V2_REPORT.fullmatch(file):
                 # Reports from runs on this computer first; the sample reports shipped with the site after.
@@ -462,6 +528,7 @@ def main():
         log_path = LOGS / (previous['id'] + '.log')
         with log_path.open(encoding='utf-8') as log:
             RUN.update(previous, lines=deque((line.rstrip() for line in log), maxlen=MAX_LINES))
+    SERVER['port'] = args.port
     with ThreadingHTTPServer(('127.0.0.1', args.port), DemoHandler) as server:
         print(f'Open http://127.0.0.1:{server.server_port}/' + ('v2/' if args.view else 'live.html'), flush=True)
         server.serve_forever()

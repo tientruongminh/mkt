@@ -534,7 +534,7 @@ a.src:hover{background:var(--red-tint)}
 .step-warn{color:var(--orange);font-weight:600}
 @media (prefers-reduced-motion:reduce){.step.running .tick{animation:none}.runbar span{transition:none}}
 
-/* D56 News filters: company and topic rows, keyword search */
+/* D59 News filters: company and topic rows, keyword search */
 .search{width:100%;max-width:640px;min-height:46px;padding:0 16px;border:1.5px solid var(--ctl);border-radius:23px;font-family:inherit;font-size:15px;color:var(--ink);background:#fff}
 .search:focus{outline:2px solid var(--ink-2);outline-offset:2px}
 .filters{align-items:center;gap:8px}
@@ -546,6 +546,41 @@ a.src:hover{background:var(--red-tint)}
 .evmore[open] summary{color:var(--ink)}
 .chip.done{background:#E8F1EA;color:#25603A}
 
-/* D57 Story: situation before the news, then what is new (pyramid / SCQA) */
+/* D60 Story: situation before the news, then what is new (pyramid / SCQA) */
 h3.sub{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 -4px}
 .bl li.ctx{color:var(--ink-3)}
+
+/* D56–D58 taste pass 2: no one-sided stripes, nothing under 12px, calm metadata, two-up action bar on phones */
+.bluf:before{display:none}
+.decide .card{border-left:1px solid var(--line-2)}
+.t .hc{border-left:0}
+.eyebrow{color:var(--ink-3)}
+.src,.dtag,.kb{font-size:12px}
+@media (max-width:600px){
+  .tabbar a{font-size:12px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions>.btn.primary{grid-column:1/-1}
+  .actions>.dtag{grid-column:1/-1;justify-self:start;margin-left:0}
+}
+.nw{white-space:nowrap}
+@media print{*,*:before,*:after{box-shadow:none!important;text-shadow:none!important}}
+
+/* Print block repeated last so the screen polish rules above do not override A4 sizing */
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  body{font-size:10pt;line-height:1.45;padding:0!important}
+  .tabbar,.actions,.toc,.tagtoggle,.skip{display:none!important}
+  main{gap:10pt}
+  .cover{max-width:none;padding-bottom:6pt;border-bottom:2pt solid #DF1E33}
+  .cover h1{font-size:20pt}.lead{font-size:11pt}
+  .fsec{break-before:page;gap:8pt}.fsec#a,.fsec#g,.fsec#j{break-before:auto}
+  .fsec>h2{font-size:15pt}
+  .fstory,.prof,.kpi,.chart,tr,.cal.big{break-inside:avoid}
+  .fstory{padding:8pt 10pt}.fstory h3{font-size:12pt}
+  .kpis{grid-template-columns:repeat(3,1fr);gap:6pt}.kpi{padding:6pt 8pt}.kpi b{font-size:15pt}
+  .t{font-size:8.5pt}.t th,.t td{padding:4pt 6pt}.srclog{font-size:7.5pt;min-width:0}
+  .srclog a{word-break:break-word}
+  .tw{overflow:visible}.t.full-t,.srclog{min-width:0!important}
+  .enter>*{animation:none!important}
+@media print{.cover{border-bottom:0}.fsec#b{break-before:auto}}
+.thesis>div{display:flex;flex-direction:column;gap:3px}

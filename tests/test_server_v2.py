@@ -61,7 +61,9 @@ class ServerV2(unittest.TestCase):
             self.assertEqual(self.get(port, "/v2/index.html")[0], 200)
             self.assertEqual(self.get(port, "/v2/assets/app.js")[0], 200)
             served = json.loads(self.get(port, "/v2/reports/index.json")[1])
-            self.assertEqual(served, index)
+            # Local reports first, then the reports shipped with the site that they do not replace (the baseline).
+            self.assertEqual(served["reports"][:len(index["reports"])], index["reports"])
+            self.assertIn("nen-2026-12", [row["id"] for row in served["reports"]])
             entry = served["reports"][0]["id"]
             self.assertIn("stories", json.loads(self.get(port, f"/v2/reports/{entry}/report.json")[1]))
             progress = json.loads(self.get(port, "/api/progress")[1])

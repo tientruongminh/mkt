@@ -190,7 +190,7 @@ Kết thúc với exit code 0 nếu thành công. Riêng bước push GitLab l�
 
 Thông tin thêm:
 - Log của mỗi lượt nằm ở `var/live/logs/<run_id>.log`. Một lượt thường mất 1,5–5 phút.
-- `DOCUMENTS_PER_RUN = 2` (dòng 31 trong `app/server.py`): mỗi lượt chỉ đọc 2 tài liệu mới để giữ chi phí AI thấp. Tăng con số này khi đã có ngân sách.
+- `collector.max_documents` trong `config/settings.yaml` (hiện là 12): số tài liệu mới mỗi lượt đọc. Chi phí AI tăng gần theo tỉ lệ số tài liệu. Muốn đổi tạm cho một lượt thì đặt biến môi trường `MI_DOCUMENTS_PER_RUN` (ví dụ `MI_DOCUMENTS_PER_RUN=2`).
 - `--resume`: xử lý tiếp hàng đợi còn dở, không tìm kiếm mới.
 
 ### 5.2 Kèm nạp Hadoop (từ notebook có Spark)
@@ -351,7 +351,7 @@ Cuối cùng chia suất theo `slots` (tin 50% / báo cáo 35% / chỗ thiếu d
 | Thêm công ty, sửa alias | `config/entities.yaml` (`role: competitor` để được viết thẻ) |
 | Thêm chỉ tiêu | `config/indicators.yaml`. Đổi `version` sẽ làm mới cache. |
 | Đánh dấu nguồn trả phí hay hạn chế | `config/sources.yaml` (`access`) |
-| Số tài liệu mỗi lượt | `DOCUMENTS_PER_RUN` trong `app/server.py` |
+| Số tài liệu mỗi lượt | `collector.max_documents` trong `config/settings.yaml`; ghi đè tạm bằng `MI_DOCUMENTS_PER_RUN` |
 | Cửa sổ tin, chu kỳ chạy | `news_lookback_days`, `run_interval_days` |
 
 Kiểm tra cấu hình sau khi sửa: `$PY scripts/run_pipeline.py check-config`.

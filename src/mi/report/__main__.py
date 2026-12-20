@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 
 from mi.core.config import CONFIG_DIR, load_settings
-from mi.report import export, quiz, writer
+from mi.report import score, export, quiz, writer
 from mi.report.check import Audit
 from mi.report.pack import build_pack, load_prior, load_run
 from mi.report.periods import KINDS, parse, period_for
@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, help="model answers cache; default: <out>/../report-cache")
     parser.add_argument("--kit", type=Path, default=CONFIG_DIR / "kit.yaml")
     parser.add_argument("--workers", type=int, help="parallel model calls; default: runtime.llm_workers")
+    parser.add_argument("--prior-dir", type=Path, action="append", default=[],
+                        help="more report folders to read earlier reports from (e.g. the baseline shipped with the site)")
     args = parser.parse_args(argv)
 
     started = time.monotonic()
@@ -48,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     period = parse(args.period) if args.period else period_for(args.kind, today)
     log(f"  report      START    period={period.id} kind={period.kind} ai={'off' if args.no_ai else 'on'}")
     batch, history = load_run(args.run_dir)
-    prior = load_prior(args.out, before=period.id)
+    prior = load_prior([args.out] + args.prior_dir, before=period.id)
     pack = build_pack(batch, period, history=history, prior=prior)
     log(f"  report      LINKS    sources={pack.stats['sources']} facts={pack.stats['facts']} "
         f"new_facts={pack.stats['new_facts']} news={pack.stats['news']} prior_reports={len(prior)}")
@@ -69,10 +71,15 @@ def main(argv: list[str] | None = None) -> int:
     index = export.read_index(args.out)
     report = export.compose(pack, written, quiz_items, cards, number=export.issue_number(index, period.id, period.kind),
                             published=today, written_by_model=by_model)
+    report["quality"] = score.score_report(pack, report["stories"], kit)
+    quality = report["quality"]
+    log(f"  report      SCORE    average={quality['average']}/10 pass={'yes' if quality['pass'] else 'no'} "
+        + " ".join(f"{key}={value}" for key, value in quality["criteria"].items()))
     meta = {"period": period.id, "by_model": by_model, "quiz_by_model": quiz_by_model,
             "calls": model.calls if model else 0, "cached": model.cached if model else 0,
             "failed": model.failed if model else 0, "seconds": round(time.monotonic() - started, 1),
-            "stats": {k: v for k, v in pack.stats.items() if k != "quality"}}
+            "stats": {k: v for k, v in pack.stats.items() if k != "quality"},
+            "score": {"average": quality["average"], "pass": quality["pass"]}}
     entry = export.save(args.out, report, audit, meta)
     log(f"  report      DONE     id={period.id} number={entry['number']} stories={entry['counts']['stories']} "
         f"quiz={entry['counts']['quiz']} cards={entry['counts']['cards']} by_model={int(by_model)} "

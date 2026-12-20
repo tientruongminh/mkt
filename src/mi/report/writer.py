@@ -162,7 +162,7 @@ def run_editor(model: Model, pack: Pack, analysts: dict[str, dict[str, Any]], ki
     if not findings:
         return None
     briefs = {key: {"company": row["company"], "trend": row["answer"].get("trend"), "thesis": row["answer"].get("thesis"),
-                    "synthesis": row["answer"].get("synthesis"), "calendar": row["answer"].get("calendar"),
+                    "thesis_check": row["answer"].get("thesis_check"), "synthesis": row["answer"].get("synthesis"), "calendar": row["answer"].get("calendar"),
                     "need_more": row["answer"].get("need_more"), "overview": row["answer"].get("overview"),
                     "groups": row["answer"].get("groups")}
               for key, row in analysts.items()}
@@ -226,6 +226,10 @@ def apply_critic(report: dict[str, Any], critic: dict[str, Any] | None, audit: A
         if isinstance(container[key], dict) and "text" in container[key]:      # a sowhat/strength point
             target, field = container[key], "text"
         if not isinstance(target[field], str):
+            continue
+        if isinstance(key, str) and key in {"due", "owner"} and isinstance(container, dict) and container.get(key):
+            # Owners and dates are proposals, not facts; a critic that "removes" them for lack of evidence is wrong.
+            audit.note(str(issue.get("path")), "critic_ignored", _text(issue.get("problem"), 200))
             continue
         if fix == "":
             deletions.append((container, key))
@@ -428,10 +432,12 @@ def assemble(pack: Pack, analysts: dict[str, dict[str, Any]], editor: dict[str, 
     if _list(editor.get("need_more")):
         need_more = [_text(item, 300) for item in editor["need_more"] if _text(item)]
     theses = [{"company": _text(t.get("company"), 60), "trend": t.get("trend") if t.get("trend") in TRENDS else "● giữ nguyên",
-               "text": _text(t.get("text"), 240)} for t in _list(editor.get("theses")) if isinstance(t, dict) and _text(t.get("text"))]
+               "text": _text(t.get("text"), 240), "check": _text(t.get("check"), 200)}
+              for t in _list(editor.get("theses")) if isinstance(t, dict) and _text(t.get("text"))]
     if not theses:
         theses = [{"company": row["company"], "trend": row["answer"].get("trend") if row["answer"].get("trend") in TRENDS else "● giữ nguyên",
-                   "text": _text(row["answer"].get("thesis"), 240)} for key, row in analysts.items()
+                   "text": _text(row["answer"].get("thesis"), 240), "check": _text(row["answer"].get("thesis_check"), 200)}
+                  for key, row in analysts.items()
                   if key not in {"market", HC} and _text(row["answer"].get("thesis"))]
     groups = [{"name": _text(g.get("name"), 80), "members": _text(g.get("members"), 160), "text": _text(g.get("text"), 300)}
               for g in _list(market.get("groups")) if isinstance(g, dict) and _text(g.get("name"))]

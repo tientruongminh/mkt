@@ -154,6 +154,10 @@ class ReportTests(unittest.TestCase):
         actions = {event["action"] for event in audit["events"]}
         self.assertTrue({"removed_unsupported_number", "removed_uncited", "relabelled_inference", "critic_fixed",
                          "removed_absence", "removed_repeat_of_title"} <= actions)
+        quality = report["quality"]                                                    # rubric self-grade
+        self.assertEqual(quality["stories"][0]["scores"]["moi"], 2)                  # calculation the press did not make
+        self.assertEqual(quality["stories"][0]["scores"]["nen_lam"], 2)              # named owner and date
+        self.assertEqual(quality["stories"][0]["scores"]["chinh_xac"], 2)            # every number found again
         # a second run reuses the cached answers: no new model calls
         again = FakeClient()
         self.run_cli(again)
@@ -164,6 +168,60 @@ class ReportTests(unittest.TestCase):
         report, _ = self.run_cli(FakeClient(), period="2027-W01")
         self.assertEqual(report["number"], 2)
         self.assertTrue(any(item.get("review") for item in report["quiz"]))
+
+    def test_baseline_is_read_as_history_without_its_refs(self):
+        from datetime import date
+        from mi.report.pack import Pack, load_prior
+        from mi.report.periods import parse
+        own, shipped = self.tmp / "own", self.tmp / "shipped"
+        for folder, rid, published in ((own, "2026-W50", "14/12/2026"), (shipped, "nen-2026-12", "21/12/2026"),
+                                       (shipped, "2026-W50", "01/01/2000")):
+            (folder / rid).mkdir(parents=True, exist_ok=True)
+            (folder / rid / "report.json").write_text(json.dumps({"id": rid, "published": published, "headline": rid,
+                "theses": [{"company": "FE CREDIT", "trend": "▼ yếu đi", "text": "FE thiếu 868 tỷ so với kế hoạch [17]"}]},
+                ensure_ascii=False), encoding="utf-8")
+            listed = json.loads((folder / "index.json").read_text(encoding="utf-8"))["reports"] if (folder / "index.json").is_file() else []
+            (folder / "index.json").write_text(json.dumps({"reports": listed + [{"id": rid}]}), encoding="utf-8")
+        prior = load_prior([own, shipped], before="2026-W51")
+        self.assertEqual([row["id"] for row in prior], ["nen-2026-12", "2026-W50"])   # newest first, own copy wins
+        self.assertEqual(prior[1]["published"], "14/12/2026")
+        pack = Pack(period=parse("2026-W51"), companies=[], sources=[], facts=[], series={}, news=[], prior=prior)
+        lines = pack.prior_lines()
+        self.assertIn("868 tỷ", lines)
+        self.assertNotIn("[17]", lines)                                              # old source numbers removed
+
+    def test_rubric_flags_fluff_old_news_and_unverified_numbers(self):
+        from mi.report.pack import Pack
+        from mi.report.periods import parse
+        from mi.report.score import score_report
+        pack = Pack(period=parse("2026-W51"), companies=[], facts=[], series={}, news=[],
+                    sources=[{"n": 1, "title": "HC vào top 100 doanh nghiệp bền vững", "date": "01/03/2026", "read": "",
+                              "use": "", "text": "Top 100"},
+                             {"n": 2, "title": "FE lãi 611 tỷ năm 2025", "date": "20/01/2026", "text": "lãi 611 tỷ"}])
+        pack.source_text = lambda numbers: " ".join(s.get("text", "") for s in pack.sources if s["n"] in numbers)
+        kit = {"owners": ["Kinh doanh"]}
+        fluff = {"title": "Home Credit vào top 100 doanh nghiệp bền vững", "status": "Mới", "what": ["Top 100 [1]"],
+                 "sowhat": [], "todo": [], "stat": ""}
+        old = {"title": "FE lãi 611 tỷ", "status": "Mới", "what": ["FE lãi 611 tỷ năm 2025 [2]", "FE lãi 700 tỷ [2]"],
+               "sowhat": [{"text": "Cần theo dõi", "inference": True}],
+               "todo": [{"owner": "Kinh doanh", "task": "So sánh biên lợi nhuận với Home Credit", "due": "31/01/2027"}], "stat": "611 tỷ"}
+        quality = score_report(pack, [fluff, old], kit)
+        first, second = quality["stories"]
+        self.assertEqual(first["scores"]["chon_loc"], 0)                              # award/ESG piece
+        self.assertEqual(second["scores"]["chon_loc"], 0)                             # "Mới" on old evidence only
+        self.assertEqual(second["scores"]["chinh_xac"], 0)                            # 700 is not in the source
+        self.assertEqual(second["scores"]["vay_thi_sao"], 0)                          # generic "cần theo dõi"
+        self.assertEqual(second["scores"]["nen_lam"], 2)
+        self.assertFalse(quality["pass"])
+
+    def test_critic_cannot_delete_proposed_dates(self):
+        from mi.report.check import Audit
+        from mi.report.writer import apply_critic
+        report = {"stories": [{"todo": [{"owner": "Rủi ro", "task": "Lập bảng nợ xấu theo kỳ", "due": "31/03/2027"}]}]}
+        audit = Audit()
+        apply_critic(report, {"issues": [{"path": "stories[0].todo[0].due", "problem": "Hạn không có căn cứ", "fix": ""}]}, audit)
+        self.assertEqual(report["stories"][0]["todo"][0]["due"], "31/03/2027")
+        self.assertEqual(audit.count("critic_ignored"), 1)
 
 
 if __name__ == "__main__":
