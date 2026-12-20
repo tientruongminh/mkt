@@ -154,8 +154,9 @@
         (read ? '<span class="readmark" style="margin-left:auto">✓ Đã đọc</span>' : '') + '</div>' +
         '<div style="display:flex;gap:8px 20px;align-items:flex-start;flex-wrap:wrap"><h3 style="flex:1 1 420px"><a href="cau-chuyen.html' + q + '&s=' + i + '">' + esc(s.title) + '</a></h3>' +
         '<div class="statbox" style="flex:0 0 auto;text-align:right;max-width:200px"><div class="stat num">' + esc(s.stat) + '</div><div class="small muted" style="line-height:1.35">' + esc(s.stat_label) + '</div></div></div>' +
-        '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">Suy luận</span>' : '') + refs(sw.text) + '</p>' +
-        '<div class="foot"><span>Nên làm: <b style="color:var(--ink-2)">' + esc(s.todo.map(function (t) { return t.owner; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(' · ')) + '</b></span>' +
+        (sw ? '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">Suy luận</span>' : '') + refs(sw.text) + '</p>'
+          : '<p class="small muted">Bản dựng từ dữ liệu: chưa có nhận định cho Home Credit.</p>') +
+        '<div class="foot"><span>' + ((s.todo || []).length ? 'Nên làm: <b style="color:var(--ink-2)">' + esc(s.todo.map(function (t) { return t.owner; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(' · ')) + '</b>' : '') + '</span>' +
         '<span class="num">' + (s.sources.match(/\[\d+\]/g) || []).length + ' nguồn</span>' +
         '<a class="go" href="cau-chuyen.html' + q + '&s=' + i + '">Đọc đầy đủ →</a></div></article>';
     }).join('');
@@ -245,30 +246,41 @@
   }
 
   /* ---------- scorecard ---------- */
+  // Home Credit is the benchmark column: by index when the report says so, by name in older reports
+  function isHC(S, k) { return S.hc != null ? k === S.hc : S.companies[k] === 'Home Credit'; }
   function score(R) {
     var S = R.scorecard;
-    function plot(title, note, values, labels, max) {
+    function plot(title, note, values, labels, max, missing) {
       var rows = S.companies.map(function (c, k) {
-        var hc = c === 'Home Credit';
+        var hc = isHC(S, k), gap = missing && missing[k];
         return '<div class="dp-row"><span style="font-weight:' + (hc ? 700 : 500) + ';font-size:14px">' + esc(c) + '</span>' +
-          '<div class="dp-track"><span class="dp-dot' + (hc ? ' hc' : '') + '" style="left:' + Math.min(100, values[k] / max * 100).toFixed(1) + '%"></span></div>' +
-          '<span class="v small num"><b>' + esc(labels[k][0]) + '</b> <span class="muted" style="font-size:12px">' + esc(labels[k][1]) + '</span></span></div>';
+          '<div class="dp-track">' + (gap ? '' : '<span class="dp-dot' + (hc ? ' hc' : '') + '" style="left:' + Math.min(100, Math.max(0, values[k] / max * 100)).toFixed(1) + '%"></span>') + '</div>' +
+          '<span class="v small num">' + (gap ? '<span class="na">không có trong nguồn</span>' : '<b>' + esc(labels[k][0]) + '</b> <span class="muted" style="font-size:12px">' + esc(labels[k][1]) + '</span>') + '</span></div>';
       }).join('');
       return '<div class="dp"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>' + esc(title) + '</b><span class="small muted">' + esc(note) + '</span></div>' + rows + '</div>';
     }
     var vn = function (x) { return String(x).replace('.', ','); };
-    var npl = plot('Tỷ lệ nợ xấu (thấp hơn là tốt hơn)', 'Thang 0–16%. Kỳ khác nhau giữa các công ty.', S.npl,
-      S.npl.map(function (v, k) { return [vn(v) + '%', S.npl_period[k]]; }), 16);
-    var growth = plot('Tăng dư nợ H1/2026', 'Thang 0–20%. Cùng kỳ, cùng nguồn [2].', S.loan_growth_h1,
-      S.loan_growth_h1.map(function (v) { return ['+' + vn(v) + '%', 'H1/2026']; }), 20);
-    var pbt = plot('Lợi nhuận trước thuế H1/2026', 'Thang 0–1.800 tỷ đồng.', S.pbt_h1,
-      S.pbt_h1.map(function (v) { return [v.toLocaleString('vi-VN') + ' tỷ', 'H1/2026']; }), 1800);
+    var charts;
+    if (S.charts) {
+      charts = S.charts.map(function (c) {
+        return plot(c.title, c.note + ' Thang 0–' + Number(c.max).toLocaleString('vi-VN') + '.', c.values, c.labels, c.max || 1, c.missing);
+      }).join('');
+    } else {
+      charts = plot('Tỷ lệ nợ xấu (thấp hơn là tốt hơn)', 'Thang 0–16%. Kỳ khác nhau giữa các công ty.', S.npl,
+        S.npl.map(function (v, k) { return [vn(v) + '%', S.npl_period[k]]; }), 16) +
+        plot('Tăng dư nợ H1/2026', 'Thang 0–20%. Cùng kỳ, cùng nguồn [2].', S.loan_growth_h1,
+          S.loan_growth_h1.map(function (v) { return ['+' + vn(v) + '%', 'H1/2026']; }), 20) +
+        plot('Lợi nhuận trước thuế H1/2026', 'Thang 0–1.800 tỷ đồng.', S.pbt_h1,
+          S.pbt_h1.map(function (v) { return [v.toLocaleString('vi-VN') + ' tỷ', 'H1/2026']; }), 1800);
+    }
+    var nCharts = S.charts ? S.charts.length : 3;
     var head = '<tr><th scope="col" style="width:20%">Chỉ tiêu</th>' + S.companies.map(function (c) {
-      return '<th scope="col" style="width:20%"' + (c === 'Home Credit' ? ' class="hc"' : '') + '>' + esc(c) + (c === 'Home Credit' ? ' (mốc)' : '') + '</th>';
+      var k = S.companies.indexOf(c);
+      return '<th scope="col" style="width:20%"' + (isHC(S, k) ? ' class="hc"' : '') + '>' + esc(c) + (isHC(S, k) ? ' (mốc)' : '') + '</th>';
     }).join('') + '</tr>';
     var body = S.rows.map(function (r) {
       return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v, k) {
-        var hc = S.companies[k] === 'Home Credit' ? ' class="hc"' : '';
+        var hc = isHC(S, k) ? ' class="hc"' : '';
         var na = /không có trong nguồn|chưa công bố/.test(v);
         return '<td' + hc + '>' + (na ? '<span class="na">' + esc(v) + '</span>' : refs(v)) + '</td>';
       }).join('') + '</tr>';
@@ -276,7 +288,7 @@
     $('#main').innerHTML =
       '<div class="stack" style="max-width:920px"><span class="eyebrow">Số ' + R.number + ' · ' + esc(R.period_label) + '</span>' +
       '<h1>' + esc(S.headline) + tag(3) + '</h1><p class="lead">Mỗi ô ghi kỳ và nguồn. Số của riêng công ty tài chính, không phải số hợp nhất của ngân hàng mẹ. Kỳ khác nhau được ghi rõ, không ghép như cùng kỳ.' + tag(19) + '</p></div>' +
-      '<section class="card stack" style="gap:26px" aria-labelledby="dots"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline"><h2 id="dots">Ba chỉ số trên cùng một thang' + tags(18, 20, 30) + '</h2><span class="small muted">Chấm đỏ = Home Credit (mốc). Chấm rỗng = đối thủ.</span></div>' + npl + growth + pbt + '</section>' +
+      '<section class="card stack" style="gap:26px" aria-labelledby="dots"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline"><h2 id="dots">' + (nCharts === 3 ? 'Ba' : nCharts) + ' chỉ số trên cùng một thang' + tags(18, 20, 30) + '</h2><span class="small muted">Chấm đỏ = Home Credit (mốc). Chấm rỗng = đối thủ.</span></div>' + charts + '</section>' +
       '<section class="stack" aria-labelledby="full"><h2 id="full">Bảng đầy đủ</h2><div class="tw"><table class="t" style="min-width:900px"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
       '<p class="small muted">"Không có trong nguồn" được để trống có chủ đích: một ô trống trung thực tốt hơn một ô đoán.</p></section>';
     document.title = 'Bảng so sánh · Số ' + R.number + ' · Market Intelligence';
@@ -605,8 +617,8 @@
     var E = '<p class="lead">' + esc(C.headline) + '</p><div class="tw"><table class="t cmp"><thead><tr><th scope="col">Công ty</th>' + C.dims.map(function (d) { return '<th scope="col">' + esc(d) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       C.rows.map(function (r) { var hc = r[0] === 'Home Credit' ? ' class="hc"' : ''; return '<tr' + hc + '><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (c) { return '<td>' + dots(c[0]) + ' <span class="num">' + esc(c[1]) + '</span></td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table></div><p class="small muted">' + esc(C.note) + '</p>' +
-      '<h3 class="sub">Bảng số liệu đầy đủ</h3><div class="tw"><table class="t full-t"><thead><tr><th scope="col">Chỉ tiêu</th>' + S.companies.map(function (c) { return '<th scope="col"' + (c === 'Home Credit' ? ' class="hc"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      S.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v, k) { var na = /không có trong nguồn/.test(v); return '<td' + (S.companies[k] === 'Home Credit' ? ' class="hc"' : '') + '>' + (na ? '<span class="na">' + esc(v) + '</span>' : refs(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+      '<h3 class="sub">Bảng số liệu đầy đủ</h3><div class="tw"><table class="t full-t"><thead><tr><th scope="col">Chỉ tiêu</th>' + S.companies.map(function (c, k) { return '<th scope="col"' + (isHC(S, k) ? ' class="hc"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      S.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (v, k) { var na = /không có trong nguồn/.test(v); return '<td' + (isHC(S, k) ? ' class="hc"' : '') + '>' + (na ? '<span class="na">' + esc(v) + '</span>' : refs(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     var F = R.stories.map(function (s, i) { return storyFull(s, i, q); }).join('');
     var G = '<ul class="bl">' + R.short_news.map(function (n) { return '<li>' + esc(n.text) + ' ' + refs(n.src) + '</li>'; }).join('') + '</ul>';
     var H = '<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Công ty</th><th scope="col">Lợi thế bền vững</th><th scope="col">Điểm yếu khó sửa</th><th scope="col">Quỹ đạo</th></tr></thead><tbody>' +

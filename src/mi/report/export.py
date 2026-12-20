@@ -83,6 +83,14 @@ def _used_sources(report: dict[str, Any]) -> dict[int, list[str]]:
     return used
 
 
+def _label_quiz(item: dict[str, Any], number: int) -> dict[str, Any]:
+    """New questions are labelled with this issue's number; review questions keep the issue they came from."""
+    if item.get("review"):
+        return item
+    topic = str(item.get("kind") or "").split(" · ")[-1].strip() or "Câu hỏi"
+    return dict(item, kind=f"Số {number} · {topic}"[:60])
+
+
 def compose(pack: Pack, written: dict[str, Any], quiz: list[dict[str, Any]], cards: list[dict[str, Any]], *,
             number: int, published: date, written_by_model: bool) -> dict[str, Any]:
     period = pack.period
@@ -107,7 +115,7 @@ def compose(pack: Pack, written: dict[str, Any], quiz: list[dict[str, Any]], car
         "summary": written.get("summary") or [], "decisions": written.get("decisions") or [],
         "stories": written.get("stories") or [], "scorecard": build.scorecard(pack), "theses": written.get("theses") or [],
         "calendar": written.get("calendar") or [], "source_log": build.source_log(pack), "news": news,
-        "quiz": quiz, "flashcards": cards,
+        "quiz": [_label_quiz(item, number) for item in quiz], "flashcards": cards,
         "overview": written.get("overview") or {"headline": "", "kpis": [], "trends": []},
         "landscape": landscape, "profiles": written.get("profiles") or [], "benchmark": build.benchmark(pack),
         "comparison": build.comparison(pack),
