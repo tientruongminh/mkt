@@ -68,14 +68,23 @@
       '<div class="top-in">' +
       '<a class="brand" href="index.html' + q + '"><span class="logo" aria-hidden="true">MI</span><span><b>Market Intelligence</b><span class="sub">Phân tích từ nguồn công khai</span></span></a>' +
       '<nav class="nav" aria-label="Chính">' + nav + '</nav>' +
-      '<div class="top-meta"><span class="num">' + meta + '</span>' +
-      '<button type="button" class="tagtoggle" id="tagtoggle" aria-pressed="true" title="Hiện hoặc ẩn mã quyết định thiết kế">Mã D</button></div>' +
+      '<div class="top-meta">' + (meta ? '<span class="issue num">' + meta + '</span>' : '') + '</div>' +
       '</div>';
+    // D49: reviewer tools (design codes) live in the footer, so the header carries only the reader's way around
+    if (!$('.site-foot')) {
+      var ft = document.createElement('footer');
+      ft.className = 'site-foot no-print';
+      document.body.insertBefore(ft, $('.tabbar'));
+    }
+    $('.site-foot').innerHTML = '<div class="foot-in">' +
+      '<span class="brand-sm"><span class="logo sm" aria-hidden="true">MI</span>Market Intelligence · chỉ dùng nguồn công khai</span>' +
+      '<nav class="foot-links" aria-label="Phụ"><a href="bao-cao.html">Kho báo cáo</a><a href="co-so-khoa-hoc.html">Cơ sở khoa học</a>' +
+      '<button type="button" class="linklike" id="tagtoggle" aria-pressed="false">Hiện mã thiết kế</button></nav></div>';
     var btn = $('#tagtoggle');
     function apply(on) {
       document.body.classList.toggle('tags-off', !on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.textContent = on ? 'Ẩn mã D' : 'Hiện mã D';
+      btn.textContent = on ? 'Ẩn mã thiết kế' : 'Hiện mã thiết kế';
     }
     // D33: design codes are for reviewers, not readers, so they start hidden
     apply(store.get('mi.tags') === '1');
@@ -144,7 +153,7 @@
         (read ? '<span class="readmark" style="margin-left:auto">✓ Đã đọc</span>' : '') + '</div>' +
         '<div style="display:flex;gap:8px 20px;align-items:flex-start;flex-wrap:wrap"><h3 style="flex:1 1 420px"><a href="cau-chuyen.html' + q + '&s=' + i + '">' + esc(s.title) + '</a></h3>' +
         '<div class="statbox" style="flex:0 0 auto;text-align:right;max-width:200px"><div class="stat num">' + esc(s.stat) + '</div><div class="small muted" style="line-height:1.35">' + esc(s.stat_label) + '</div></div></div>' +
-        '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(sw.text) + '</p>' +
+        '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">Suy luận</span>' : '') + refs(sw.text) + '</p>' +
         '<div class="foot"><span>Nên làm: <b style="color:var(--ink-2)">' + esc(s.todo.map(function (t) { return t.owner; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(' · ')) + '</b></span>' +
         '<span class="num">' + (s.sources.match(/\[\d+\]/g) || []).length + ' nguồn</span>' +
         '<a class="go" href="cau-chuyen.html' + q + '&s=' + i + '">Đọc đầy đủ →</a></div></article>';
@@ -175,7 +184,7 @@
       '<section class="dashed stack small" aria-labelledby="sk"><h2 id="sk" style="font-size:15px">Số này đã bỏ qua' + tag(13) + '</h2><span class="num">' + esc(R.source_log) + '</span><a href="tin-tuc.html' + q + '" style="font-weight:600">Xem tin đã lọc</a></section>' +
       '<section class="card stack small no-print" aria-labelledby="dl"><h2 id="dl" style="font-size:17px">Báo cáo này</h2>' + actions(R) + '<a href="bao-cao.html#lich-su" style="font-weight:600">Xem các số trước và lịch sử của bạn →</a></section>' +
       '</aside></div>' +
-      '<p class="foot-note">Chỉ dùng nguồn công khai. Mọi con số có nguồn [n]; nhận định không có trong nguồn gắn nhãn SUY LUẬN. ' + esc(R.disclaimer) + tags(7, 29) + '</p>';
+      '<p class="foot-note">Chỉ dùng nguồn công khai. Mọi con số có nguồn [n]; nhận định không có trong nguồn gắn nhãn Suy luận. ' + esc(R.disclaimer) + tags(7, 29) + '</p>';
     document.title = 'Báo cáo tuần · Số ' + R.number + ' · Market Intelligence';
   }
 
@@ -184,7 +193,7 @@
     var i = Math.max(0, Math.min(R.stories.length - 1, parseInt(param('s') || '0', 10) || 0));
     var s = R.stories[i], q = '?r=' + encodeURIComponent(R.id);
     var what = s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
-    var sowhat = s.sowhat.map(function (w) { return '<p style="font-size:17px">' + (w.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(w.text) + '</p>'; }).join('');
+    var sowhat = s.sowhat.map(function (w) { return '<p style="font-size:17px">' + (w.inference ? '<span class="inf">Suy luận</span>' : '') + refs(w.text) + '</p>'; }).join('');
     var todo = s.todo.map(function (t) { return '<tr><th scope="row">' + esc(t.owner) + '</th><td>' + esc(t.task) + '</td><td class="num">' + esc(t.due) + '</td></tr>'; }).join('');
     var change = (s.change || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
     var calc = '';
@@ -389,7 +398,7 @@
     function soundBtn() {
       var b = $('#snd'), on = sound.on();
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.innerHTML = (on ? '🔊' : '🔇') + '<span>' + (on ? 'Âm thanh' : 'Đã tắt tiếng') + '</span>';
+      b.innerHTML = '<svg class="ic16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9 5 6M22 9l-5 6"/>') + '</svg>' + '<span>' + (on ? 'Âm thanh' : 'Đã tắt tiếng') + '</span>';
       b.setAttribute('aria-label', on ? 'Tắt âm thanh' : 'Bật âm thanh');
     }
 
@@ -554,7 +563,7 @@
     return '<span class="rate" aria-label="' + n + ' trên 3">' + [1, 2, 3].map(function (k) { return k <= n ? '●' : '○'; }).join('') + '</span>';
   }
   function bullets(list) {
-    return '<ul class="bl">' + list.map(function (p) { return '<li>' + (p.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(p.text) + '</li>'; }).join('') + '</ul>';
+    return '<ul class="bl">' + list.map(function (p) { return '<li>' + (p.inference ? '<span class="inf">Suy luận</span>' : '') + refs(p.text) + '</li>'; }).join('') + '</ul>';
   }
   function storyFull(s, i, q) {
     var what = s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
@@ -585,7 +594,7 @@
     var Cc = '<p class="lead"><b>' + esc(L.headline) + '</b></p>' + scatter(L) +
       '<div class="grid2">' + L.groups.map(function (g) { return '<div class="card stack" style="gap:6px"><b>' + esc(g.name) + '</b><span class="small muted">' + esc(g.members) + '</span><span class="small">' + refs(g.text) + '</span></div>'; }).join('') + '</div>';
     var D = R.profiles.map(function (p) {
-      var cell = function (list) { return '<ul class="bl">' + list.map(function (x) { return '<li>' + (x.inference ? '<span class="inf">SUY LUẬN</span>' : '') + refs(x.text) + '</li>'; }).join('') + '</ul>'; };
+      var cell = function (list) { return '<ul class="bl">' + list.map(function (x) { return '<li>' + (x.inference ? '<span class="inf">Suy luận</span>' : '') + refs(x.text) + '</li>'; }).join('') + '</ul>'; };
       return '<article class="prof"><div class="prof-h"><h3>' + esc(p.company) + '</h3><span class="' + (p.trend.indexOf('▼') === 0 ? 'down' : 'up') + '">' + esc(p.trend) + '</span><span class="small muted">' + refs(p.owner) + '</span></div>' +
         '<p>' + refs(p.business) + '</p><div class="prof-g"><table class="t kv"><tbody>' + p.metrics.map(function (m) { return '<tr><th scope="row">' + esc(m[0]) + '</th><td class="num">' + refs(m[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
         '<div class="qual"><div><h4>Điểm mạnh</h4>' + cell(p.strengths) + '</div><div><h4>Điểm yếu</h4>' + cell(p.weaknesses) + '</div><div><h4>Chiến lược</h4>' + cell(p.strategy) + '</div></div></div>' +
@@ -602,7 +611,7 @@
     var H = '<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Công ty</th><th scope="col">Lợi thế bền vững</th><th scope="col">Điểm yếu khó sửa</th><th scope="col">Quỹ đạo</th></tr></thead><tbody>' +
       Y.rows.map(function (r) { return '<tr><th scope="row">' + esc(r.company) + '</th><td>' + esc(r.durable) + '</td><td>' + esc(r.vulnerable) + '</td><td>' + esc(r.trajectory) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<h3 class="sub">Tín hiệu đổi nhận định</h3><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Ai</th><th scope="col">Nếu thấy</th><th scope="col">Thì</th></tr></thead><tbody>' +
-      Y.signposts.map(function (r) { return '<tr><th scope="row">' + esc(r.who) + '</th><td>' + refs(r.signal) + '</td><td>' + esc(r.then) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small muted"><span class="inf">SUY LUẬN</span>' + esc(Y.signpost_note) + '</p>';
+      Y.signposts.map(function (r) { return '<tr><th scope="row">' + esc(r.who) + '</th><td>' + refs(r.signal) + '</td><td>' + esc(r.then) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small muted"><span class="inf">Suy luận</span>' + esc(Y.signpost_note) + '</p>';
     var I = '<div class="cal big">' + R.calendar.map(function (c) { return '<b class="num">' + esc(c[0]) + '</b><span>' + refs(c[1]) + '</span>'; }).join('') + '</div>' +
       '<h3 class="sub">Cần tìm thêm</h3><ul class="bl">' + R.need_more.map(function (t) { return '<li>' + refs(t) + '</li>'; }).join('') + '</ul>';
     var J = '<p><b>Phạm vi.</b> ' + esc(M.scope) + '</p><ul class="bl">' + M.process.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><b>Khung.</b> ' + esc(M.frameworks) + '</p>' +
