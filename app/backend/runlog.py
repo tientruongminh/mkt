@@ -134,6 +134,8 @@ class RunLayout:
             self.facts['collection'] = _values(rest)
         if stage == 'auto-review' and tag == 'DONE':
             self.facts['auto'] = {k: v for k, v in re.findall(r"'(\w+)': (\d+)", rest)}
+        if stage == 'report' and tag == 'SCORE':
+            self.facts['report_score'] = _values(rest)
         if stage == 'pages' and tag in {'SKIPPED', 'STOPPED'}:
             self.facts['pages_problem'] = f'{tag} {rest.strip()}'[:70]
 
@@ -159,7 +161,9 @@ class RunLayout:
                         f"lô cũ chưa đọc lại {get('insights', 'stale')}"),
             ('Bản tin', f"#{get('edition', 'number')} (trước đó #{get('edition', 'previous')})"),
             ('Báo cáo', f"{get('report', 'id')} · {get('report', 'stories')} câu chuyện · {get('report', 'quiz')} câu hỏi · "
-                        f"{get('report', 'cards')} thẻ · AI {'có' if get('report', 'by_model') == '1' else 'không'}"),
+                        f"{get('report', 'cards')} thẻ · AI {'có' if get('report', 'by_model') == '1' else 'không'}"
+                        + (f" · tự chấm {get('report_score', 'average')} {'đạt' if get('report_score', 'pass') == 'yes' else 'chưa đạt'}"
+                           if self.facts.get('report_score') else '')),
             ('GitLab', pages),
             ('Cần xem', ' · '.join(f'{tag} {n}' for tag, n in self.counts.items() if tag != 'SKIP')
                         + f" · SKIP {self.counts['SKIP']} (bỏ qua có chủ đích, không phải lỗi)"),

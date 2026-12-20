@@ -125,6 +125,8 @@ class Pack:
                          for item in rows)
 
     def prior_lines(self) -> str:
+        """Earlier reports in short form. Their [n] point at their own source lists, so they are removed:
+        the model must cite this period's sources only."""
         out = []
         for report in self.prior[:3]:
             out.append(f"Báo cáo {report['id']} ({report.get('period_label')}): {report.get('headline') or ''}")
@@ -136,7 +138,7 @@ class Pack:
                 out.append(f"  câu chuyện {story.get('company')}: {story.get('title')}")
                 for todo in story.get("todo") or []:
                     out.append(f"    việc: {todo.get('owner')} · {todo.get('task')} · hạn {todo.get('due')}")
-        return "\n".join(out)
+        return re.sub(r"\s*\[\d+\]", "", "\n".join(out))
 
 
 # -- building the pack ----------------------------------------------------------------------------
@@ -291,26 +293,37 @@ def build_pack(batch: dict[str, Any], period: Period, *, history: dict[str, Any]
                 prior=list(prior or []), stats=stats, indicators=indicators)
 
 
-def load_prior(reports_dir: Path, before: str) -> list[dict[str, Any]]:
-    """Earlier reports (newest first), for continuity: theses, decisions and to-dos to follow up."""
-    rows = []
-    index = reports_dir / "index.json"
-    try:
-        listed = json.loads(index.read_text(encoding="utf-8")).get("reports") or []
-    except (OSError, ValueError):
-        listed = []
-    for entry in listed:
-        report_id = entry.get("id")
-        if not report_id or report_id == before or not re.fullmatch(r"[\w-]{4,20}", report_id):
-            continue
+def load_prior(reports_dir: Path | list[Path], before: str) -> list[dict[str, Any]]:
+    """Earlier reports (newest first), for continuity: theses, decisions and to-dos to follow up.
+
+    Takes one reports folder or several (the run's own reports, then e.g. the baseline shipped with the
+    site); a report id found in an earlier folder wins over the same id in a later one."""
+    rows, seen = [], set()
+    for folder in ([reports_dir] if isinstance(reports_dir, Path) else list(reports_dir)):
         try:
-            report = json.loads((reports_dir / report_id / "report.json").read_text(encoding="utf-8"))
+            listed = json.loads((folder / "index.json").read_text(encoding="utf-8")).get("reports") or []
         except (OSError, ValueError):
-            continue
-        rows.append({key: report.get(key) for key in ("id", "kind", "period_label", "published", "headline",
-                                                       "theses", "decisions", "stories", "quiz")})
-    rows.sort(key=lambda row: str(row.get("published") or ""), reverse=True)
+            listed = []
+        for entry in listed:
+            report_id = entry.get("id")
+            if not report_id or report_id == before or report_id in seen or not re.fullmatch(r"[\w-]{4,20}", report_id):
+                continue
+            try:
+                report = json.loads((folder / report_id / "report.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            seen.add(report_id)
+            rows.append({key: report.get(key) for key in ("id", "kind", "period_label", "published", "headline",
+                                                           "theses", "decisions", "stories", "quiz")})
+    rows.sort(key=lambda row: _published_key(row.get("published")), reverse=True)
     return rows
+
+
+def _published_key(value: Any) -> str:
+    """'21/12/2026' or '2026-12-21' -> '2026-12-21', so both formats sort by date."""
+    text = str(value or "")
+    match = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", text)
+    return f"{match[3]}-{int(match[2]):02d}-{int(match[1]):02d}" if match else text
 
 
 def load_run(run_dir: Path) -> tuple[dict[str, Any], dict[str, Any] | None]:

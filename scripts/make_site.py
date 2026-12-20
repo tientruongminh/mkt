@@ -117,12 +117,25 @@ def copy_v2(out, blocked):
     """web-v2 pages and the reports written on this computer (JSON only, never audit files or caches)."""
     target = out / 'v2'
     shutil.copytree(WEB_V2, target, ignore=shutil.ignore_patterns('reports', '*.md'))
-    reports = REPORTS if (REPORTS / 'index.json').is_file() else WEB_V2 / 'reports'
-    index = json.loads((reports / 'index.json').read_text(encoding='utf-8'))
+    # Reports written on this computer first, then those shipped with the site (the baseline) that they do not replace.
+    def read(folder):
+        try:
+            return json.loads((folder / 'index.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return {'reports': []}
+    local, shipped = read(REPORTS), read(WEB_V2 / 'reports')
+    index = dict(shipped, **local)
+    index['schedule'] = dict(shipped.get('schedule') or {}, **(local.get('schedule') or {}))
+    seen, rows = set(), []
+    for reports, listed in ((REPORTS, local), (WEB_V2 / 'reports', shipped)):
+        for entry in listed.get('reports', []):
+            if entry.get('id') not in seen:
+                seen.add(entry.get('id'))
+                rows.append((reports, entry))
     unlinked, kept = 0, []
-    for entry in index.get('reports', []):
+    for reports, entry in rows:
         folder = reports / str(entry.get('id', ''))
-        if not re.fullmatch(r'\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?', str(entry.get('id', ''))) or not (folder / 'report.json').is_file():
+        if not re.fullmatch(r'\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?|nen-\d{4}-\d{2}', str(entry.get('id', ''))) or not (folder / 'report.json').is_file():
             continue
         report, count = unlink_blocked(json.loads((folder / 'report.json').read_text(encoding='utf-8')), blocked)
         unlinked += count
