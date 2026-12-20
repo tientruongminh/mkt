@@ -433,16 +433,21 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--once', action='store_true', help='Run once from the terminal and exit.')
     parser.add_argument('--resume', action='store_true', help='With --once, process the saved queue without new searches.')
+    parser.add_argument('--view', action='store_true',
+                        help='Only serve the UI and saved reports: no run dependencies, no API key, runs disabled.')
     args = parser.parse_args()
     if args.resume and not args.once:
         parser.error('--resume requires --once')
+    if args.view and args.once:
+        parser.error('--view cannot be combined with --once')
     if not (SCRIPTS / 'run_pipeline.py').is_file():
         parser.error('Missing scripts/run_pipeline.py. Run from a complete project checkout.')
     sys.path.insert(0, str(APP))
-    import yaml, bs4, pymupdf, pyarrow  # Check runtime dependencies before a browser run.
-    if not os.environ.get('OPENAI_API_KEY') and sys.stdin.isatty():
-        os.environ['OPENAI_API_KEY'] = getpass('Gateway API key (hidden): ')
-    SECRET = os.environ.get('OPENAI_API_KEY', '')
+    if not args.view:
+        import yaml, bs4, pymupdf, pyarrow  # Check runtime dependencies before a browser run.
+        if not os.environ.get('OPENAI_API_KEY') and sys.stdin.isatty():
+            os.environ['OPENAI_API_KEY'] = getpass('Gateway API key (hidden): ')
+        SECRET = os.environ.get('OPENAI_API_KEY', '')
     if args.once:
         if not SECRET:
             parser.error('Missing OPENAI_API_KEY')
@@ -458,7 +463,7 @@ def main():
         with log_path.open(encoding='utf-8') as log:
             RUN.update(previous, lines=deque((line.rstrip() for line in log), maxlen=MAX_LINES))
     with ThreadingHTTPServer(('127.0.0.1', args.port), DemoHandler) as server:
-        print(f'Open http://127.0.0.1:{server.server_port}/live.html', flush=True)
+        print(f'Open http://127.0.0.1:{server.server_port}/' + ('v2/' if args.view else 'live.html'), flush=True)
         server.serve_forever()
 
 

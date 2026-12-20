@@ -137,6 +137,7 @@ File `private/gateway-key.xml` chỉ giải mã được trên đúng tài kho�
 - Lưu key vào file `~/.mi_gateway_key` (quyền `chmod 600`), hoặc vào kho bí mật của công ty nếu có.
 - Nạp vào biến môi trường `OPENAI_API_KEY` ngay trước khi chạy (xem script ở mục 6).
 - `app/server.py --once` **bắt buộc** có biến môi trường này. File `.env` chỉ được `core/llm.py` đọc, không đủ cho server.
+- Chỉ muốn xem giao diện và báo cáo đã có (không cần `pymupdf`, `pyarrow` hay key): `python app/server.py --view` rồi mở http://127.0.0.1:8765/v2/. Ở chế độ này nút chạy bị tắt.
 
 Các biến môi trường khác:
 

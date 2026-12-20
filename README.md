@@ -42,6 +42,8 @@ Open http://127.0.0.1:8765/live.html and click **Chạy**. After a successful ru
 
 For a single run without the browser, for example from a scheduler: `python app/server.py --once`. It needs `OPENAI_API_KEY` set in the environment.
 
+To only look at the UI and saved reports (no run dependencies, no API key): `python app/server.py --view`, then open http://127.0.0.1:8765/v2/.
+
 ## Other commands
 
 | Command | Purpose |
