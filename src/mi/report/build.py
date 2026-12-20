@@ -174,14 +174,21 @@ def news_block(pack: Pack, published: date) -> dict[str, Any]:
         events.append({"group": group, "tag": core.get(company) or {"reg": "Quy định", "ind": "Toàn ngành"}.get(group, "Khác"),
                        "topic": item["topic"], "date": item["day"].strftime("%d/%m") if item["day"] else "",
                        "ago": ("hôm nay" if days == 0 else f"{days} ngày trước") if days is not None and days >= 0 else "",
-                       "title": item["title"], "publishers": item["publisher"], "n": item["n"], "story": None})
+                       "title": item["title"], "publishers": item["publisher"], "n": item["n"], "story": None,
+                       # News page filters: every company named (core or not) and the topic
+                       "cos": list(dict.fromkeys(item["company_ids"])), "topic_id": item["topic"]})    # keyed by label: two ids can share one label
     used = {event["group"] for event in events}
+    named = {key for event in events for key in event["cos"]}
+    companies = [[key, name] for key, name in core.items() if key in named]
+    topics = sorted({(str(event["topic_id"]), event["topic"]) for event in events},
+                    key=lambda row: (-sum(event["topic_id"] == row[0] for event in events), row[1]))
     groups = [g for g in groups if g[0] in used] + [g for g in (["reg", "Quy định"], ["ind", "Toàn ngành"], ["oth", "Khác"]) if g[0] in used]
     filtered = [text for count, text in ((older, f"{older} tin đăng trước kỳ này"), (undated, f"{undated} tin không rõ ngày đăng"),
                                          (repeats, f"{repeats} bài đăng lại cùng sự kiện")) if count]
     days = (pack.period.end - pack.period.start).days + 1
     return {"headline": f"{len(events)} tin trong {days} ngày của kỳ này" if events else "Không có tin mới trong kỳ này",
-            "filtered": filtered, "groups": groups, "events": events}
+            "filtered": filtered, "groups": groups, "companies": companies, "topics": [list(row) for row in topics],
+            "events": events}
 
 
 def source_log(pack: Pack) -> str:

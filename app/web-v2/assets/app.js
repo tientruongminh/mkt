@@ -295,29 +295,80 @@
   }
 
   /* ---------- news ---------- */
+  function fold(text) {
+    return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  }
   function news(R) {
     var N = R.news, q = '?r=' + encodeURIComponent(R.id);
-    var groups = [['all', 'Tất cả']].concat(N.groups);
-    var state = 'all';
+    var side = { reg: 1, ind: 1, oth: 1 };
+    // Reports written before 21/12/2026 carry only one group per event: rebuild companies and topics from it.
+    var core = N.companies || N.groups.filter(function (g) { return !side[g[0]]; });
+    var coreIds = core.map(function (c) { return c[0]; });
+    var events = N.events.map(function (e) {
+      var cos = e.cos || (side[e.group] ? (e.group === 'oth' ? ['?'] : []) : [e.group]);
+      return { e: e, cos: cos, topic: String(e.topic_id || e.topic), text: fold([e.title, e.publishers, e.topic, e.tag].join(' ')) };
+    });
+    var topics = N.topics || [];
+    if (!topics.length) {
+      var seen = {};
+      events.forEach(function (x) { if (!seen[x.topic]) { seen[x.topic] = 1; topics.push([x.topic, x.e.topic]); } });
+    }
+    var companies = [['all', 'Tất cả']].concat(core, [['other', 'Công ty khác'], ['none', 'Toàn ngành']]);
+    var state = { co: param('co') || 'all', topic: param('topic') || 'all', words: '' };
+    function coOk(x, co) {
+      if (co === 'all') return true;
+      if (co === 'none') return !x.cos.length;
+      if (co === 'other') return x.cos.some(function (id) { return coreIds.indexOf(id) < 0; });
+      return x.cos.indexOf(co) >= 0;
+    }
+    function topicOk(x, topic) { return topic === 'all' || x.topic === topic; }
+    function wordsOk(x) {
+      return fold(state.words).split(/\s+/).filter(Boolean).every(function (w) { return x.text.indexOf(w) >= 0; });
+    }
+    function chips(rows, key, count) {
+      return rows.map(function (g) {
+        var n = count(g[0]);
+        if (!n && g[0] !== 'all' && state[key] !== g[0]) return '';
+        return '<button type="button" class="pill" data-' + key + '="' + esc(g[0]) + '" aria-pressed="' + (state[key] === g[0]) + '">' + esc(g[1]) + ' <span class="num" style="opacity:.75">' + n + '</span></button>';
+      }).join('');
+    }
+    function names(x) {
+      var label = x.cos.filter(function (id) { return coreIds.indexOf(id) >= 0; }).map(function (id) {
+        return core.filter(function (c) { return c[0] === id; })[0][1];
+      });
+      if (!label.length) label = [x.e.tag];
+      return label.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+    }
     function draw() {
-      var list = N.events.filter(function (e) { return state === 'all' || e.group === state; });
-      $('#pills').innerHTML = groups.map(function (g) {
-        var n = g[0] === 'all' ? N.events.length : N.events.filter(function (e) { return e.group === g[0]; }).length;
-        return '<button type="button" class="pill" data-g="' + g[0] + '" aria-pressed="' + (state === g[0]) + '">' + esc(g[1]) + ' <span class="num" style="opacity:.75">' + n + '</span></button>';
-      }).join('') + tags(10, 32);
-      $('#events').innerHTML = list.length ? list.map(function (e) {
+      var list = events.filter(function (x) { return coOk(x, state.co) && topicOk(x, state.topic) && wordsOk(x); });
+      $('#f-co').innerHTML = '<span class="flabel">Công ty</span>' + chips(companies, 'co', function (id) {
+        return events.filter(function (x) { return coOk(x, id) && topicOk(x, state.topic) && wordsOk(x); }).length;
+      });
+      $('#f-topic').innerHTML = '<span class="flabel">Chủ đề</span>' + chips([['all', 'Tất cả']].concat(topics), 'topic', function (id) {
+        return events.filter(function (x) { return coOk(x, state.co) && topicOk(x, id) && wordsOk(x); }).length;
+      }) + tags(10, 32, 56);
+      var filtered = state.co !== 'all' || state.topic !== 'all' || state.words;
+      $('#count').innerHTML = filtered ? '<b class="num">' + list.length + '</b>/' + events.length + ' tin khớp bộ lọc · <button type="button" class="linkbtn" id="clear">Bỏ lọc</button>' : '';
+      $('#events').innerHTML = list.length ? list.map(function (x) {
+        var e = x.e;
         var link = e.story != null ? '<a href="cau-chuyen.html' + q + '&s=' + e.story + '" class="small" style="font-weight:600;text-decoration:none;white-space:nowrap;min-height:44px;display:flex;align-items:center">Phân tích trong báo cáo →</a>' : '';
         return '<article class="card ev"><div class="num" style="display:flex;flex-direction:column"><b style="font-size:16px">' + esc(e.date) + '</b><span class="muted" style="font-size:12px">' + esc(e.ago) + '</span></div>' +
-          '<div class="stack" style="gap:6px;min-width:0"><div class="pills" style="gap:8px"><span class="chip">' + esc(e.tag) + '</span><span class="small muted">' + esc(e.topic) + '</span></div><h3>' + esc(e.title) + '</h3><span class="small" style="color:var(--ink-3)">' + esc(e.publishers) + '</span></div>' +
+          '<div class="stack" style="gap:6px;min-width:0"><div class="pills" style="gap:8px">' + names(x) + '<span class="small muted">' + esc(e.topic) + '</span></div><h3>' + esc(e.title) + '</h3><span class="small" style="color:var(--ink-3)">' + esc(e.publishers) + '</span></div>' +
           '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="small num" style="font-weight:600;white-space:nowrap">' + e.n + ' nguồn</span>' + link + '</div></article>';
-      }).join('') : '<div class="card empty">Không có sự kiện nào trong nhóm này.</div>';
-      document.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { state = b.dataset.g; draw(); }); });
+      }).join('') : '<div class="card empty">Không có tin nào khớp. Thử bỏ bớt bộ lọc.</div>';
+      document.querySelectorAll('[data-co]').forEach(function (b) { b.addEventListener('click', function () { state.co = b.dataset.co; draw(); }); });
+      document.querySelectorAll('[data-topic]').forEach(function (b) { b.addEventListener('click', function () { state.topic = b.dataset.topic; draw(); }); });
+      var clear = $('#clear');
+      if (clear) clear.addEventListener('click', function () { state.co = 'all'; state.topic = 'all'; state.words = ''; $('#news-q').value = ''; draw(); });
     }
     $('#main').innerHTML =
-      '<div class="stack" style="max-width:900px"><span class="eyebrow">Số ' + R.number + ' · ' + esc(R.period_label) + '</span><h1>' + esc(N.headline) + '</h1>' +
-      '<p class="lead">Mỗi dòng là một sự kiện, không phải một bài báo. Ngày là ngày đăng của bài mới nhất, không phải ngày hệ thống thu thập.' + tags(21, 22) + '</p></div>' +
+      '<div class="stack" style="max-width:900px"><span class="eyebrow">Tin báo chí · Số ' + R.number + ' · ' + esc(R.period_label) + '</span><h1>' + esc(N.headline) + '</h1>' +
+      '<p class="lead">Đây là nguyên liệu, không phải phân tích: tin báo chí trong kỳ, các bài cùng một sự kiện gom thành một dòng, tiêu đề giữ của nơi đăng. Phần phân tích nằm ở trang Báo cáo; dòng nào có nút "Phân tích trong báo cáo" là tin đã được dùng.' + tags(21, 22) + '</p></div>' +
       '<div class="dashed small" style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center"><b>Đã lọc khỏi trang</b>' + N.filtered.map(function (f) { return '<span class="num">' + esc(f) + '</span>'; }).join('') + tag(13) + '</div>' +
-      '<div class="pills" id="pills" role="group" aria-label="Lọc theo nhóm"></div><div class="stack" id="events"></div>';
+      '<div class="stack" style="gap:10px"><input type="search" id="news-q" class="search" placeholder="Tìm theo từ khoá: nợ xấu, Mcredit, IPO… (không cần gõ dấu)" aria-label="Tìm tin theo từ khoá" autocomplete="off">' +
+      '<div class="pills filters" id="f-co" role="group" aria-label="Lọc theo công ty"></div><div class="pills filters" id="f-topic" role="group" aria-label="Lọc theo chủ đề"></div>' +
+      '<div class="small muted" id="count" aria-live="polite"></div></div><div class="stack" id="events"></div>';
+    $('#news-q').addEventListener('input', function () { state.words = this.value; draw(); });
     draw();
     document.title = 'Tin tức · Số ' + R.number + ' · Market Intelligence';
   }

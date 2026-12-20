@@ -46,6 +46,35 @@ def _clean(text: Any, limit: int = 400) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
+_SITE_TAIL = re.compile(r"\s+[-–|·]\s+([^-–|·]{2,40})$")
+_SITE_WORDS = re.compile(r"\.(vn|com|net|org)\b|^báo |tạp chí|news\b|online\b|express\b|times\b|\btv\b", re.I)
+_SECTIONS = {"tài chính", "kinh doanh", "ngân hàng", "thị trường", "kinh tế", "doanh nghiệp", "chứng khoán",
+             "thời sự", "tiêu dùng", "tài chính - ngân hàng", "tin tức", "xã hội", "pháp luật", "đầu tư"}
+_TAG_HEAD = re.compile(r"^\s*(?:\[[^\]]{1,30}\]|\((?:video|clip|infographic|ảnh|tin nhanh)\)|(?:video|clip|infographic|emagazine)\s*[:|-])\s*", re.I)
+_KEEP_CAPS = ("NHNN", "SBV", "TP.HCM", "IPO", "CEO", "ĐHĐCĐ", "HĐQT", "TMCP")
+
+
+def press_title(title: Any, publisher: str = "", names: tuple[str, ...] = ()) -> str:
+    """A press headline as readers should see it: no site-name or section tail, no [tag] head, no shouting capitals."""
+    text = _TAG_HEAD.sub("", _clean(title, 400))
+    for _ in range(3):                       # "Headline - Section - CafeF" loses both tails
+        tail = _SITE_TAIL.search(text)
+        if not tail:
+            break
+        name = tail.group(1).strip().lower()
+        site = bool(publisher) and (name in publisher.lower() or publisher.lower() in name)
+        if site or _SITE_WORDS.search(name) or name in _SECTIONS:
+            text = text[:tail.start()].rstrip()
+        else:
+            break
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) > 12 and sum(c.isupper() for c in letters) / len(letters) > 0.7:
+        text = text[:1].upper() + text[1:].lower()
+        for word in (*names, *_KEEP_CAPS):
+            text = re.sub(r"(?<!\w)" + re.escape(word) + r"(?!\w)", word, text, flags=re.I)
+    return _clean(text.rstrip(" .;,-–|"), 220)
+
+
 def _host(url: str) -> str:
     return (urlsplit(url or "").hostname or "").removeprefix("www.")
 
@@ -251,6 +280,9 @@ def build_pack(batch: dict[str, Any], period: Period, *, history: dict[str, Any]
         })
 
     news = []
+    brand_names = tuple(dict.fromkeys(
+        word for name in names.values() for word in (name, *str(name).split()) if word and len(word) > 1
+        and (word == name or word.isupper() or word[1:] != word[1:].lower())))
     for item in (dashboard.get("news") or {}).get("briefs") or []:
         published = _day((item.get("published") or {}).get("at")) or None
         seen = _day(item.get("collected_at"))
@@ -258,7 +290,8 @@ def build_pack(batch: dict[str, Any], period: Period, *, history: dict[str, Any]
         if day and day < lookback:
             continue
         n = number_for(item.get("url") or item.get("title"), item.get("url"), item.get("title"), item.get("publisher"), published)
-        news.append({"title": _clean(item.get("title"), 220), "publisher": item.get("publisher") or _host(item.get("url") or ""),
+        publisher = item.get("publisher") or _host(item.get("url") or "")
+        news.append({"title": press_title(item.get("title"), publisher, brand_names) or publisher, "publisher": publisher,
                      "date": day.strftime("%d/%m/%Y") if day else "", "day": day, "company_ids": item.get("company_ids") or [],
                      "topic": item.get("topic_label") or "Thị trường", "topic_id": item.get("topic_id"),
                      "risk": item.get("risk", False), "n": n, "url": item.get("url"), "new": is_new(published, seen),
