@@ -1,7 +1,7 @@
 """Task contracts for the report writer. Bump PROMPT_VERSION whenever any text here changes:
 cached answers are keyed on it, so an edit never reuses an answer written for the old contract."""
 
-PROMPT_VERSION = "report.v4"   # v2 (story shape) and v3 (selection traps, theses) merged
+PROMPT_VERSION = "report.v5"   # v5: "sowhat" must size the effect on Home Credit with a number
 
 STYLE = """
 Write every text field in Vietnamese, for busy managers of Home Credit Vietnam (the benchmark company).
@@ -79,7 +79,11 @@ Return JSON:
     "calc": calculations you made, written out, or "",
     "progress": optional integer percent achieved of a plan, "target": optional integer percent that would be on track,
     "sowhat": [2-3 {"text": what it changes for Home Credit (pricing, channels, funding, risk, share), concrete
-               and specific to this news, "inference": true if the sources do not say it}],
+               and specific to this news. At least one point sizes the effect with a number: the gap to Home
+               Credit's own figure for the same metric and period (from the benchmark facts), the size of the
+               segment, channel or customers at stake, or a result written out in `calc`. Name the Home Credit
+               product, channel or team it touches. Never "cần theo dõi"/"cần lưu ý" without saying what changes,
+               "inference": true if the sources do not say it}],
     "todo": [1-2 {"owner": one of the owners given, "task": concrete and checkable, "due": "dd/mm/yyyy"}],
     "bottom_line": one sentence that adds to the title: the decision it points to (do not repeat the title),
     "change": [1-2 observable things that would make this finding wrong],
