@@ -10,6 +10,8 @@ Output (publish this folder, nothing else from var/live):
     site/market-demo-config.js       -> static mode: reads ./data/latest.json, no server calls
     site/data/latest.json, latest.js  (same data; .js lets the page open by double-click)
     site/evidence/*.pdf              (only with --with-evidence)
+    site/v2/                         -> web-v2 report site: pages, assets, reports/<id>/report.json + index.json
+                                        (reports from var/live/reports; links to restricted sources removed)
 """
 import argparse
 import json
@@ -21,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]      # project root (scripts/..)
 WEB = ROOT / 'app' / 'web'
+WEB_V2 = ROOT / 'app' / 'web-v2'
+REPORTS = ROOT / 'var' / 'live' / 'reports'
 STATE = ROOT / 'var' / 'live' / 'state'
 RUNS = ROOT / 'var' / 'live' / 'runs'
 MARKER = '.mi-static-site'
@@ -92,6 +96,44 @@ def scrub(data, blocked):
     return data, removed
 
 
+def unlink_blocked(data, blocked):
+    """Report JSON keeps its stories; only links to restricted sources become empty."""
+    count = 0
+
+    def walk(node):
+        nonlocal count
+        if isinstance(node, dict):
+            return {k: walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        if isinstance(node, str) and blocked.search(node):
+            count += 1
+            return '' if node.strip().startswith('http') else blocked.sub('', node)
+        return node
+    return walk(data), count
+
+
+def copy_v2(out, blocked):
+    """web-v2 pages and the reports written on this computer (JSON only, never audit files or caches)."""
+    target = out / 'v2'
+    shutil.copytree(WEB_V2, target, ignore=shutil.ignore_patterns('reports', '*.md'))
+    reports = REPORTS if (REPORTS / 'index.json').is_file() else WEB_V2 / 'reports'
+    index = json.loads((reports / 'index.json').read_text(encoding='utf-8'))
+    unlinked, kept = 0, []
+    for entry in index.get('reports', []):
+        folder = reports / str(entry.get('id', ''))
+        if not re.fullmatch(r'\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?', str(entry.get('id', ''))) or not (folder / 'report.json').is_file():
+            continue
+        report, count = unlink_blocked(json.loads((folder / 'report.json').read_text(encoding='utf-8')), blocked)
+        unlinked += count
+        (target / 'reports' / entry['id']).mkdir(parents=True)
+        (target / 'reports' / entry['id'] / 'report.json').write_text(json.dumps(report, ensure_ascii=False), encoding='utf-8')
+        entry = dict(entry, files=[])          # PDFs stay on this computer
+        kept.append(entry)
+    (target / 'reports' / 'index.json').write_text(json.dumps(dict(index, reports=kept), ensure_ascii=False), encoding='utf-8')
+    return len(kept), unlinked
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--run', help='run id (32 hex); default: newest successful run')
@@ -161,12 +203,14 @@ def main():
     (out / 'market-intelligence.html').write_text(page, encoding='utf-8')
     (out / 'market-demo-config.js').write_text(STATIC_CONFIG, encoding='utf-8')
     (out / 'index.html').write_text(REDIRECT, encoding='utf-8')
+    reports_copied, reports_unlinked = copy_v2(out, blocked) if WEB_V2.is_dir() else (0, 0)
 
     print(f'Đã tạo {out}')
     print(f'  lượt     {run}' + (f' (#{number})' if number else ''))
     print('  đã lọc   ' + (', '.join(f'{p} -{n}' for p, n in removed.items()) or 'không có mục bị chặn'))
     print(f'  tài liệu {len(used)}' + (f' · đã copy {kept} file PDF' if args.with_evidence
                                        else f' · {linked} link trỏ về bản gốc · {dropped} không có bản gốc công khai'))
+    print(f'  web-v2   {reports_copied} báo cáo · bỏ {reports_unlinked} liên kết tới nguồn hạn chế')
     print('Kiểm tra: python -m http.server 8800 --directory ' + args.out + '  rồi mở http://127.0.0.1:8800/')
 
 

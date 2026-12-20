@@ -1,0 +1,41 @@
+# Key Intelligence Topics (KIT) for the report writer: what Home Credit Vietnam needs to decide,
+# so every story ends in a decision or a watch item for a named owner.
+# Edit freely; the writer reads this file on every run (no code change needed).
+version: 2026-12-20.1
+reader: Ban điều hành và các khối Chiến lược, Kinh doanh, Rủi ro, Tài chính của Home Credit Việt Nam
+benchmark: hc
+owners: [Ban điều hành, Chiến lược, Kinh doanh, Sản phẩm, Rủi ro, Tài chính, Pháp chế, Marketing]
+
+topics:
+  - id: pricing
+    question: Đối thủ có đang cạnh tranh bằng lãi suất, phí hay khuyến mãi ở kênh mà Home Credit đang mạnh không?
+    owner: Kinh doanh
+    signals: [lãi suất, phí, khuyến mãi, trả góp 0%, quà tặng, chiến dịch]
+  - id: channels
+    question: Đối thủ mở hay mất kênh bán nào (đại lý xe máy, điện máy, điện thoại, ứng dụng, ngân hàng mẹ)?
+    owner: Kinh doanh
+    signals: [đại lý, đối tác bán lẻ, POS, ứng dụng, livestream, ngân hàng mẹ, bán chéo]
+  - id: risk
+    question: Chất lượng tài sản của ngành và từng đối thủ đang đi về đâu, và điều đó báo trước gì cho danh mục của Home Credit?
+    owner: Rủi ro
+    signals: [nợ xấu, dự phòng, xoá nợ, thu hồi nợ, vintage]
+  - id: capital
+    question: Ai đang có thêm vốn hoặc đổi chủ (vốn Nhật, IPO, bán cổ phần), và họ sẽ dùng sức mạnh đó ở đâu?
+    owner: Chiến lược
+    signals: [IPO, cổ đông, bán vốn, tăng vốn, CAR, chi phí vốn, trái phiếu]
+  - id: regulation
+    question: Quy định mới nào thay đổi luật chơi (trần dư nợ, thu nợ, lãi suất, dữ liệu tín dụng) và Home Credit phải chuẩn bị gì?
+    owner: Pháp chế
+    signals: [NHNN, thông tư, nghị định, dự thảo, thanh tra, xử phạt]
+  - id: performance
+    question: Đối thủ đang đạt hay hụt kế hoạch, và áp lực đó có đẩy họ sang hành động nào trên thị trường không?
+    owner: Tài chính
+    signals: [lợi nhuận, kế hoạch, dư nợ, tăng trưởng, ROE]
+  - id: product
+    question: Sản phẩm hay mô hình mới nào (BNPL, thẻ, vay qua ứng dụng, đối tác fintech) có thể lấy khách của Home Credit?
+    owner: Sản phẩm
+    signals: [BNPL, mua trước trả sau, thẻ tín dụng, fintech, ra mắt, hợp tác]
+  - id: people
+    question: Thay đổi lãnh đạo hay tổ chức nào ở đối thủ báo trước một hướng đi mới?
+    owner: Ban điều hành
+    signals: [tổng giám đốc, bổ nhiệm, từ nhiệm, tái cấu trúc]

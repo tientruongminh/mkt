@@ -25,6 +25,7 @@
   function refs(text) {
     return esc(text).replace(/\[(\d+)\]/g, function (m, n) {
       var s = SRC[n];
+      if (s && !s.url) return '<span class="src" title="[' + n + '] ' + esc(s.title) + ' (không có liên kết công khai)">' + n + '</span>';
       return s ? '<a class="src" href="' + esc(s.url) + '" target="_blank" rel="noopener" title="[' + n + '] ' + esc(s.title) + '">' + n + '</a>'
         : '<span class="src" title="Nguồn [' + n + ']">' + n + '</span>';
     });
@@ -78,7 +79,7 @@
     }
     $('.site-foot').innerHTML = '<div class="foot-in">' +
       '<span class="brand-sm"><span class="logo sm" aria-hidden="true">MI</span>Market Intelligence · chỉ dùng nguồn công khai</span>' +
-      '<nav class="foot-links" aria-label="Phụ"><a href="bao-cao.html">Kho báo cáo</a><a href="co-so-khoa-hoc.html">Cơ sở khoa học</a>' +
+      '<nav class="foot-links" aria-label="Phụ"><a href="bao-cao.html">Kho báo cáo</a><a href="chay-pipeline.html">Chạy pipeline</a><a href="co-so-khoa-hoc.html">Cơ sở khoa học</a>' +
       '<button type="button" class="linklike" id="tagtoggle" aria-pressed="false">Hiện mã thiết kế</button></nav></div>';
     var btn = $('#tagtoggle');
     function apply(on) {
@@ -735,10 +736,113 @@
       '<div><button type="button" class="btn" id="clearhist">Xoá lịch sử trên máy này</button></div></section>';
   }
 
+
+  /* ---------- pipeline checklist (served by app/server.py; read-only elsewhere) ---------- */
+  var NOTE_WORDS = {
+    observed: 'link thấy', already_downloaded: 'đã có', selected: 'chọn', fetched: 'đã tải', failed: 'lỗi',
+    accept: 'nhận', hold: 'giữ', reject: 'loại', documents: 'tài liệu', new_figures: 'số liệu mới',
+    new_insights: 'insight mới', insights: 'insight', stale: 'chưa đọc lại', number: 'bản tin số',
+    previous: 'trước đó', id: 'kỳ', stories: 'câu chuyện', quiz: 'câu hỏi', cards: 'thẻ nhớ', by_model: 'AI viết',
+    calls: 'lượt gọi AI', cached: 'dùng lại', seconds: 'giây', commit: 'commit', pushed: 'đã push',
+    sources: 'nguồn', facts: 'dữ kiện', news: 'tin', prior_reports: 'báo cáo cũ', period: 'kỳ', kind: 'loại'
+  };
+  function noteText(note) {
+    return String(note || '').split(' · ').map(function (part) {
+      var kv = part.split(' '), k = kv.shift();
+      return (NOTE_WORDS[k] || k.replace(/_/g, ' ')) + ' ' + kv.join(' ');
+    }).join(' · ');
+  }
+  function stepTitle(t) {
+    // log banners are upper case; the page uses sentence case and keeps names as written
+    return (t.charAt(0) + t.slice(1).toLowerCase()).replace(/\bai\b/gi, 'AI').replace(/gitlab/i, 'GitLab').replace(/\bgold\b/, 'Gold');
+  }
+  function clock(sec) {
+    if (sec == null) return '';
+    sec = Math.max(0, Math.round(sec));
+    return sec >= 60 ? Math.floor(sec / 60) + ' phút ' + ('0' + sec % 60).slice(-2) + ' giây' : sec + ' giây';
+  }
+  var STEP_WORD = { pending: 'Chưa chạy', running: 'Đang chạy', done: 'Xong', warning: 'Xong, cần xem', failed: 'Dừng ở đây', skipped: 'Bỏ qua' };
+  var RUN_WORD = { idle: 'Chưa có lượt nào', running: 'Đang chạy', completed: 'Hoàn tất', failed: 'Dừng giữa chừng' };
+  function runPage() {
+    var timer = null, live = true, startedAt = 0, local = false, runId = null;
+    $('#main').innerHTML =
+      '<div class="stack" style="max-width:860px"><span class="eyebrow">Vận hành</span><h1>Chạy pipeline</h1>' +
+      '<p class="lead small muted">Mỗi lượt đi qua các bước dưới đây theo thứ tự. Dấu tích hiện khi bước xong; bước có cảnh báo vẫn chạy tiếp và được đánh dấu để bạn xem lại trong log.' + tag(55) + '</p></div>' +
+      '<section class="card runhead" aria-live="polite" id="runhead"></section>' +
+      '<ol class="checklist" id="steps" aria-label="Các bước của lượt chạy"></ol>' +
+      '<p class="small muted" id="runfoot"></p>';
+    function head(p) {
+      var st = p.status || 'idle';
+      var elapsed = p.elapsed != null ? p.elapsed + (st === 'running' ? (Date.now() - startedAt) / 1000 : 0) : null;
+      var done = (p.steps || []).filter(function (s) { return s.status === 'done' || s.status === 'warning' || s.status === 'skipped'; }).length;
+      var total = (p.steps || []).length;
+      $('#runhead').innerHTML =
+        '<div class="runhead-in"><div class="stack" style="gap:4px">' +
+        '<span class="runstate ' + esc(st) + '">' + (st === 'running' ? '<span class="spin" aria-hidden="true"></span>' : '') + esc(RUN_WORD[st] || st) + '</span>' +
+        (p.id ? '<span class="small muted num">Lượt ' + esc(String(p.id).slice(0, 8)) + (p.mode ? ' · ' + esc(p.mode === 'auto_collect' ? 'tự thu thập' : p.mode === 'upload' ? 'tài liệu tải lên' : p.mode) : '') +
+          (p.started ? ' · bắt đầu ' + esc(String(p.started).slice(11, 16)) : '') + (elapsed != null ? ' · ' + clock(elapsed) : '') + '</span>' : '') +
+        '</div><div class="runhead-act">' +
+        (local ? '<button type="button" class="btn primary" id="runbtn"' + (st === 'running' ? ' disabled' : '') + '>' + (st === 'running' ? 'Đang chạy…' : 'Chạy lượt mới') + '</button>' : '') +
+        (p.id && local ? '<a class="btn" href="/runs/' + esc(p.id) + '/run.log" target="_blank" rel="noopener">Xem log</a>' : '') + '</div></div>' +
+        (total ? '<div class="runbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '" aria-label="Số bước đã xong"><span style="width:' + Math.round(done * 100 / total) + '%"></span></div>' +
+          '<span class="small muted num">' + done + '/' + total + ' bước</span>' : '') +
+        (p.last && st === 'running' ? '<p class="small mono runlast">' + esc(p.last) + '</p>' : '');
+      var btn = $('#runbtn');
+      if (btn) btn.addEventListener('click', start);
+    }
+    function steps(p) {
+      $('#steps').innerHTML = (p.steps || []).map(function (s, k) {
+        var warn = Object.keys(s.warnings || {}).map(function (t) { return t + ' ' + s.warnings[t]; }).join(' · ');
+        var time = s.status === 'running' && p.running_for != null ? clock(p.running_for + (Date.now() - startedAt) / 1000) : clock(s.seconds);
+        return '<li class="step ' + esc(s.status) + '"' + (s.status === 'running' ? ' aria-current="step"' : '') + '>' +
+          '<span class="tick" aria-hidden="true">' + (s.status === 'done' ? '✓' : s.status === 'warning' ? '!' : s.status === 'failed' ? '×' : s.status === 'skipped' ? '–' : k + 1) + '</span>' +
+          '<div class="step-body"><div class="step-top"><b>' + esc(stepTitle(s.title)) + '</b>' +
+          '<span class="small step-state">' + esc(STEP_WORD[s.status] || s.status) + (time ? ' · <span class="num">' + time + '</span>' : '') + '</span></div>' +
+          '<span class="small muted">' + esc(s.purpose) + '</span>' +
+          (s.note ? '<span class="small num step-note">' + esc(noteText(s.note)) + '</span>' : '') +
+          (warn ? '<span class="small step-warn">Cần xem: ' + esc(warn) + '</span>' : '') + '</div></li>';
+      }).join('');
+    }
+    function draw(p) {
+      startedAt = Date.now();
+      runId = p.id || runId;
+      head(p); steps(p);
+      clearTimeout(timer);
+      if (live) timer = setTimeout(poll, p.status === 'running' ? 1500 : 6000);
+    }
+    function poll() {
+      fetch('/api/progress' + (runId ? '?run=' + runId : ''), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (p) { local = true; $('#runfoot').textContent = 'Tự cập nhật mỗi 1,5 giây khi đang chạy.'; draw(p); })
+        .catch(function () {
+          live = false;
+          $('#runhead').innerHTML = '<div class="stack" style="gap:6px"><b>Trang này chỉ chạy được trên máy chạy pipeline</b>' +
+            '<span class="small muted">Mở <span class="mono">python app/server.py</span> trên máy đó rồi vào địa chỉ 127.0.0.1 mà terminal in ra, đường dẫn /v2/chay-pipeline.html. Bản đăng trên GitLab Pages chỉ để đọc báo cáo.</span></div>';
+          $('#steps').innerHTML = '';
+        });
+    }
+    function start() {
+      var btn = $('#runbtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang bắt đầu…'; }
+      fetch('/api/run', { method: 'POST', headers: { 'X-MI-Demo': 'local' } })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok && !res.j.id) throw new Error(res.j.error || 'Không bắt đầu được.');
+          runId = res.j.id; live = true;
+          setTimeout(poll, 400);
+        })
+        .catch(function (e) {
+          $('#runfoot').textContent = e.message || 'Không bắt đầu được.';
+          if (btn) { btn.disabled = false; btn.textContent = 'Chạy lượt mới'; }
+        });
+    }
+    poll();
+  }
+
   /* ---------- boot ---------- */
   var page = document.body.dataset.page;
-  if (page !== 'rationale') $('#main').innerHTML = '<div class="loading" role="status"><span class="spin" aria-hidden="true"></span>Đang mở báo cáo…</div>';
-  if (page === 'archive' || page === 'rationale') { shell(null); if (page === 'archive') archive(); return; }
+  if (page !== 'rationale' && page !== 'run') $('#main').innerHTML = '<div class="loading" role="status"><span class="spin" aria-hidden="true"></span>Đang mở báo cáo…</div>';
+  if (page === 'archive' || page === 'rationale' || page === 'run') { shell(null); if (page === 'archive') archive(); if (page === 'run') runPage(); return; }
   loadReport().then(function (R) {
     shell(R);
     ({ home: home, story: story, score: score, news: news, quiz: practice, full: full })[page](R);

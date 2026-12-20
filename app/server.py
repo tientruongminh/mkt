@@ -21,10 +21,12 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]      # project root (app/..)
 APP = ROOT / 'app'
 WEB = APP / 'web'                                 # dashboard and live page served at /
+WEB_V2 = APP / 'web-v2'                           # report site served at /v2/ (reports from var/live/reports)
 SCRIPTS = ROOT / 'scripts'
 DATA = ROOT / 'var' / 'live'                      # state/, runs/, uploads/, logs/
 LOGS = DATA / 'logs'                              # one <run id>.log per run
 STATE = DATA / 'state'
+REPORTS = DATA / 'reports'                        # web-v2 reports written by `python -m mi.report`
 MAX_UPLOAD = 64 * 1024 * 1024
 # GitLab Pages repository: every successful run is pushed there (MI_PUBLISH_PAGES=0 turns it off).
 PAGES_REPO = Path(os.environ.get('MI_PAGES_REPO') or ROOT / 'var' / 'pages')
@@ -34,9 +36,12 @@ ASSETS = {'live.html', 'live.js',
 RUN_FILE = re.compile(r'/runs/([a-f0-9]{32})/(latest\.json|review\.json|source_history\.json|batch\.json|evidence/[a-f0-9]{64}\.(?:pdf|txt))')
 RUN_LOG = re.compile(r'/runs/([a-f0-9]{32})/run\.log')
 LOGO_FILE = re.compile(r'logos/[a-z0-9]+\.(?:svg|png|jpg)')   # company badges shown in the bulletin
+V2_PAGE = re.compile(r'[a-z0-9-]+\.html|assets/[a-z0-9-]+\.(?:js|css|svg|png|woff2)')
+V2_REPORT = re.compile(r'reports/(?:index\.json|(?:\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?)/(?:report\.json|[\w.-]+\.pdf))')
 LOCK = Lock()
 MAX_LINES = 3000
 RUN = {'status': 'idle', 'lines': deque(maxlen=MAX_LINES)}
+LAYOUT = {'current': None}                        # RunLayout of the newest run (checklist page)
 SECRET = ''
 
 
@@ -107,12 +112,46 @@ def publish_pages(run_id, out):
         return 'failed' if process.wait() else 'published'
 
 
+def write_report(run_id, out):
+    """Weekly report + quiz for web-v2 (python -m mi.report). Never fails the run itself.
+
+    About 8 model calls a week, cached by input; MI_REPORT_AI=0 builds it from data only."""
+    if os.environ.get('MI_REPORT', '1') == '0':
+        out('  report      SKIPPED  MI_REPORT=0')
+        return 'off'
+    command = [sys.executable, '-u', '-m', 'mi.report', '--run-dir', str(DATA / 'runs' / run_id),
+               '--out', str(REPORTS), '--kind', os.environ.get('MI_REPORT_KIND', 'week')]
+    if os.environ.get('MI_REPORT_AI', '1') == '0':
+        command.append('--no-ai')
+    env = dict(os.environ, PYTHONIOENCODING='utf-8',
+               PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT / 'src'), os.environ.get('PYTHONPATH')])))
+    with subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding='utf-8', errors='replace') as process:
+        for line in process.stdout:
+            out(line)
+        if process.wait():
+            out('  report      WARN     report writer stopped; the bulletin is unchanged')
+            return 'failed'
+    return 'written'
+
+
+def save_progress(run_id, progress):
+    """Checklist snapshot beside the log, so a finished run still shows its ticks."""
+    target = LOGS / f'{run_id}.progress.json'
+    temporary = target.with_suffix('.tmp')
+    temporary.write_text(json.dumps(progress, ensure_ascii=False), encoding='utf-8')
+    temporary.replace(target)
+
+
 def run_local(run_id, *, resume=False, upload=None):
     DATA.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     with (LOGS / f'{run_id}.log').open('w', encoding='utf-8') as log:
         from backend.runlog import RunLayout
-        out = RunLayout(run_id, lambda text: write_log(text, log)).feed   # header, step banners, summary
+        layout = RunLayout(run_id, lambda text: write_log(text, log),
+                           on_change=lambda progress: save_progress(run_id, progress))
+        LAYOUT['current'] = layout
+        out = layout.feed                                               # header, step banners, summary
         try:
             mode = 'upload' if upload is not None else 'resume' if resume else 'auto_collect'
             out(f'  demo        START    run={run_id} mode={mode} utc={datetime.now(timezone.utc).isoformat()}')
@@ -149,8 +188,9 @@ def run_local(run_id, *, resume=False, upload=None):
                     if key in summary))
             except (OSError, ValueError):
                 pass
+            report = write_report(run_id, out) if upload is None else 'skipped'
             pages = publish_pages(run_id, out) if upload is None else 'skipped'
-            receipt = {'id': run_id, 'status': 'completed', 'counts': counts, 'pages': pages,
+            receipt = {'id': run_id, 'status': 'completed', 'counts': counts, 'pages': pages, 'report': report,
                        'result': '/runs/' + run_id + '/latest.json'}
             if upload is not None:
                 receipt['upload_name'] = RUN['upload_name']
@@ -201,6 +241,43 @@ class DemoHandler(BaseHTTPRequestHandler):
             with LOCK:
                 snapshot = dict(RUN, lines=list(RUN['lines']), times=list(RUN.get('times') or []))
             self.reply(200, snapshot)
+            return
+        if path == '/api/progress':
+            # Vertical checklist: the running (or newest) run, or ?run=<id> from its saved snapshot.
+            query = dict(part.split('=', 1) for part in urlsplit(self.path).query.split('&') if '=' in part)
+            wanted = query.get('run', '')
+            layout = LAYOUT['current']
+            if layout is not None and wanted in {'', layout.run_id}:
+                with LOCK:
+                    snapshot = layout.progress()
+                self.reply(200, snapshot)
+                return
+            if not wanted:
+                logs = sorted(LOGS.glob('*.progress.json'), key=lambda f: f.stat().st_mtime, reverse=True)
+                wanted = logs[0].name.split('.')[0] if logs else ''
+            if re.fullmatch(r'[a-f0-9]{32}', wanted) and (LOGS / f'{wanted}.progress.json').is_file():
+                self.send_file(LOGS / f'{wanted}.progress.json')
+                return
+            from backend.runlog import STEPS
+            self.reply(200, {'id': None, 'status': 'idle', 'steps': [
+                {'title': title, 'purpose': purpose, 'status': 'pending'} for title, _, purpose in STEPS]})
+            return
+        if path in {'/v2', '/v2/'}:
+            self.send_response(302)
+            self.send_header('Location', '/v2/index.html')
+            self.end_headers()
+            return
+        if path.startswith('/v2/'):
+            file = path.removeprefix('/v2/')
+            if V2_PAGE.fullmatch(file):
+                self.send_file(WEB_V2 / file)
+                return
+            if V2_REPORT.fullmatch(file):
+                # Reports from runs on this computer first; the sample reports shipped with the site after.
+                local = REPORTS / file.removeprefix('reports/')
+                self.send_file(local if local.is_file() else WEB_V2 / file)
+                return
+            self.send_error(404)
             return
         if path == '/api/editions':
             # Successful runs in order (ledger written only after a complete export), newest last.

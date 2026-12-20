@@ -1,0 +1,165 @@
+"""Offline tests for the report writer (no network, no API key): python -m unittest discover tests"""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+
+import make_run  # noqa: E402
+from mi.report import __main__ as cli  # noqa: E402
+from mi.report.check import Support, calc_results, numbers_in  # noqa: E402
+
+
+def _n(inputs, title_part):
+    """Source number of the first fact line mentioning title_part."""
+    for line in inputs["facts"].splitlines():
+        if title_part in line:
+            return int(line.split("[")[1].split("]")[0])
+    raise AssertionError(title_part)
+
+
+class FakeClient:
+    """Answers like the hosted model would, including two mistakes the checks must catch."""
+
+    def __init__(self):
+        self.tasks = []
+
+    def complete(self, prompt_id, inputs, *, contains_internal_data):
+        assert contains_internal_data is False
+        task = prompt_id.rsplit(".", 1)[-1]
+        self.tasks.append(task)
+        if task == "analyst":
+            if inputs["company"] != "FE CREDIT":
+                return {"trend": "● giữ nguyên", "thesis": "Giữ nguyên vị thế", "findings": []}
+            n = _n(inputs, "kế hoạch")
+            return {"trend": "▼ yếu đi", "thesis": "Phòng thủ, làm sạch nợ",
+                    "findings": [{
+                        "kit": "performance", "importance": 5, "status": "Mới",
+                        "title": "FE còn thiếu 868 tỷ so với kế hoạch lợi nhuận 2026",
+                        "stat": "868 tỷ", "stat_label": "lợi nhuận còn thiếu so với kế hoạch 2026",
+                        "what": [f"LNTT 9T/2026 đạt 311 tỷ, bằng 26% kế hoạch 1.179 tỷ [{n}]",
+                                 f"FE giảm lãi suất trả góp xuống 9.999 đồng [{n}]",          # invented: must go
+                                 "Không có nguồn cho câu này"],                                 # uncited: must go
+                        "calc": "1.179 − 311 = 868 tỷ; 311 ÷ 1.179 = 26%",
+                        "progress": 26, "target": 75,
+                        "sowhat": [{"text": "Áp lực Q4 có thể đẩy FE nới điều kiện tại đại lý", "inference": True},
+                                   {"text": "Thị phần FE giảm 4,2 điểm", "inference": False}],      # unsupported fact
+                        "todo": [{"owner": "Kinh doanh", "task": "Khảo sát 10 đại lý xe máy của FE", "due": "08/01/2027"}],
+                        "bottom_line": "Giữ giá Tết, theo dõi điểm bán", "change": ["FE giảm lãi suất thật tại đại lý"],
+                        "confidence": 3, "confidence_note": "Số từ báo cáo ngân hàng mẹ", "facts": ["F1"]}],
+                    "profile": {"owner": "VPBank 50%, SMBCCF 49%", "business": "Cho vay tiêu dùng lớn nhất nhóm",
+                                "metrics": [["LNTT 9T/2026", f"311 tỷ [{n}]"]], "strengths": [{"text": "Quy mô", "inference": False}],
+                                "weaknesses": [], "strategy": [], "moat": "Quy mô (mạnh)"},
+                    "synthesis": {"durable": "Quy mô", "vulnerable": "Nợ xấu", "trajectory": "Phòng thủ"},
+                    "signposts": [{"signal": "FE giảm lãi suất tại đại lý", "then": "Xem lại giá"}],
+                    "calendar": [["28/02/2027", f"Hết chiến dịch Tết của FE [{n}]"]], "need_more": ["Số FE 9T/2026 chi tiết"]}
+        if task == "editor":
+            k = next(int(line.split("[")[1].split("]")[0]) for line in inputs["news"].splitlines() if "14,9%" in line)
+            return {"title": "Cạnh tranh tài chính tiêu dùng tuần 52", "headline": "FE còn thiếu 868 tỷ so với kế hoạch",
+                    "summary": [{"claim": "FE còn thiếu 868 tỷ", "rest": "Giữ giá Tết", "owner": "Kinh doanh"}],
+                    "decisions": [{"owner": "Kinh doanh", "due": "trước 08/01/2027", "question": "Giữ hay giảm lãi suất Tết?",
+                                   "advice": "Giữ, trừ khi FE giảm thật"}],
+                    "stories": ["fe.0", "nonexistent.3"],
+                    "overview": {"headline": "Nợ xấu ngành tăng nhanh hơn dư nợ",
+                                 "kpis": [{"v": "14,9%", "l": "nợ xấu ngành tăng 6T/2026", "src": f"[{k}]"},
+                                          {"v": "77,7%", "l": "con số bịa", "src": f"[{k}]"}], "trends": []},
+                    "theses": [{"company": "FE CREDIT", "trend": "▼ yếu đi", "text": "Phòng thủ"}],
+                    "short_news": [{"text": "NHNN đề xuất trần 400 triệu", "src": "[99]"}],
+                    "news_story": [{"n": 1, "story": 0}], "calendar": [], "need_more": []}
+        if task == "critic":
+            return {"issues": [{"path": "stories[0].bottom_line", "problem": "mơ hồ",
+                                "fix": "Giữ giá Tết; khảo sát 10 đại lý trước 08/01/2027", "make_inference": False}],
+                    "verdict": "Ổn"}
+        if task == "quiz":
+            n = int(inputs["stories"][0]["what"][0].split("[")[1].split("]")[0])
+            return {"quiz": [{"kind": "Số 1 · FE CREDIT", "text": "FE đạt bao nhiêu % kế hoạch lợi nhuận sau 9 tháng?",
+                              "min": 0, "max": 100, "step": 1, "unit": "%", "answer": 26, "why": "311/1.179", "src": f"[{n}]", "story": 0},
+                             {"kind": "Số 2", "text": "Câu bịa", "min": 0, "max": 100, "step": 1, "unit": "%", "answer": 63,
+                              "why": "", "src": f"[{n}]", "story": 0}],
+                    "flashcards": [{"q": "FE còn thiếu bao nhiêu so với kế hoạch?", "a": "868 tỷ", "note": "", "src": f"[{n}]", "story": 0},
+                                   {"q": "Thẻ bịa", "a": "4.321 tỷ", "note": "", "src": f"[{n}]", "story": 0}]}
+        raise AssertionError(task)
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        make_run.main(self.tmp / "run")
+
+    def run_cli(self, client=None, period="2026-W52"):
+        args = ["--run-dir", str(self.tmp / "run"), "--out", str(self.tmp / "reports"), "--period", period,
+                "--today", "2026-12-28", "--cache-dir", str(self.tmp / "cache")]
+        if client is None:
+            args.append("--no-ai")
+            cli.main(args)
+        else:
+            from mi.report import writer
+            original = writer.Model.__init__
+
+            def init(model, _client, cache_dir, workers=4, log=print):
+                original(model, client, cache_dir, workers, log)
+            writer.Model.__init__ = init
+            try:
+                import mi.core.llm
+                saved = mi.core.llm.LLMClient
+                mi.core.llm.LLMClient = lambda settings: client
+                cli.main(args)
+            finally:
+                writer.Model.__init__ = original
+                mi.core.llm.LLMClient = saved
+        report = json.loads((self.tmp / "reports" / period / "report.json").read_text(encoding="utf-8"))
+        audit = json.loads((self.tmp / "reports" / period / "audit.json").read_text(encoding="utf-8"))
+        return report, audit
+
+    def test_numbers(self):
+        self.assertEqual([t for t, _ in numbers_in("LNTT 9T/2026 311 tỷ, 26% [1], ngày 01/12/2026, 3 việc")], ["311", "26"])
+        self.assertEqual(calc_results("1.179 − 311 = 868 tỷ; 311 ÷ 1.179 = 26%"), ([868.0, 26.0], []))
+        self.assertEqual(calc_results("1.179 − 311 = 900")[0], [])
+        self.assertEqual(Support("kế hoạch 1.179 tỷ").unsupported("1.179 và 868", [868]), [])
+
+    def test_data_only_report_renders_every_section(self):
+        report, _ = self.run_cli()
+        for key in ("summary", "stories", "scorecard", "news", "quiz", "flashcards", "overview", "landscape",
+                    "comparison", "benchmark", "synthesis", "method", "sources"):
+            self.assertIn(key, report)
+        self.assertTrue(report["stories"])
+        self.assertFalse(report["generated"]["by_model"])
+        self.assertTrue(all(story["company"] != "Home Credit Vietnam" for story in report["stories"]))
+        index = json.loads((self.tmp / "reports" / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(index["reports"][0]["id"], "2026-W52")
+
+    def test_agent_report_is_checked(self):
+        client = FakeClient()
+        report, audit = self.run_cli(client)
+        self.assertEqual(sorted(set(client.tasks)), ["analyst", "critic", "editor", "quiz"])
+        story = report["stories"][0]
+        self.assertTrue(report["generated"]["by_model"])
+        self.assertEqual(len(story["what"]), 1, story["what"])                      # invented and uncited removed
+        self.assertIn("1.179", story["what"][0])
+        self.assertEqual(story["stat"], "868 tỷ")                                    # supported by the calculation
+        self.assertTrue(story["sowhat"][1]["inference"])                            # unsupported fact relabelled
+        self.assertIn("khảo sát 10 đại lý", story["bottom_line"])                   # critic fix applied
+        self.assertEqual([k["v"] for k in report["overview"]["kpis"]], ["14,9%"])   # invented KPI removed
+        self.assertEqual(report["short_news"][0]["src"], "")                        # unknown source dropped
+        self.assertEqual([q["answer"] for q in report["quiz"]], [26])
+        self.assertEqual([c["a"] for c in report["flashcards"]], ["868 tỷ"])
+        actions = {event["action"] for event in audit["events"]}
+        self.assertTrue({"removed_unsupported_number", "removed_uncited", "relabelled_inference", "critic_fixed"} <= actions)
+        # a second run reuses the cached answers: no new model calls
+        again = FakeClient()
+        self.run_cli(again)
+        self.assertEqual(again.tasks, [])
+
+    def test_followup_report_keeps_numbers_and_reviews(self):
+        self.run_cli(FakeClient())
+        report, _ = self.run_cli(FakeClient(), period="2027-W01")
+        self.assertEqual(report["number"], 2)
+        self.assertTrue(any(item.get("review") for item in report["quiz"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
