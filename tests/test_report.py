@@ -41,7 +41,10 @@ class FakeClient:
                         "kit": "performance", "importance": 5, "status": "Mới",
                         "title": "FE còn thiếu 868 tỷ so với kế hoạch lợi nhuận 2026",
                         "stat": "868 tỷ", "stat_label": "lợi nhuận còn thiếu so với kế hoạch 2026",
+                        "context": [f"Kế hoạch lợi nhuận trước thuế 2026 của FE là 1.179 tỷ [{n}]",
+                                    f"Nguồn tuần này không nêu lý do điều chỉnh [{n}]"],             # absence: must go
                         "what": [f"LNTT 9T/2026 đạt 311 tỷ, bằng 26% kế hoạch 1.179 tỷ [{n}]",
+                                 f"FE còn thiếu 868 tỷ so với kế hoạch lợi nhuận 2026 [{n}]",    # repeats the title: must go
                                  f"FE giảm lãi suất trả góp xuống 9.999 đồng [{n}]",          # invented: must go
                                  "Không có nguồn cho câu này"],                                 # uncited: must go
                         "calc": "1.179 − 311 = 868 tỷ; 311 ÷ 1.179 = 26%",
@@ -140,6 +143,7 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(report["generated"]["by_model"])
         self.assertEqual(len(story["what"]), 1, story["what"])                      # invented and uncited removed
         self.assertIn("1.179", story["what"][0])
+        self.assertEqual(len(story["context"]), 1, story["context"])                # "source does not say" removed
         self.assertEqual(story["stat"], "868 tỷ")                                    # supported by the calculation
         self.assertTrue(story["sowhat"][1]["inference"])                            # unsupported fact relabelled
         self.assertIn("khảo sát 10 đại lý", story["bottom_line"])                   # critic fix applied
@@ -148,7 +152,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual([q["answer"] for q in report["quiz"]], [26])
         self.assertEqual([c["a"] for c in report["flashcards"]], ["868 tỷ"])
         actions = {event["action"] for event in audit["events"]}
-        self.assertTrue({"removed_unsupported_number", "removed_uncited", "relabelled_inference", "critic_fixed"} <= actions)
+        self.assertTrue({"removed_unsupported_number", "removed_uncited", "relabelled_inference", "critic_fixed",
+                         "removed_absence", "removed_repeat_of_title"} <= actions)
         # a second run reuses the cached answers: no new model calls
         again = FakeClient()
         self.run_cli(again)

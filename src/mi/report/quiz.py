@@ -51,7 +51,7 @@ def _support_for(pack: Pack, stories: list[dict[str, Any]], src: str, story: int
     text = pack.source_text(numbers)
     derived: list[float] = []
     if story is not None and 0 <= story < len(stories):
-        text += " \n" + " ".join(stories[story].get("what") or [])
+        text += " \n" + " ".join((stories[story].get("context") or []) + (stories[story].get("what") or []))
         derived = calc_results(stories[story].get("calc") or "")[0]
     return Support(text), derived
 
@@ -152,9 +152,9 @@ def generate(pack: Pack, model: Any, stories: list[dict[str, Any]], audit: Audit
     if model is not None and stories:
         cited = set()
         for story in stories:
-            cited |= refs_in(" ".join(story.get("what") or []))
+            cited |= refs_in(" ".join((story.get("context") or []) + (story.get("what") or [])))
         compact = [{"index": i, "company": s["company"], "title": s["title"], "stat": s.get("stat"),
-                    "stat_label": s.get("stat_label"), "what": s["what"], "calc": s.get("calc"),
+                    "stat_label": s.get("stat_label"), "context": s.get("context") or [], "what": s["what"], "calc": s.get("calc"),
                     "bottom_line": s.get("bottom_line")} for i, s in enumerate(stories)]
         answer = model.ask("quiz", {"instructions": prompts.QUIZ, "period": pack.period.label, "stories": compact,
                                     "evidence": pack.fact_lines([f for f in pack.facts if f["n"] in cited], limit=12000)})

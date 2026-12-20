@@ -59,7 +59,7 @@ def _used_sources(report: dict[str, Any]) -> dict[int, list[str]]:
             used.setdefault(n, []).append(label)
 
     for index, story in enumerate(report.get("stories") or []):
-        for text in story.get("what") or []:
+        for text in (story.get("context") or []) + (story.get("what") or []):
             mark(text, f"Câu chuyện {index + 1}")
     for row in report["scorecard"]["rows"]:
         mark(" ".join(row[1:]), "bảng")
@@ -102,7 +102,7 @@ def compose(pack: Pack, written: dict[str, Any], quiz: list[dict[str, Any]], car
     # A story that cites the event's source analyses it, even when the editor's news_story list missed it.
     cited: dict[int, int] = {}
     for index, story in enumerate(written.get("stories") or []):
-        for text in story.get("what") or []:
+        for text in (story.get("what") or []) + (story.get("context") or []):
             for n in refs_in(text):
                 cited.setdefault(n, index)
     for event in news["events"]:
@@ -115,7 +115,7 @@ def compose(pack: Pack, written: dict[str, Any], quiz: list[dict[str, Any]], car
         "period_label": period.label, "period_start": period.start.isoformat(), "period_end": period.end.isoformat(),
         "published": published.isoformat(), "headline": written.get("headline") or "",
         "disclaimer": (f"Tài liệu phân tích từ {pack.stats['sources']} nguồn công khai, không phải công bố chính thức của "
-                       "Home Credit. Số liệu lấy từ nguồn, chưa được kiểm toán độc lập; nhận định gắn nhãn Suy luận."),
+                       "Home Credit. Số liệu lấy từ nguồn, chưa được kiểm toán độc lập; ý của người viết gắn nhãn Đánh giá."),
         "edition": edition, "audience": "Ban điều hành và các khối Chiến lược, Kinh doanh, Rủi ro, Tài chính của Home Credit Việt Nam",
         "summary": written.get("summary") or [], "decisions": written.get("decisions") or [],
         "stories": written.get("stories") or [], "scorecard": build.scorecard(pack), "theses": written.get("theses") or [],

@@ -154,9 +154,9 @@
         (read ? '<span class="readmark" style="margin-left:auto">✓ Đã đọc</span>' : '') + '</div>' +
         '<div style="display:flex;gap:8px 20px;align-items:flex-start;flex-wrap:wrap"><h3 style="flex:1 1 420px"><a href="cau-chuyen.html' + q + '&s=' + i + '">' + esc(s.title) + '</a></h3>' +
         '<div class="statbox" style="flex:0 0 auto;text-align:right;max-width:200px"><div class="stat num">' + esc(s.stat) + '</div><div class="small muted" style="line-height:1.35">' + esc(s.stat_label) + '</div></div></div>' +
-        (sw ? '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">Suy luận</span>' : '') + refs(sw.text) + '</p>'
+        (sw ? '<p style="color:var(--ink-2)"><b style="color:var(--ink)">Với Home Credit:</b> ' + (sw.inference ? '<span class="inf">Đánh giá</span>' : '') + refs(sw.text) + '</p>'
           : '<p class="small muted">Bản dựng từ dữ liệu: chưa có nhận định cho Home Credit.</p>') +
-        '<div class="foot"><span>' + ((s.todo || []).length ? 'Nên làm: <b style="color:var(--ink-2)">' + esc(s.todo.map(function (t) { return t.owner; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(' · ')) + '</b>' : '') + '</span>' +
+        '<div class="foot"><span>' + ((s.todo || []).length ? 'Đề xuất: <b style="color:var(--ink-2)">' + esc(s.todo.map(function (t) { return t.owner; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(' · ')) + '</b>' : '') + '</span>' +
         '<span class="num">' + (s.sources.match(/\[\d+\]/g) || []).length + ' nguồn</span>' +
         '<a class="go" href="cau-chuyen.html' + q + '&s=' + i + '">Đọc đầy đủ →</a></div></article>';
     }).join('');
@@ -186,7 +186,7 @@
       '<section class="dashed stack small" aria-labelledby="sk"><h2 id="sk" style="font-size:15px">Số này đã bỏ qua' + tag(13) + '</h2><span class="num">' + esc(R.source_log) + '</span><a href="tin-tuc.html' + q + '" style="font-weight:600">Xem tin đã lọc</a></section>' +
       '<section class="card stack small no-print" aria-labelledby="dl"><h2 id="dl" style="font-size:17px">Báo cáo này</h2>' + actions(R) + '<a href="bao-cao.html#lich-su" style="font-weight:600">Xem các số trước và lịch sử của bạn →</a></section>' +
       '</aside></div>' +
-      '<p class="foot-note">Chỉ dùng nguồn công khai. Mọi con số có nguồn [n]; nhận định không có trong nguồn gắn nhãn Suy luận. ' + esc(R.disclaimer) + tags(7, 29) + '</p>';
+      '<p class="foot-note">Chỉ dùng nguồn công khai. Mọi con số có nguồn [n]; ý không có trong nguồn là đánh giá của người viết, gắn nhãn Đánh giá. ' + esc(R.disclaimer) + tags(7, 29) + '</p>';
     document.title = 'Báo cáo tuần · Số ' + R.number + ' · Market Intelligence';
   }
 
@@ -194,8 +194,13 @@
   function story(R) {
     var i = Math.max(0, Math.min(R.stories.length - 1, parseInt(param('s') || '0', 10) || 0));
     var s = R.stories[i], q = '?r=' + encodeURIComponent(R.id);
-    var what = s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
-    var sowhat = s.sowhat.map(function (w) { return '<p style="font-size:17px">' + (w.inference ? '<span class="inf">Suy luận</span>' : '') + refs(w.text) + '</p>'; }).join('');
+    var li = function (w) { return '<li>' + refs(w) + '</li>'; };
+    var ul = '<ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;display:flex;flex-direction:column;gap:8px">';
+    var ctx = (s.context || []).map(li).join('');
+    var what = ctx
+      ? '<h3 class="sub">Trước đó</h3>' + ul + ctx + '</ul><h3 class="sub">Mới trong kỳ</h3>' + ul + s.what.map(li).join('') + '</ul>'
+      : ul + s.what.map(li).join('') + '</ul>';
+    var sowhat = s.sowhat.map(function (w) { return '<p style="font-size:17px">' + (w.inference ? '<span class="inf">Đánh giá</span>' : '') + refs(w.text) + '</p>'; }).join('');
     var todo = s.todo.map(function (t) { return '<tr><th scope="row">' + esc(t.owner) + '</th><td>' + esc(t.task) + '</td><td class="num">' + esc(t.due) + '</td></tr>'; }).join('');
     var change = (s.change || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
     var calc = '';
@@ -205,7 +210,7 @@
         '<div class="legend num"><span><i class="k"></i>Đã đạt <b style="color:var(--red-ink)">' + s.progress + '%</b></span><span><i class="k line"></i>Đúng tiến độ: ' + s.target + '%</span></div></div>' : '';
       calc = '<section class="card strong stack col-side" aria-labelledby="calc"><h2 id="calc" class="label" style="color:var(--ink-2)">Phép tính · tự kiểm được' + tags(16, 17) + '</h2>' +
         '<div class="calc num">' + esc(s.calc) + '</div>' + pct + '</section>';
-    } else {
+    } else if (s.stat) {
       calc = '<section class="card stack col-side" aria-labelledby="calc"><h2 id="calc" class="label">Con số chính</h2><div class="stat num" style="font-size:40px">' + esc(s.stat) + '</div><span class="small muted">' + esc(s.stat_label) + '</span></section>';
     }
     var prev = i > 0 ? '<a class="btn" href="cau-chuyen.html' + q + '&s=' + (i - 1) + '">← Câu trước</a>' : '<span></span>';
@@ -217,11 +222,11 @@
       '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><a href="index.html' + q + '" style="font-weight:600;text-decoration:none;min-height:44px;display:flex;align-items:center">← Báo cáo tuần · Số ' + R.number + '</a><span class="small muted num">Câu chuyện ' + (i + 1) + ' / ' + R.stories.length + '</span></div>' +
       '<div class="stack" style="max-width:980px"><div class="pills" style="gap:10px"><span class="chip">' + esc(s.company) + '</span>' + status(s.status) + conf(s.confidence) + (s.confidence_note ? '<span class="small muted">· ' + esc(s.confidence_note) + '</span>' : '') + tag(6) + '</div>' +
       '<h1 class="story-h1">' + esc(s.title) + tag(3) + '</h1>' +
-      (s.bottom_line ? '<p class="lead">Kết luận cho Home Credit: <b>' + esc(s.bottom_line) + '</b>' + tag(1) + '</p>' : '') + '</div>' +
-      '<div class="row"><section class="card stack col-main" aria-labelledby="what"><h2 id="what" class="label">1 · Chuyện gì xảy ra' + tags(4, 28) + '</h2><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;display:flex;flex-direction:column;gap:8px">' + what + '</ul></section>' + calc + '</div>' +
-      '<section class="card stack" style="max-width:980px" aria-labelledby="sw"><h2 id="sw" class="label">2 · Vậy thì sao với Home Credit' + tag(7) + '</h2>' + sowhat + '</section>' +
-      '<section class="stack" style="max-width:980px" aria-labelledby="td"><h2 id="td" class="label">3 · Nên làm' + tag(5) + '</h2><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:22%">Khối</th><th scope="col" style="width:56%">Việc</th><th scope="col" style="width:22%">Hạn</th></tr></thead><tbody>' + todo + '</tbody></table></div></section>' +
-      (change ? '<section class="dashed stack" style="max-width:980px" aria-labelledby="ch"><h2 id="ch" style="font-size:16px">Điều gì sẽ làm nhận định này sai?' + tag(8) + '</h2><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">' + change + '</ul></section>' : '') +
+      (s.bottom_line ? '<p class="lead"><b>' + esc(s.bottom_line) + '</b>' + tag(1) + '</p>' : '') + '</div>' +
+      '<div class="row"><section class="card stack col-main" aria-labelledby="what"><h2 id="what" class="label">1 · Diễn biến' + tags(4, 28, 57) + '</h2>' + what + '</section>' + calc + '</div>' +
+      (sowhat ? '<section class="card stack" style="max-width:980px" aria-labelledby="sw"><h2 id="sw" class="label">2 · Tác động đến Home Credit' + tag(7) + '</h2>' + sowhat + '</section>' : '') +
+      '<section class="stack" style="max-width:980px" aria-labelledby="td"><h2 id="td" class="label">3 · Đề xuất' + tag(5) + '</h2><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:22%">Khối</th><th scope="col" style="width:56%">Việc</th><th scope="col" style="width:22%">Hạn</th></tr></thead><tbody>' + todo + '</tbody></table></div></section>' +
+      (change ? '<section class="dashed stack" style="max-width:980px" aria-labelledby="ch"><h2 id="ch" style="font-size:16px">Khi nào cần xem lại nhận định này' + tag(8) + '</h2><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">' + change + '</ul></section>' : '') +
       '<section class="stack small" style="max-width:980px" aria-labelledby="sr"><h2 id="sr" style="font-size:16px">Nguồn' + tags(19, 22) + '</h2><p class="num" style="color:var(--ink-2)">' + refs(s.sources) + '</p><span class="small muted">Bấm số để mở bài gốc ở tab mới.</span></section>' +
       '<section class="card no-print" style="max-width:980px;display:flex;flex-wrap:wrap;align-items:center;gap:12px" aria-labelledby="fb"><h2 id="fb" style="font-size:16px;flex:1 1 280px">Câu chuyện này có giúp bạn ra quyết định không?' + tag(31) + '</h2>' +
       '<button type="button" class="btn" data-vote="yes" aria-pressed="false">Có, dùng được</button><button type="button" class="btn" data-vote="no" aria-pressed="false">Không, vì…</button>' +
@@ -377,7 +382,7 @@
     }
     $('#main').innerHTML =
       '<div class="stack" style="max-width:900px"><span class="eyebrow">Tin báo chí · Số ' + R.number + ' · ' + esc(R.period_label) + '</span><h1>' + esc(N.headline) + '</h1>' +
-      '<p class="lead">Đây là nguyên liệu, không phải phân tích: tin báo chí trong kỳ, các bài cùng một sự kiện gom thành một dòng, tiêu đề giữ của nơi đăng. Phần phân tích nằm ở trang Báo cáo; dòng nào có nút "Phân tích trong báo cáo" là tin đã được dùng.' + tags(21, 22) + '</p></div>' +
+      '<p class="lead">Đây là nguyên liệu, không phải phân tích: tin báo chí trong kỳ, các bài cùng một sự kiện gom thành một dòng, tiêu đề giữ của nơi đăng. Phần phân tích nằm ở trang Báo cáo: dòng có nhãn "Có phân tích" là tin đã được dùng, bấm "Chi tiết" để mở bài gốc hoặc phân tích.' + tags(21, 22) + '</p></div>' +
       '<div class="dashed small" style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center"><b>Đã lọc khỏi trang</b>' + N.filtered.map(function (f) { return '<span class="num">' + esc(f) + '</span>'; }).join('') + tag(13) + '</div>' +
       '<div class="stack" style="gap:10px"><input type="search" id="news-q" class="search" placeholder="Tìm theo từ khoá: nợ xấu, Mcredit, IPO… (không cần gõ dấu)" aria-label="Tìm tin theo từ khoá" autocomplete="off">' +
       '<div class="pills filters" id="f-co" role="group" aria-label="Lọc theo công ty"></div><div class="pills filters" id="f-topic" role="group" aria-label="Lọc theo chủ đề"></div>' +
@@ -641,19 +646,20 @@
     return '<span class="rate" aria-label="' + n + ' trên 3">' + [1, 2, 3].map(function (k) { return k <= n ? '●' : '○'; }).join('') + '</span>';
   }
   function bullets(list) {
-    return '<ul class="bl">' + list.map(function (p) { return '<li>' + (p.inference ? '<span class="inf">Suy luận</span>' : '') + refs(p.text) + '</li>'; }).join('') + '</ul>';
+    return '<ul class="bl">' + list.map(function (p) { return '<li>' + (p.inference ? '<span class="inf">Đánh giá</span>' : '') + refs(p.text) + '</li>'; }).join('') + '</ul>';
   }
   function storyFull(s, i, q) {
-    var what = s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
+    var what = (s.context || []).map(function (w) { return '<li class="ctx">' + refs(w) + '</li>'; }).join('') +
+      s.what.map(function (w) { return '<li>' + refs(w) + '</li>'; }).join('');
     var todo = s.todo.map(function (t) { return '<tr><th scope="row">' + esc(t.owner) + '</th><td>' + esc(t.task) + '</td><td class="num">' + esc(t.due) + '</td></tr>'; }).join('');
     return '<article class="fstory" id="s' + (i + 1) + '"><div class="pills" style="gap:8px"><span class="chip">' + (i + 1) + ' · ' + esc(s.company) + '</span>' + status(s.status) + conf(s.confidence) + '</div>' +
       '<h3>' + esc(s.title) + '</h3>' +
-      (s.bottom_line ? '<p class="bl-line"><b>Kết luận cho Home Credit:</b> ' + esc(s.bottom_line) + '</p>' : '') +
-      '<div class="fgrid"><div><h4>Chuyện gì xảy ra</h4><ul class="bl">' + what + '</ul></div>' +
-      '<div><h4>Vậy thì sao với Home Credit</h4>' + bullets(s.sowhat) + '</div></div>' +
+      (s.bottom_line ? '<p class="bl-line"><b>' + esc(s.bottom_line) + '</b></p>' : '') +
+      '<div class="fgrid"><div><h4>Diễn biến</h4><ul class="bl">' + what + '</ul></div>' +
+      '<div><h4>Tác động đến Home Credit</h4>' + bullets(s.sowhat) + '</div></div>' +
       (s.calc ? '<div class="calc num"><b>Phép tính:</b> ' + refs(s.calc) + '</div>' : '') +
-      '<h4>Nên làm</h4><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:24%">Khối</th><th scope="col">Việc</th><th scope="col" style="width:20%">Hạn</th></tr></thead><tbody>' + todo + '</tbody></table></div>' +
-      ((s.change || []).length ? '<p class="small"><b>Điều gì sẽ làm nhận định này sai:</b> ' + s.change.map(esc).join(' · ') + '</p>' : '') +
+      '<h4>Đề xuất</h4><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:24%">Khối</th><th scope="col">Việc</th><th scope="col" style="width:20%">Hạn</th></tr></thead><tbody>' + todo + '</tbody></table></div>' +
+      ((s.change || []).length ? '<p class="small"><b>Khi nào cần xem lại:</b> ' + s.change.map(esc).join(' · ') + '</p>' : '') +
       '<p class="small muted"><b>Độ tin cậy:</b> ' + esc(s.confidence_note) + '. <b>Nguồn:</b> ' + refs(s.sources) +
       '<span class="no-print"> · <a href="cau-chuyen.html' + q + '&s=' + i + '">mở riêng câu chuyện này</a></span></p></article>';
   }
@@ -672,7 +678,7 @@
     var Cc = '<p class="lead"><b>' + esc(L.headline) + '</b></p>' + scatter(L) +
       '<div class="grid2">' + L.groups.map(function (g) { return '<div class="card stack" style="gap:6px"><b>' + esc(g.name) + '</b><span class="small muted">' + esc(g.members) + '</span><span class="small">' + refs(g.text) + '</span></div>'; }).join('') + '</div>';
     var D = R.profiles.map(function (p) {
-      var cell = function (list) { return '<ul class="bl">' + list.map(function (x) { return '<li>' + (x.inference ? '<span class="inf">Suy luận</span>' : '') + refs(x.text) + '</li>'; }).join('') + '</ul>'; };
+      var cell = function (list) { return '<ul class="bl">' + list.map(function (x) { return '<li>' + (x.inference ? '<span class="inf">Đánh giá</span>' : '') + refs(x.text) + '</li>'; }).join('') + '</ul>'; };
       return '<article class="prof"><div class="prof-h"><h3>' + esc(p.company) + '</h3><span class="' + (p.trend.indexOf('▼') === 0 ? 'down' : 'up') + '">' + esc(p.trend) + '</span><span class="small muted">' + refs(p.owner) + '</span></div>' +
         '<p>' + refs(p.business) + '</p><div class="prof-g"><table class="t kv"><tbody>' + p.metrics.map(function (m) { return '<tr><th scope="row">' + esc(m[0]) + '</th><td class="num">' + refs(m[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
         '<div class="qual"><div><h4>Điểm mạnh</h4>' + cell(p.strengths) + '</div><div><h4>Điểm yếu</h4>' + cell(p.weaknesses) + '</div><div><h4>Chiến lược</h4>' + cell(p.strategy) + '</div></div></div>' +
@@ -689,7 +695,7 @@
     var H = '<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Công ty</th><th scope="col">Lợi thế bền vững</th><th scope="col">Điểm yếu khó sửa</th><th scope="col">Quỹ đạo</th></tr></thead><tbody>' +
       Y.rows.map(function (r) { return '<tr><th scope="row">' + esc(r.company) + '</th><td>' + esc(r.durable) + '</td><td>' + esc(r.vulnerable) + '</td><td>' + esc(r.trajectory) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<h3 class="sub">Tín hiệu đổi nhận định</h3><div class="tw"><table class="t"><thead><tr><th scope="col" style="width:14%">Ai</th><th scope="col">Nếu thấy</th><th scope="col">Thì</th></tr></thead><tbody>' +
-      Y.signposts.map(function (r) { return '<tr><th scope="row">' + esc(r.who) + '</th><td>' + refs(r.signal) + '</td><td>' + esc(r.then) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small muted"><span class="inf">Suy luận</span>' + esc(Y.signpost_note) + '</p>';
+      Y.signposts.map(function (r) { return '<tr><th scope="row">' + esc(r.who) + '</th><td>' + refs(r.signal) + '</td><td>' + esc(r.then) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small muted"><span class="inf">Đánh giá</span>' + esc(Y.signpost_note) + '</p>';
     var I = '<div class="cal big">' + R.calendar.map(function (c) { return '<b class="num">' + esc(c[0]) + '</b><span>' + refs(c[1]) + '</span>'; }).join('') + '</div>' +
       '<h3 class="sub">Cần tìm thêm</h3><ul class="bl">' + R.need_more.map(function (t) { return '<li>' + refs(t) + '</li>'; }).join('') + '</ul>';
     var J = '<p><b>Phạm vi.</b> ' + esc(M.scope) + '</p><ul class="bl">' + M.process.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><b>Khung.</b> ' + esc(M.frameworks) + '</p>' +

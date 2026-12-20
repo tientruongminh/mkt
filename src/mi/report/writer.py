@@ -127,6 +127,7 @@ def _finding(raw: dict[str, Any], company: str) -> dict[str, Any] | None:
         "company": company, "confidence": _int(raw.get("confidence"), 1, 3, 2),
         "status": raw.get("status") if raw.get("status") in STATUSES else "Mới",
         "title": title, "stat": _text(raw.get("stat"), 30), "stat_label": _text(raw.get("stat_label"), 120),
+        "context": [_text(item, 400) for item in _list(raw.get("context")) if _text(item)][:4],
         "what": what[:6], "calc": _text(raw.get("calc"), 400), "sowhat": _points(raw.get("sowhat"))[:4],
         "todo": [{"owner": _text(t.get("owner"), 40) or "Chiến lược", "task": _text(t.get("task"), 240),
                   "due": _text(t.get("due"), 20)} for t in _list(raw.get("todo")) if isinstance(t, dict) and _text(t.get("task"))][:3],
@@ -265,9 +266,25 @@ def _clean_refs(node: Any, known: set[int]) -> Any:
     return node
 
 
+# A sentence that only reports what a source leaves out ("nguồn không nêu…") tells a manager nothing.
+ABSENCE = re.compile(r"\b(nguồn|bài viết|bài báo|thông cáo|tin)( này| tuần này| kỳ này| tin)?\s+(không|chưa)\s+"
+                     r"(nêu|đề cập|công bố|cho biết|nói rõ)|\bchưa có (số liệu|thông tin|dữ liệu) (mới|cụ thể)", re.I)
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"\w+", re.sub(r"\[\d+\]", "", text.lower())))
+
+
+def _same(text: str, other: str) -> bool:
+    """Most of the words of one sentence are already in the other: a repeat, not new information."""
+    a, b = _words(text), _words(other)
+    return bool(a) and len(a & b) / len(a) >= 0.8
+
+
 def validate_story(pack: Pack, story: dict[str, Any], where: str, audit: Audit) -> dict[str, Any] | None:
+    story.setdefault("context", [])
     cited = set()
-    for text in story["what"]:
+    for text in story["what"] + story["context"]:
         cited |= refs_in(text)
     support = Support(pack.source_text(cited))
     derived, wrong = calc_results(story.get("calc") or "")
@@ -275,17 +292,29 @@ def validate_story(pack: Pack, story: dict[str, Any], where: str, audit: Audit) 
         audit.note(where + ".calc", "removed_wrong_calc", "; ".join(wrong))
         story["calc"] = ""
         derived = []
-    kept = []
-    for index, text in enumerate(story["what"]):
-        own = refs_in(text)
-        if not own:
-            audit.note(f"{where}.what[{index}]", "removed_uncited", text)
-            continue
-        missing = Support(pack.source_text(own)).unsupported(text, derived)
-        if missing:
-            audit.note(f"{where}.what[{index}]", "removed_unsupported_number", f"{', '.join(missing)} · {text}")
-            continue
-        kept.append(text)
+
+    def checked(field: str) -> list[str]:
+        out = []
+        for index, text in enumerate(story[field]):
+            own = refs_in(text)
+            if ABSENCE.search(text):
+                audit.note(f"{where}.{field}[{index}]", "removed_absence", text)
+                continue
+            if not own:
+                audit.note(f"{where}.{field}[{index}]", "removed_uncited", text)
+                continue
+            missing = Support(pack.source_text(own)).unsupported(text, derived)
+            if missing:
+                audit.note(f"{where}.{field}[{index}]", "removed_unsupported_number", f"{', '.join(missing)} · {text}")
+                continue
+            if field == "what" and _same(text, story["title"]):
+                audit.note(f"{where}.{field}[{index}]", "removed_repeat_of_title", text)
+                continue
+            out.append(text)
+        return out
+
+    kept = checked("what")
+    story["context"] = checked("context")
     if not kept:
         audit.note(where, "removed_story", story["title"])
         return None
@@ -299,6 +328,10 @@ def validate_story(pack: Pack, story: dict[str, Any], where: str, audit: Audit) 
         audit.note(where + ".title", "flagged_unsupported_number", ", ".join(missing))
         story["title"] = re.sub(r"\s+", " ", story["title"])
         story["confidence"] = 1
+    story["sowhat"] = [point for point in story["sowhat"] if not ABSENCE.search(point["text"])]
+    if story.get("bottom_line") and _same(story["bottom_line"], story["title"]):
+        audit.note(where + ".bottom_line", "removed_repeat_of_title", story["bottom_line"])
+        story["bottom_line"] = ""
     for index, point in enumerate(story["sowhat"]):
         if not point["inference"] and support.unsupported(point["text"], extra):
             point["inference"] = True

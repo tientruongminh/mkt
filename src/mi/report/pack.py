@@ -118,6 +118,11 @@ class Pack:
         for item in self.news:
             if item.get("n") in numbers:
                 parts.append(item["title"])
+        for company_id, by_label in self.series.items():
+            for label, points in by_label.items():
+                for point in points:
+                    if point.get("n") in numbers:
+                        parts.append(f"{self.company_name(company_id)} {label} {point['period']}: {point['display']}")
         return " \n".join(parts)
 
     # -- prompt text --------------------------------------------------------------------------
@@ -140,7 +145,8 @@ class Pack:
         rows = []
         for label, points in (self.series.get(company_id) or {}).items():
             if len(points) >= 1:
-                rows.append(label + ": " + " → ".join(f"{p['period']} {p['display']}" for p in points[-8:]))
+                rows.append(label + ": " + " → ".join(
+                    f"{p['period']} {p['display']}" + (f" [{p['n']}]" if p.get("n") else "") for p in points[-8:]))
         return "\n".join(rows)
 
     def source_lines(self, numbers: set[int] | None = None) -> str:
@@ -321,7 +327,10 @@ def build_pack(batch: dict[str, Any], period: Period, *, history: dict[str, Any]
         label = (indicators.get(cell["indicator_id"]) or {}).get("label") or cell["indicator_id"]
         series.setdefault(cell["company_id"], {})[label] = [
             {"period": point.get("label") or point.get("period"), "display": point.get("display"), "value": point.get("value"),
-             "indicator_id": cell["indicator_id"], "record_id": point.get("record_id")} for point in points]
+             "indicator_id": cell["indicator_id"], "record_id": point.get("record_id"),
+             # source number, so the writer can cite history as context ("earlier value [n]")
+             "n": source_of(records[point["record_id"]].get("source") or {})[0]
+             if point.get("record_id") in records else None} for point in points]
 
     stats = {
         "sources": len(sources), "facts": len(facts), "figures": sum(f["kind"] == "figure" for f in facts),

@@ -207,7 +207,7 @@ def method(pack: Pack, *, written_by_model: bool) -> dict[str, Any]:
             f"Pipeline thu {pack.stats['sources']} nguồn công khai, trích số liệu bằng AI kèm câu trích, rồi kiểm từng số bằng luật.",
             "Đọc lịch sử: chuỗi số theo kỳ của từng công ty, các luận điểm và việc cần làm của báo cáo trước.",
             ("Viết theo ba vai: nhà phân tích cho từng công ty, biên tập viên ghép thành báo cáo, người phản biện "
-             "soát từng câu với nguồn. Câu không khớp nguồn bị bỏ hoặc gắn nhãn Suy luận." if written_by_model else
+             "soát từng câu với nguồn. Câu không khớp nguồn bị bỏ hoặc gắn nhãn Đánh giá." if written_by_model else
              "Bản này dựng tự động từ dữ liệu, chưa qua bước viết bằng AI: chỉ có số và tin, chưa có nhận định."),
             "Mọi số trong bài phải có trong nguồn được dẫn hoặc trong phép tính ghi ngay bên cạnh.",
         ],
@@ -216,7 +216,7 @@ def method(pack: Pack, *, written_by_model: bool) -> dict[str, Any]:
         "limits": [
             "Chỉ dùng nguồn công khai; số chưa được kiểm toán độc lập.",
             "Số của công ty tài chính khác số hợp nhất của ngân hàng mẹ; kỳ khác nhau được ghi rõ.",
-            "Nhận định không có trong nguồn được gắn nhãn Suy luận.",
+            "Ý không có trong nguồn là đánh giá của người viết, gắn nhãn Đánh giá.",
         ],
     }
 

@@ -545,3 +545,7 @@ a.src:hover{background:var(--red-tint)}
 .evmore summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-2);min-height:36px;display:inline-flex;align-items:center}
 .evmore[open] summary{color:var(--ink)}
 .chip.done{background:#E8F1EA;color:#25603A}
+
+/* D57 Story: situation before the news, then what is new (pyramid / SCQA) */
+h3.sub{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 -4px}
+.bl li.ctx{color:var(--ink-3)}
