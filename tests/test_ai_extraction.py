@@ -143,6 +143,50 @@ class VisionTests(unittest.TestCase):
                 text_extract.pymupdf.open = saved_open
 
 
+    def test_photo_page_in_text_pdf_is_not_sent_to_vision(self):
+        """A text PDF's cover or photo page: OCR at the lower resolution, no vision call for a picture."""
+        ctx = SimpleNamespace(settings={"extraction": {"vision": True, "vision_pages_per_document": 4},
+                                        "runtime": {"llm_workers": 2, "extraction_workers": 1}},
+                              llm=VisionLLM(), objects=Objects(), dry_run=False)
+        doc = SimpleNamespace(id="d2", is_internal=False, how_found="web", value_type=None, source_type=None,
+                              claimed={"language": "vi"})
+        saved = {name: getattr(text_extract, name) for name in
+                 ("blocks_from", "needs_ocr", "ocr_page", "repeated_blocks", "native_tables", "_record_date",
+                  "lines_from", "extract_tables")}
+        saved_render, saved_open = vision.render, text_extract.pymupdf.__dict__.get("open")
+        dpis = []
+        try:
+            text_extract.blocks_from = lambda page, textpage=None: (
+                [{"bbox": [0, 0, 1, 1], "text": "~ |"}] if textpage
+                else [] if page.number == 5 else [{"bbox": [0, 0, 1, 1], "text": "Báo cáo thường niên " * 10}])
+            text_extract.needs_ocr = lambda page, text: page.number == 5
+
+            def fake_ocr(ctx, page, language, dpi=None):
+                dpis.append(dpi)
+                return "tp", None
+            text_extract.ocr_page = fake_ocr
+            text_extract.repeated_blocks = lambda pdf: set()
+            text_extract.native_tables = lambda ctx, data, count: {}
+            text_extract._record_date = lambda ctx, doc, pdf: None
+            text_extract.lines_from = lambda page, textpage=None: iter([])
+            text_extract.extract_tables = lambda page, blocks, method: ([], [])
+            vision.render = lambda page: b"png-%d" % page.number
+            text_extract.pymupdf.open = lambda stream, filetype: FakePdf(6)
+            pages = list(text_extract.extract_pdf(ctx, doc, b"%PDF-"))
+            self.assertEqual(len(pages), 6)
+            self.assertEqual(ctx.llm.calls, 0, "a photo page in a text PDF never goes to the vision model")
+            self.assertEqual(dpis, [150])
+            self.assertEqual(text_extract.STATS["ocr_pages"], 1)
+            self.assertTrue(text_extract.STATS["born_digital"])
+        finally:
+            for name, value in saved.items():
+                setattr(text_extract, name, value)
+            vision.render = saved_render
+            if saved_open is None:
+                text_extract.pymupdf.__dict__.pop("open", None)
+            else:
+                text_extract.pymupdf.open = saved_open
+
 class TriageLLM:
     def __init__(self):
         self.calls = []

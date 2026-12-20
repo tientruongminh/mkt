@@ -137,7 +137,22 @@ def write_report(run_id, out):
             out('  report      WARN     report writer stopped; the bulletin is unchanged')
             return 'failed'
     print_report_pdf(out)
+    newest = newest_report_id()
+    if newest and SERVER['port']:
+        out(f"  report      OPEN     http://127.0.0.1:{SERVER['port']}/v2/index.html?r={newest}")
     return 'written'
+
+
+def newest_report_id():
+    """Id of the report the last run wrote (first row of this computer's index.json), or None."""
+    try:
+        rows = json.loads((REPORTS / 'index.json').read_text(encoding='utf-8')).get('reports') or []
+    except (OSError, ValueError):
+        return None
+    newest = max(rows, key=lambda row: (str(row.get('published', ''))[-4:], str(row.get('published', ''))[3:5],
+                                        str(row.get('published', ''))[:2], row.get('number', 0)), default=None)
+    report_id = (newest or {}).get('id', '')
+    return report_id if re.fullmatch(REPORT_ID, report_id) else None
 
 
 def find_chrome():
@@ -531,6 +546,9 @@ def main():
     SERVER['port'] = args.port
     with ThreadingHTTPServer(('127.0.0.1', args.port), DemoHandler) as server:
         print(f'Open http://127.0.0.1:{server.server_port}/' + ('v2/' if args.view else 'live.html'), flush=True)
+        newest = newest_report_id()
+        print(f'Báo cáo (web-v2): http://127.0.0.1:{server.server_port}/v2/index.html'
+              + (f'?r={newest}' if newest else '') + '  ·  chạy pipeline: /v2/chay-pipeline.html', flush=True)
         server.serve_forever()
 
 

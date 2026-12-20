@@ -1,6 +1,7 @@
 """M5 extraction stage producing a version-linked evidence artifact."""
 
 from dataclasses import fields
+import time
 
 import pymupdf
 
@@ -31,10 +32,14 @@ class ExtractionStage(Stage):
                            evidence_key=version["evidence_key"])
             return DocStatus.EXTRACTED
         pages, chunks = [], []
+        started, chunking = time.monotonic(), 0.0
+        text_extract.STATS.clear()
         try:
             for extracted in text_extract.extract_pages(ctx, doc):
                 page = extracted["page"]
+                mark = time.monotonic()
                 evidence = chunker.chunk(ctx, doc, version["version_id"], extracted, catalog, publisher_id)
+                chunking += time.monotonic() - mark
                 page["warnings"] = list(dict.fromkeys(extracted["warnings"] + [
                     warning for item in evidence for warning in item["warnings"]]))
                 page["extraction_method"] = extracted["method"]
@@ -52,6 +57,12 @@ class ExtractionStage(Stage):
             for row in chunks:
                 ctx.store.put_record("chunks", row["id"], row)
         save_evidence(ctx, doc, version, {"pages": pages, "chunks": chunks})
+        stats = text_extract.STATS
+        # One line per document, so the slow file and the slow part (OCR, vision, chunking) show in the log.
+        print(f"  extraction  LINKS    document={doc.id} pages={len(pages)} chunks={len(chunks)} "
+              f"ocr_pages={stats.get('ocr_pages', 0)} vision_pages={stats.get('vision_pages', 0)} "
+              f"text_pdf={'yes' if stats.get('born_digital') else 'no'} chunking={chunking:.1f}s "
+              f"seconds={time.monotonic() - started:.1f}", flush=True)
         ctx.log.record(self.name, doc.id, "extracted", "evidence stored",
                        pages=len(pages), chunks=len(chunks), evidence_key=version["evidence_key"])
         return DocStatus.EXTRACTED

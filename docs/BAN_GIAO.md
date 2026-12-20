@@ -190,6 +190,9 @@ Kết thúc với exit code 0 nếu thành công. Riêng bước push GitLab l�
 
 Thông tin thêm:
 - Log của mỗi lượt nằm ở `var/live/logs/<run_id>.log`. Một lượt thường mất 1,5–5 phút.
+- Dòng `extraction LINKS document=… ocr_pages=… vision_pages=… seconds=…` cho biết tài liệu nào đọc chậm và vì sao. Trang cần OCR được đọc song song (mỗi lõi CPU một trang). Trong PDF có sẵn chữ, trang ảnh (bìa, ảnh chụp) được OCR ở 150 dpi và không gửi sang mô hình vision.
+- Dòng `auto-review HELD lý_do=số` cho biết vì sao số liệu còn chờ người duyệt (ví dụ trang đọc bằng OCR, số chưa đối chiếu được với câu gốc).
+- Khi bước báo cáo xong, dòng `report OPEN http://127.0.0.1:…/v2/index.html?r=<kỳ>` là địa chỉ mở thẳng báo cáo vừa viết. Trang /v2/chay-pipeline.html cũng có nút "Mở báo cáo vừa viết".
 - `collector.max_documents` trong `config/settings.yaml` (hiện là 12): số tài liệu mới mỗi lượt đọc. Chi phí AI tăng gần theo tỉ lệ số tài liệu. Muốn đổi tạm cho một lượt thì đặt biến môi trường `MI_DOCUMENTS_PER_RUN` (ví dụ `MI_DOCUMENTS_PER_RUN=2`).
 - `--resume`: xử lý tiếp hàng đợi còn dở, không tìm kiếm mới.
 

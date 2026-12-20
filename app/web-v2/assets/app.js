@@ -887,6 +887,8 @@
       var elapsed = p.elapsed != null ? p.elapsed + (st === 'running' ? (Date.now() - startedAt) / 1000 : 0) : null;
       var done = (p.steps || []).filter(function (s) { return s.status === 'done' || s.status === 'warning' || s.status === 'skipped'; }).length;
       var total = (p.steps || []).length;
+      // The report this run wrote (summary.report.id from the report step's DONE line), once the run is over.
+      var fresh = st !== 'running' && p.summary && p.summary.report && /^[\w-]{4,20}$/.test(p.summary.report.id || '') ? p.summary.report.id : '';
       $('#runhead').innerHTML =
         '<div class="runhead-in"><div class="stack" style="gap:4px">' +
         '<span class="runstate ' + esc(st) + '">' + (st === 'running' ? '<span class="spin" aria-hidden="true"></span>' : '') + esc(RUN_WORD[st] || st) + '</span>' +
@@ -894,6 +896,7 @@
           (p.started ? ' · bắt đầu ' + esc(String(p.started).slice(11, 16)) : '') + (elapsed != null ? ' · ' + clock(elapsed) : '') + '</span>' : '') +
         '</div><div class="runhead-act">' +
         (local ? '<button type="button" class="btn primary" id="runbtn"' + (st === 'running' ? ' disabled' : '') + '>' + (st === 'running' ? 'Đang chạy…' : 'Chạy lượt mới') + '</button>' : '') +
+        (fresh ? '<a class="btn primary" href="index.html?r=' + encodeURIComponent(fresh) + '">Mở báo cáo vừa viết</a>' : '') +
         (p.id && local ? '<a class="btn" href="/runs/' + esc(p.id) + '/run.log" target="_blank" rel="noopener">Xem log</a>' : '') + '</div></div>' +
         (total ? '<div class="runbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '" aria-label="Số bước đã xong"><span style="width:' + Math.round(done * 100 / total) + '%"></span></div>' +
           '<span class="small muted num">' + done + '/' + total + ' bước</span>' : '') +

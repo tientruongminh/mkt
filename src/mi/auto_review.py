@@ -1,4 +1,6 @@
 """User-enabled automatic review; technical failures remain unresolved."""
+from collections import Counter
+
 from mi.core.models import utcnow
 from mi.integration import revise
 from mi.research_insights import _prepare, locate
@@ -56,3 +58,25 @@ def run(ctx):
             ctx.log.record('auto_review', row['id'], 'approved', NOTE, actor='system:' + REVIEWER)
             counts['insights_approved'] += 1
     return counts
+
+
+def held_reasons(ctx, limit=8):
+    """Why figures still wait for a person, most common first: [(reason, count)].
+
+    A figure is held when a check did not pass (outcome Review/Exclude) or it carries a reason outside
+    ALLOWED, e.g. a page read by OCR or the vision model, a competing value or a subject the checks could
+    not resolve. Read-only; for the run log, so the held count says what a reviewer will meet."""
+    tally = Counter()
+    for fact in ctx.store.records('verification_decisions'):
+        if fact.get('decision') != 'under_review' or fact.get('reviewer'):
+            continue
+        if fact.get('dictionary_version') != ctx.reference.dictionary_version:
+            tally['dictionary_changed'] += 1
+            continue
+        outcome = fact.get('checks', {}).get('outcome')
+        extra = sorted(set(fact.get('reasons', [])) - ALLOWED)
+        if outcome != 'Candidate' and not extra:
+            tally[f'outcome_{outcome or "missing"}'] += 1
+        for reason in extra:
+            tally[str(reason).replace(' ', '_')[:60]] += 1
+    return tally.most_common(limit)

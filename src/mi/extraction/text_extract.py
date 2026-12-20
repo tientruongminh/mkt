@@ -13,6 +13,7 @@ import pymupdf
 from pymupdf.table import find_tables
 
 from mi.core.models import Page
+from mi.extraction import ocr as _ocr
 from mi.extraction.ocr import ocr_page
 from mi.intake.artifacts import current
 
@@ -128,12 +129,31 @@ def extract_tables(page, blocks, method):
 # so it runs in worker processes. Each worker opens its own copy of the PDF (PyMuPDF is not thread-safe).
 _PARALLEL_MIN_PAGES = 8
 _COPY_BUDGET_BYTES = 2 << 30  # every worker holds one copy of the file
+_PARALLEL_MIN_OCR = 3         # fewer OCR pages are not worth starting worker processes
 _worker_pdf = None
+STATS = {}                    # last PDF read: pages, OCR pages, vision pages (for the run log)
 
 
-def _open_worker_pdf(data):
+def _open_worker_pdf(data, quiet=False):
     global _worker_pdf
     _worker_pdf = pymupdf.open(stream=data, filetype="pdf")
+    if quiet:
+        # Tesseract prints "Image too small to scale!!" for every speck it tries to read as a line;
+        # harmless, but it buries the run log. Only this worker process's stderr is silenced.
+        try:
+            null = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(null, 2)
+        except OSError:
+            pass
+
+
+def _ocr_of(job):
+    numbers, tessdata, languages, dpi = job
+    results = []
+    for number in numbers:
+        textpage, error = _ocr.ocr_textpage(_worker_pdf[number], tessdata, languages, dpi)
+        results.append((number, None if error else blocks_from(_worker_pdf[number], textpage), error))
+    return results
 
 
 def _native_tables_of(numbers):
@@ -168,6 +188,39 @@ def native_tables(ctx, data, page_count):
         print(f"  extraction  WARN     parallel table detection unavailable, reading pages in turn: "
               f"{type(exc).__name__}: {exc}", flush=True)
         return {}
+
+
+def useful_chars(text):
+    return sum(char.isalnum() for char in text)
+
+
+def ocr_pages(ctx, data, pdf, numbers, language, dpi):
+    """{page index: (OCR blocks or None, error or None)} for the pages that need OCR.
+
+    Three pages or more are read in worker processes, one page per core at a time; Tesseract is the
+    slowest step of extraction and a long annual report can have dozens of picture pages."""
+    if not numbers:
+        return {}
+    workers = table_workers(ctx, len(data), len(numbers))
+    if workers >= 2 and len(numbers) >= _PARALLEL_MIN_OCR:
+        tessdata, languages, error = _ocr.ocr_setup(ctx, language)
+        if error:
+            return {number: (None, error) for number in numbers}
+        work = [(numbers[start::workers], tessdata, languages, dpi) for start in range(workers)]
+        try:
+            with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
+                                     initializer=_open_worker_pdf, initargs=(data, True)) as pool:
+                return {number: (blocks, error) for batch in pool.map(_ocr_of, work)
+                        for number, blocks, error in batch}
+        except (OSError, BrokenProcessPool, RuntimeError, ValueError) as exc:
+            print(f"  extraction  WARN     parallel OCR unavailable, reading pages in turn: "
+                  f"{type(exc).__name__}: {exc}", flush=True)
+    results = {}
+    for number in numbers:
+        page = pdf[number]
+        textpage, error = ocr_page(ctx, page, language) if dpi == _ocr.DPI else ocr_page(ctx, page, language, dpi)
+        results[number] = (None, error) if error else (blocks_from(page, textpage), None)
+    return results
 
 
 def pdf_date(pdf):
@@ -208,34 +261,46 @@ def extract_pdf(ctx, doc, data):
                 headings.setdefault(page_no, []).append((level, title))
         boilerplate = repeated_blocks(pdf)
         detected = native_tables(ctx, data, pdf.page_count)
-        # Pass 1: native text, then OCR where the page has none; scanned pages OCR cannot read
-        # are rendered for the vision model (read together, in parallel, before pass 2).
-        read, images = [], {}
+        # Pass 1: native text of every page; then OCR (in parallel) where a page has none; scanned
+        # pages OCR cannot read are rendered for the vision model (read together, before pass 2).
+        native, scanned = [], []
         for page in pdf:
             number = page.number + 1
             for level, title in headings.get(number, []):
                 section = section[:level - 1] + [title]
             blocks = blocks_from(page)
-            native_text = "\n".join(block["text"] for block in blocks)
-            method, warnings = "pdf_text", []
             # Judge the page on its own text only, so a repeated menu cannot hide a scanned page.
             own_text = "\n".join(block["text"] for block in blocks if block["text"] not in boilerplate)
+            native.append((page.number, blocks, list(section)))
             if needs_ocr(page, own_text):
-                textpage, error = ocr_page(ctx, page, doc.claimed.get("language"))
+                scanned.append(page.number)
+        # A text PDF (most pages carry their own text) whose page still "needs OCR" is a photo, cover or
+        # chart page, not a scan: OCR it at a lower resolution and send it to the vision model only when
+        # OCR finds real but garbled text there, never for a photo.
+        born_digital = pdf.page_count >= 5 and pdf.page_count - len(scanned) >= 0.6 * pdf.page_count
+        language = doc.claimed.get("language")
+        read_by_ocr = ocr_pages(ctx, data, pdf, scanned, language, _ocr.DPI_BORN_DIGITAL if born_digital else _ocr.DPI)
+        read, images = [], {}
+        for index, blocks, page_section in native:
+            method, warnings = "pdf_text", []
+            if index in read_by_ocr:
+                ocr_blocks, error = read_by_ocr[index]
                 ocr_text = ""
                 if error:
                     warnings.append(error)
                 else:
-                    ocr_blocks = blocks_from(page, textpage)
                     ocr_text = "\n".join(b["text"] for b in ocr_blocks)
-                    if sum(c.isalnum() for c in ocr_text) > sum(c.isalnum() for c in native_text):
+                    native_text = "\n".join(block["text"] for block in blocks)
+                    if useful_chars(ocr_text) > useful_chars(native_text):
                         blocks, method = ocr_blocks, "ocr"
                         warnings.append("ocr_review")
                     else:
                         warnings.append("ocr_no_improvement")
-                if use_vision and len(images) < vision_budget and (error or method != "ocr" or vision.weak(ocr_text)):
-                    images[page.number] = vision.render(page)
-            read.append((page.number, blocks, method, warnings, list(section)))
+                if (use_vision and len(images) < vision_budget and (error or method != "ocr" or vision.weak(ocr_text))
+                        and not (born_digital and useful_chars(ocr_text) < 80)):
+                    images[index] = vision.render(pdf[index])
+            read.append((index, blocks, method, warnings, page_section))
+        STATS.update(pages=pdf.page_count, ocr_pages=len(scanned), vision_pages=len(images), born_digital=born_digital)
         answers = vision.transcribe(ctx, images, doc.claimed.get("language")) if images else {}
         for index, blocks, method, warnings, page_section in read:
             page = pdf[index]
