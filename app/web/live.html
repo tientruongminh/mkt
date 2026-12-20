@@ -205,6 +205,7 @@
   .console .empty { color:#7f9b92; padding:10px 12px; }
   .console-foot { display:flex; align-items:center; gap:12px; margin-top:8px; color:var(--muted); font-size:.85rem; }
   .console-foot button { margin-left:auto; padding:5px 12px; font-size:.8rem; }
+  .v2-links a { color:inherit; font-weight:600; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -214,11 +215,12 @@
     <h1>Từ nguồn công khai đến số liệu có chứng cứ</h1>
     <p>Pipeline tìm báo cáo, đọc tài liệu, để AI trích số liệu và insight, kiểm chứng với nguồn gốc rồi xuất dữ liệu cho giao diện. Theo dõi từng bước ngay bên dưới.</p>
     <p id="run-status" class="pill" role="status">Đang kết nối với Python…</p>
+    <p class="v2-links"><a href="/v2/index.html">Mở báo cáo tuần (giao diện mới) →</a> · <a href="/v2/chay-pipeline.html">Trang chạy dạng checklist →</a></p>
   </div>
   <div class="controls">
     <h2>Tìm tài liệu mới từ web</h2>
     <button type="button" id="run">▶ Chạy Auto Collect thật</button>
-    <small>Mỗi lượt đọc tối đa 2 tài liệu mới có điểm cao nhất. Kết quả lưu trên máy này.</small>
+    <small>Mỗi lượt đọc các tài liệu mới có điểm cao nhất, số lượng theo collector.max_documents. Kết quả lưu trên máy này.</small>
     <div class="or">hoặc</div>
     <h2>Xử lý tài liệu của bạn</h2>
     <div class="upload-controls">

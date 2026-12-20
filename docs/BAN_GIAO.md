@@ -137,6 +137,7 @@ File `private/gateway-key.xml` chỉ giải mã được trên đúng tài kho�
 - Lưu key vào file `~/.mi_gateway_key` (quyền `chmod 600`), hoặc vào kho bí mật của công ty nếu có.
 - Nạp vào biến môi trường `OPENAI_API_KEY` ngay trước khi chạy (xem script ở mục 6).
 - `app/server.py --once` **bắt buộc** có biến môi trường này. File `.env` chỉ được `core/llm.py` đọc, không đủ cho server.
+- Chỉ muốn xem giao diện và báo cáo đã có (không cần `pymupdf`, `pyarrow` hay key): `python app/server.py --view` rồi mở http://127.0.0.1:8765/v2/. Ở chế độ này nút chạy bị tắt.
 
 Các biến môi trường khác:
 
@@ -189,7 +190,10 @@ Kết thúc với exit code 0 nếu thành công. Riêng bước push GitLab l�
 
 Thông tin thêm:
 - Log của mỗi lượt nằm ở `var/live/logs/<run_id>.log`. Một lượt thường mất 1,5–5 phút.
-- `DOCUMENTS_PER_RUN = 2` (dòng 31 trong `app/server.py`): mỗi lượt chỉ đọc 2 tài liệu mới để giữ chi phí AI thấp. Tăng con số này khi đã có ngân sách.
+- Dòng `extraction LINKS document=… ocr_pages=… vision_pages=… seconds=…` cho biết tài liệu nào đọc chậm và vì sao. Trang cần OCR được đọc song song (mỗi lõi CPU một trang). Trong PDF có sẵn chữ, trang ảnh (bìa, ảnh chụp) được OCR ở 150 dpi và không gửi sang mô hình vision.
+- Dòng `auto-review HELD lý_do=số` cho biết vì sao số liệu còn chờ người duyệt (ví dụ trang đọc bằng OCR, số chưa đối chiếu được với câu gốc).
+- Khi bước báo cáo xong, dòng `report OPEN http://127.0.0.1:…/v2/index.html?r=<kỳ>` là địa chỉ mở thẳng báo cáo vừa viết. Trang /v2/chay-pipeline.html cũng có nút "Mở báo cáo vừa viết".
+- `collector.max_documents` trong `config/settings.yaml` (hiện là 12): số tài liệu mới mỗi lượt đọc. Chi phí AI tăng gần theo tỉ lệ số tài liệu. Muốn đổi tạm cho một lượt thì đặt biến môi trường `MI_DOCUMENTS_PER_RUN` (ví dụ `MI_DOCUMENTS_PER_RUN=2`).
 - `--resume`: xử lý tiếp hàng đợi còn dở, không tìm kiếm mới.
 
 ### 5.2 Kèm nạp Hadoop (từ notebook có Spark)
@@ -350,7 +354,7 @@ Cuối cùng chia suất theo `slots` (tin 50% / báo cáo 35% / chỗ thiếu d
 | Thêm công ty, sửa alias | `config/entities.yaml` (`role: competitor` để được viết thẻ) |
 | Thêm chỉ tiêu | `config/indicators.yaml`. Đổi `version` sẽ làm mới cache. |
 | Đánh dấu nguồn trả phí hay hạn chế | `config/sources.yaml` (`access`) |
-| Số tài liệu mỗi lượt | `DOCUMENTS_PER_RUN` trong `app/server.py` |
+| Số tài liệu mỗi lượt | `collector.max_documents` trong `config/settings.yaml`; ghi đè tạm bằng `MI_DOCUMENTS_PER_RUN` |
 | Cửa sổ tin, chu kỳ chạy | `news_lookback_days`, `run_interval_days` |
 
 Kiểm tra cấu hình sau khi sửa: `$PY scripts/run_pipeline.py check-config`.

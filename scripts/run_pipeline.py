@@ -61,10 +61,13 @@ def main():
     if result == 0 and (args[0] == 'auto-approve' or
                        (args[0] == 'sync' and os.environ.get('MI_AUTO_APPROVE', '1') == '1')):
         from mi.pipeline import build_context, run_stage
-        from mi.auto_review import run as auto_review
+        from mi.auto_review import held_reasons, run as auto_review
         ctx = build_context(False, state_dir=state)
         try:
             print('  auto-review DONE', auto_review(ctx), flush=True)
+            held = held_reasons(ctx)
+            if held:
+                print('  auto-review HELD    ', ' '.join(f'{reason}={count}' for reason, count in held), flush=True)
             published = run_stage(ctx, 'publish')
             if published.error:
                 raise RuntimeError(published.error)

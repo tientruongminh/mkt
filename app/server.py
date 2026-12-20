@@ -21,22 +21,30 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]      # project root (app/..)
 APP = ROOT / 'app'
 WEB = APP / 'web'                                 # dashboard and live page served at /
+WEB_V2 = APP / 'web-v2'                           # report site served at /v2/ (reports from var/live/reports)
 SCRIPTS = ROOT / 'scripts'
 DATA = ROOT / 'var' / 'live'                      # state/, runs/, uploads/, logs/
 LOGS = DATA / 'logs'                              # one <run id>.log per run
 STATE = DATA / 'state'
+REPORTS = DATA / 'reports'                        # web-v2 reports written by `python -m mi.report`
 MAX_UPLOAD = 64 * 1024 * 1024
 # GitLab Pages repository: every successful run is pushed there (MI_PUBLISH_PAGES=0 turns it off).
 PAGES_REPO = Path(os.environ.get('MI_PAGES_REPO') or ROOT / 'var' / 'pages')
-DOCUMENTS_PER_RUN = 2
+# Documents read per run: collector.max_documents in config/settings.yaml; MI_DOCUMENTS_PER_RUN overrides it.
+DOCUMENTS_PER_RUN = os.environ.get('MI_DOCUMENTS_PER_RUN', '')
 ASSETS = {'live.html', 'live.js',
           'market-intelligence.html', 'market-intelligence.js', 'market-demo-config.js'}
 RUN_FILE = re.compile(r'/runs/([a-f0-9]{32})/(latest\.json|review\.json|source_history\.json|batch\.json|evidence/[a-f0-9]{64}\.(?:pdf|txt))')
 RUN_LOG = re.compile(r'/runs/([a-f0-9]{32})/run\.log')
 LOGO_FILE = re.compile(r'logos/[a-z0-9]+\.(?:svg|png|jpg)')   # company badges shown in the bulletin
+V2_PAGE = re.compile(r'[a-z0-9-]+\.html|assets/[a-z0-9-]+\.(?:js|css|svg|png|woff2)')
+REPORT_ID = r'(?:\d{4}(?:-(?:W\d{2}|\d{2}(?:-\d{2})?))?|nen-\d{4}-\d{2})'   # period ids, plus hand-written baselines
+V2_REPORT = re.compile(r'reports/(?:index\.json|' + REPORT_ID + r'/(?:report\.json|[\w.-]+\.pdf))')
+SERVER = {'port': None}                             # set in main(); the report step prints its PDF through it
 LOCK = Lock()
 MAX_LINES = 3000
 RUN = {'status': 'idle', 'lines': deque(maxlen=MAX_LINES)}
+LAYOUT = {'current': None}                        # RunLayout of the newest run (checklist page)
 SECRET = ''
 
 
@@ -107,12 +115,121 @@ def publish_pages(run_id, out):
         return 'failed' if process.wait() else 'published'
 
 
+def write_report(run_id, out):
+    """Weekly report + quiz for web-v2 (python -m mi.report). Never fails the run itself.
+
+    About 8 model calls a week, cached by input; MI_REPORT_AI=0 builds it from data only."""
+    if os.environ.get('MI_REPORT', '1') == '0':
+        out('  report      SKIPPED  MI_REPORT=0')
+        return 'off'
+    command = [sys.executable, '-u', '-m', 'mi.report', '--run-dir', str(DATA / 'runs' / run_id),
+               '--out', str(REPORTS), '--kind', os.environ.get('MI_REPORT_KIND', 'week'),
+               '--prior-dir', str(WEB_V2 / 'reports')]           # the baseline report is the first point of comparison
+    if os.environ.get('MI_REPORT_AI', '1') == '0':
+        command.append('--no-ai')
+    env = dict(os.environ, PYTHONIOENCODING='utf-8',
+               PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT / 'src'), os.environ.get('PYTHONPATH')])))
+    with subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding='utf-8', errors='replace') as process:
+        for line in process.stdout:
+            out(line)
+        if process.wait():
+            out('  report      WARN     report writer stopped; the bulletin is unchanged')
+            return 'failed'
+    print_report_pdf(out)
+    newest = newest_report_id()
+    if newest and SERVER['port']:
+        out(f"  report      OPEN     http://127.0.0.1:{SERVER['port']}/v2/index.html?r={newest}")
+    return 'written'
+
+
+def newest_report_id():
+    """Id of the report the last run wrote (first row of this computer's index.json), or None."""
+    try:
+        rows = json.loads((REPORTS / 'index.json').read_text(encoding='utf-8')).get('reports') or []
+    except (OSError, ValueError):
+        return None
+    newest = max(rows, key=lambda row: (str(row.get('published', ''))[-4:], str(row.get('published', ''))[3:5],
+                                        str(row.get('published', ''))[:2], row.get('number', 0)), default=None)
+    report_id = (newest or {}).get('id', '')
+    return report_id if re.fullmatch(REPORT_ID, report_id) else None
+
+
+def find_chrome():
+    """Chrome or Chromium for printing the report to PDF; None when the machine has neither."""
+    names = [os.environ.get('MI_CHROME'), 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome']
+    for name in filter(None, names):
+        found = shutil.which(name) or (name if Path(name).is_file() else None)
+        if found:
+            return found
+    for path in (r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+                 r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'):
+        if Path(path).is_file():
+            return path
+    return None
+
+
+def print_report_pdf(out):
+    """Print the newest report's full version to PDF and list it in index.json. Best effort: never fails the run."""
+    chrome, port = find_chrome(), SERVER['port']
+    if not chrome or not port:
+        out('  report-pdf  SKIPPED  ' + ('no Chrome/Chromium on this machine' if not chrome else 'server port unknown'))
+        return
+    try:
+        index = json.loads((REPORTS / 'index.json').read_text(encoding='utf-8'))
+        entry = max(index['reports'], key=lambda row: (row.get('published', '')[-4:], row.get('published', '')[3:5],
+                                                         row.get('published', '')[:2], row.get('number', 0)))
+        report_id = entry['id']
+        if not re.fullmatch(REPORT_ID, report_id):
+            raise ValueError('unexpected report id')
+        target = REPORTS / report_id / f"MI-So{entry.get('number', 0)}-{report_id}.pdf"
+        for old in (REPORTS / report_id).glob('*.pdf'):
+            old.unlink()
+        url = f'http://127.0.0.1:{port}/v2/ban-day-du.html?r={report_id}'
+        subprocess.run([chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=8000',
+                        f'--print-to-pdf={target.resolve()}', url], check=True, timeout=180,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not target.is_file():
+            raise RuntimeError('Chrome wrote no file')
+        entry['files'] = [{'label': 'Tải PDF', 'href': f'reports/{report_id}/{target.name}'}]
+        (REPORTS / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
+        out(f'  report-pdf  DONE     {target.name} {target.stat().st_size // 1024} KB')
+    except Exception as error:  # noqa: BLE001 - the PDF is a convenience, the report itself is already written
+        out(f'  report-pdf  WARN     {type(error).__name__}: {error}')
+
+
+def merged_index():
+    """Reports written on this computer first, then the ones shipped with the site (e.g. the baseline) not overridden."""
+    def read(folder):
+        try:
+            return json.loads((folder / 'index.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return {'reports': []}
+    local, shipped = read(REPORTS), read(WEB_V2 / 'reports')
+    ids = {row.get('id') for row in local.get('reports', [])}
+    merged = dict(shipped, **local)
+    merged['schedule'] = dict(shipped.get('schedule') or {}, **(local.get('schedule') or {}))
+    merged['reports'] = local.get('reports', []) + [row for row in shipped.get('reports', []) if row.get('id') not in ids]
+    return merged
+
+
+def save_progress(run_id, progress):
+    """Checklist snapshot beside the log, so a finished run still shows its ticks."""
+    target = LOGS / f'{run_id}.progress.json'
+    temporary = target.with_suffix('.tmp')
+    temporary.write_text(json.dumps(progress, ensure_ascii=False), encoding='utf-8')
+    temporary.replace(target)
+
+
 def run_local(run_id, *, resume=False, upload=None):
     DATA.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     with (LOGS / f'{run_id}.log').open('w', encoding='utf-8') as log:
         from backend.runlog import RunLayout
-        out = RunLayout(run_id, lambda text: write_log(text, log)).feed   # header, step banners, summary
+        layout = RunLayout(run_id, lambda text: write_log(text, log),
+                           on_change=lambda progress: save_progress(run_id, progress))
+        LAYOUT['current'] = layout
+        out = layout.feed                                               # header, step banners, summary
         try:
             mode = 'upload' if upload is not None else 'resume' if resume else 'auto_collect'
             out(f'  demo        START    run={run_id} mode={mode} utc={datetime.now(timezone.utc).isoformat()}')
@@ -126,8 +243,8 @@ def run_local(run_id, *, resume=False, upload=None):
             elif resume:
                 command.append('--resume')
             else:
-                # 2 documents per run keeps AI cost close to before; raise it once the budget is agreed.
-                command.extend(['--limit', str(DOCUMENTS_PER_RUN)])
+                if DOCUMENTS_PER_RUN.isdigit():
+                    command.extend(['--limit', DOCUMENTS_PER_RUN])
             with subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
                 for line in process.stdout:
@@ -149,8 +266,9 @@ def run_local(run_id, *, resume=False, upload=None):
                     if key in summary))
             except (OSError, ValueError):
                 pass
+            report = write_report(run_id, out) if upload is None else 'skipped'
             pages = publish_pages(run_id, out) if upload is None else 'skipped'
-            receipt = {'id': run_id, 'status': 'completed', 'counts': counts, 'pages': pages,
+            receipt = {'id': run_id, 'status': 'completed', 'counts': counts, 'pages': pages, 'report': report,
                        'result': '/runs/' + run_id + '/latest.json'}
             if upload is not None:
                 receipt['upload_name'] = RUN['upload_name']
@@ -201,6 +319,46 @@ class DemoHandler(BaseHTTPRequestHandler):
             with LOCK:
                 snapshot = dict(RUN, lines=list(RUN['lines']), times=list(RUN.get('times') or []))
             self.reply(200, snapshot)
+            return
+        if path == '/api/progress':
+            # Vertical checklist: the running (or newest) run, or ?run=<id> from its saved snapshot.
+            query = dict(part.split('=', 1) for part in urlsplit(self.path).query.split('&') if '=' in part)
+            wanted = query.get('run', '')
+            layout = LAYOUT['current']
+            if layout is not None and wanted in {'', layout.run_id}:
+                with LOCK:
+                    snapshot = layout.progress()
+                self.reply(200, snapshot)
+                return
+            if not wanted:
+                logs = sorted(LOGS.glob('*.progress.json'), key=lambda f: f.stat().st_mtime, reverse=True)
+                wanted = logs[0].name.split('.')[0] if logs else ''
+            if re.fullmatch(r'[a-f0-9]{32}', wanted) and (LOGS / f'{wanted}.progress.json').is_file():
+                self.send_file(LOGS / f'{wanted}.progress.json')
+                return
+            from backend.runlog import STEPS
+            self.reply(200, {'id': None, 'status': 'idle', 'steps': [
+                {'title': title, 'purpose': purpose, 'status': 'pending'} for title, _, purpose in STEPS]})
+            return
+        if path in {'/v2', '/v2/'}:
+            self.send_response(302)
+            self.send_header('Location', '/v2/index.html')
+            self.end_headers()
+            return
+        if path.startswith('/v2/'):
+            file = path.removeprefix('/v2/')
+            if V2_PAGE.fullmatch(file):
+                self.send_file(WEB_V2 / file)
+                return
+            if file == 'reports/index.json':
+                self.reply(200, merged_index())
+                return
+            if V2_REPORT.fullmatch(file):
+                # Reports from runs on this computer first; the sample reports shipped with the site after.
+                local = REPORTS / file.removeprefix('reports/')
+                self.send_file(local if local.is_file() else WEB_V2 / file)
+                return
+            self.send_error(404)
             return
         if path == '/api/editions':
             # Successful runs in order (ledger written only after a complete export), newest last.
@@ -356,16 +514,21 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--once', action='store_true', help='Run once from the terminal and exit.')
     parser.add_argument('--resume', action='store_true', help='With --once, process the saved queue without new searches.')
+    parser.add_argument('--view', action='store_true',
+                        help='Only serve the UI and saved reports: no run dependencies, no API key, runs disabled.')
     args = parser.parse_args()
     if args.resume and not args.once:
         parser.error('--resume requires --once')
+    if args.view and args.once:
+        parser.error('--view cannot be combined with --once')
     if not (SCRIPTS / 'run_pipeline.py').is_file():
         parser.error('Missing scripts/run_pipeline.py. Run from a complete project checkout.')
     sys.path.insert(0, str(APP))
-    import yaml, bs4, pymupdf, pyarrow  # Check runtime dependencies before a browser run.
-    if not os.environ.get('OPENAI_API_KEY') and sys.stdin.isatty():
-        os.environ['OPENAI_API_KEY'] = getpass('Gateway API key (hidden): ')
-    SECRET = os.environ.get('OPENAI_API_KEY', '')
+    if not args.view:
+        import yaml, bs4, pymupdf, pyarrow  # Check runtime dependencies before a browser run.
+        if not os.environ.get('OPENAI_API_KEY') and sys.stdin.isatty():
+            os.environ['OPENAI_API_KEY'] = getpass('Gateway API key (hidden): ')
+        SECRET = os.environ.get('OPENAI_API_KEY', '')
     if args.once:
         if not SECRET:
             parser.error('Missing OPENAI_API_KEY')
@@ -380,8 +543,12 @@ def main():
         log_path = LOGS / (previous['id'] + '.log')
         with log_path.open(encoding='utf-8') as log:
             RUN.update(previous, lines=deque((line.rstrip() for line in log), maxlen=MAX_LINES))
+    SERVER['port'] = args.port
     with ThreadingHTTPServer(('127.0.0.1', args.port), DemoHandler) as server:
-        print(f'Open http://127.0.0.1:{server.server_port}/live.html', flush=True)
+        print(f'Open http://127.0.0.1:{server.server_port}/' + ('v2/' if args.view else 'live.html'), flush=True)
+        newest = newest_report_id()
+        print(f'Báo cáo (web-v2): http://127.0.0.1:{server.server_port}/v2/index.html'
+              + (f'?r={newest}' if newest else '') + '  ·  chạy pipeline: /v2/chay-pipeline.html', flush=True)
         server.serve_forever()
 
 

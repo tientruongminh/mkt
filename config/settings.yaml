@@ -32,9 +32,14 @@ llm:
   monthly_budget_usd: TBD
   allow_internal_data: false      # internal Home Credit data is never sent to the LLM
 
+extraction:
+  vision: true                    # scanned pages Tesseract cannot read are read by the vision model (MI_VISION_MODEL)
+  vision_pages_per_document: 8    # cap on vision calls per document; their figures always go to human review
+
 mapping:
   max_chunks_per_document: 40     # cap on AI calls per document; passages with most figures go first
   fallback_chunks: 10             # when no passage names company + indicator, send up to 10 numeric passages
+  ai_triage_chunks: 45            # AI second look at numeric passages the keyword list misses (15 per call); 0 = off
 
 validation:
   parent_dominance_ratio: 5      # parent bank named >= 5x its finance arm -> HOLD parent_bank_document

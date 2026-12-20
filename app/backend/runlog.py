@@ -25,6 +25,8 @@ STEPS = [
      'duyệt tự động mục qua kiểm chứng, ghi bảng Parquet'),
     ('DỰNG BẢN TIN', ('ui-export', 'edition', 'summary'),
      'dựng JSON cho giao diện, đánh số bản tin, đánh dấu mục Mới'),
+    ('AI VIẾT BÁO CÁO & QUIZ', ('report',),
+     'AI đọc số liệu và báo cáo các kỳ trước, viết báo cáo tuần, câu hỏi ôn tập; code kiểm lại từng con số'),
     ('ĐĂNG GITLAB PAGES', ('pages',),
      'dựng site tĩnh (chỉ nguồn công khai), commit và push'),
 ]
@@ -44,8 +46,15 @@ def _values(text):
 class RunLayout:
     """Feed every raw line through `feed`; it emits the raw line plus the added layout lines."""
 
-    def __init__(self, run_id, emit):
-        self.run_id, self.emit = run_id, emit
+    def __init__(self, run_id, emit, on_change=None):
+        self.run_id, self.emit, self.on_change = run_id, emit, on_change
+        self.mode = '-'
+        self.wall_started = datetime.now(VN).isoformat(timespec='seconds')
+        self.status = 'running'
+        self.board = [{'title': title, 'purpose': purpose, 'status': 'pending', 'started': None,
+                       'seconds': None, 'warnings': {}, 'note': '', 'lines': 0}
+                      for title, _, purpose in STEPS]
+        self.last = ''
         self.started = time.monotonic()
         self.step = -1
         self.step_started = self.started
@@ -72,6 +81,12 @@ class RunLayout:
     def _open(self, index):
         self._close()
         self.step, self.step_started, self.step_counts = index, time.monotonic(), {}
+        for earlier in self.board[:index]:
+            if earlier['status'] == 'pending':
+                earlier['status'] = 'skipped'
+        row = self.board[index]
+        row['status'], row['started'] = 'running', row['started'] or datetime.now(VN).isoformat(timespec='seconds')
+        self._changed()
         title, stages, purpose = STEPS[index]
         label = f' BƯỚC {index + 1}/{len(STEPS)} · {title}'
         clock = self._now()
@@ -87,6 +102,11 @@ class RunLayout:
             return
         took = time.monotonic() - self.step_started
         self.durations[self.step] = self.durations.get(self.step, 0) + took
+        row = self.board[self.step]
+        row['seconds'] = round(self.durations[self.step], 1)
+        row['status'] = 'warning' if self.step_counts.get('ERROR') or self.step_counts.get('STOPPED') else 'done'
+        row['warnings'] = {tag: n for tag, n in self.step_counts.items() if n}
+        self._changed()
         flags = ' · '.join(f'{tag} {n}' for tag, n in self.step_counts.items() if n)
         self.emit(f'  ── xong bước {self.step + 1}/{len(STEPS)} sau {took:.1f} giây'
                   + (f' · cần xem: {flags}' if flags else ' · không có cảnh báo'))
@@ -108,12 +128,14 @@ class RunLayout:
                 self.step_counts[tag] = self.step_counts.get(tag, 0) + 1
         if stage == 'collection' and tag == 'SKIP' and 'restricted_source' in rest:
             self.facts['restricted'] = self.facts.get('restricted', 0) + 1
-        if tag in {'DONE', 'LINKS'} and stage in {'funnel', 'insights', 'summary', 'edition', 'pages'}:
+        if tag in {'DONE', 'LINKS'} and stage in {'funnel', 'insights', 'summary', 'edition', 'pages', 'report'}:
             self.facts.setdefault(stage, {}).update(_values(rest))
         if stage == 'collection' and tag == 'LINKS' and 'observed=' in rest:
             self.facts['collection'] = _values(rest)
         if stage == 'auto-review' and tag == 'DONE':
             self.facts['auto'] = {k: v for k, v in re.findall(r"'(\w+)': (\d+)", rest)}
+        if stage == 'report' and tag == 'SCORE':
+            self.facts['report_score'] = _values(rest)
         if stage == 'pages' and tag in {'SKIPPED', 'STOPPED'}:
             self.facts['pages_problem'] = f'{tag} {rest.strip()}'[:70]
 
@@ -138,6 +160,10 @@ class RunLayout:
             ('Insight', f"mới {new_insights} · tự duyệt {auto.get('insights_approved', '-')} · "
                         f"lô cũ chưa đọc lại {get('insights', 'stale')}"),
             ('Bản tin', f"#{get('edition', 'number')} (trước đó #{get('edition', 'previous')})"),
+            ('Báo cáo', f"{get('report', 'id')} · {get('report', 'stories')} câu chuyện · {get('report', 'quiz')} câu hỏi · "
+                        f"{get('report', 'cards')} thẻ · AI {'có' if get('report', 'by_model') == '1' else 'không'}"
+                        + (f" · tự chấm {get('report_score', 'average')} {'đạt' if get('report_score', 'pass') == 'yes' else 'chưa đạt'}"
+                           if self.facts.get('report_score') else '')),
             ('GitLab', pages),
             ('Cần xem', ' · '.join(f'{tag} {n}' for tag, n in self.counts.items() if tag != 'SKIP')
                         + f" · SKIP {self.counts['SKIP']} (bỏ qua có chủ đích, không phải lỗi)"),
@@ -151,22 +177,60 @@ class RunLayout:
             self.emit(f' {label:<10} {value}')
         self.emit(RULE)
 
+    # -- structured progress (the checklist page) --------------------------------------------------
+    def progress(self):
+        current = self.step if self.step >= 0 else None
+        return {'id': self.run_id, 'mode': self.mode, 'status': self.status, 'started': self.wall_started,
+                'elapsed': round(time.monotonic() - self.started, 1), 'current': current,
+                'running_for': round(time.monotonic() - self.step_started, 1) if current is not None else None,
+                'last': self.last, 'steps': [dict(row) for row in self.board],
+                'summary': {key: value for key, value in self.facts.items() if isinstance(value, (dict, str, int))}}
+
+    def _changed(self):
+        if self.on_change:
+            try:
+                self.on_change(self.progress())
+            except Exception:       # the checklist file is a convenience; never break the run for it
+                pass
+
+    def _note(self, stage, tag, rest):
+        if self.step < 0 or tag not in {'DONE', 'LINKS', 'INFO'}:
+            return
+        values = _values(rest)
+        keep = {k: v for k, v in values.items() if k not in {'utc', 'run'} and len(v) <= 24}
+        if keep:
+            self.board[self.step]['note'] = ' · '.join(f'{k} {v}' for k, v in list(keep.items())[:6])
+
     # -- entry point ------------------------------------------------------------------------------
     def feed(self, raw):
         for line in raw.rstrip('\n').split('\n'):
             match = LINE.match(line)
             stage, tag, rest = match.groups() if match else (None, None, '')
             if stage == 'demo' and tag == 'START':
-                self._header(_values(rest).get('mode', '-'))
+                self.mode = _values(rest).get('mode', '-')
+                self._header(self.mode)
             elif stage and stage != 'demo':
                 index = self._next_step(stage)
                 if index is not None and index != self.step:
                     self._open(index)
             if stage == 'demo' and tag in {'DONE', 'STOPPED'}:
+                stopped_at = self.step
                 self._close()
+                if tag == 'STOPPED' and stopped_at >= 0:
+                    self.board[stopped_at]['status'] = 'failed'
             if stage:
                 self._remember(stage, tag, rest)
+                if stage != 'demo':
+                    self._note(stage, tag, rest)
+                    if self.step >= 0:
+                        self.board[self.step]['lines'] += 1
+                    self.last = f'{stage} {tag} {rest}'.strip()[:160]
             self.emit(line)
             if stage == 'demo' and tag in {'DONE', 'STOPPED'} and not self.finished:
                 self.finished = True
+                self.status = 'completed' if tag == 'DONE' else 'failed'
+                for row in self.board:
+                    if row['status'] == 'pending':
+                        row['status'] = 'skipped' if tag == 'DONE' else 'pending'
                 self._summary('HOÀN TẤT' if tag == 'DONE' else 'DỪNG GIỮA CHỪNG')
+                self._changed()

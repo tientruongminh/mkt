@@ -5,7 +5,7 @@ from dataclasses import asdict
 from mi.core.stage import Stage
 from mi.core.status import DocStatus, SourceType, ValueType
 from mi.intake.artifacts import current
-from mi.mapping import classify, dict_proposals, extract_figures, prefilter
+from mi.mapping import classify, dict_proposals, extract_figures, prefilter, triage
 from mi.mapping.records import get_chunks, key, write_batch
 from mi.validation.ocr_review import approval_for
 from mi.validation.validator import PARENT_DOCUMENT
@@ -38,20 +38,29 @@ class MappingStage(Stage):
             # A parent bank's report: map only passages naming the finance arm, not the bank's own figures.
             selected = [chunk for chunk in selected if set(prefilter.match(ctx, chunk)[0]) & set(doc.entity_ids)]
         settings = ctx.settings.get("mapping", {})
-        hints, used_fallback = {}, False
+        hints, used_fallback, indicator_hints = {}, False, {}
+        if not internal and PARENT_DOCUMENT not in doc.reason_codes:
+            # AI second look at numeric passages whose wording the keyword list misses
+            indicator_hints = triage.triage(ctx, doc, chunks, selected)
+            if indicator_hints:
+                extra = [chunk for chunk in chunks if chunk.id in indicator_hints]
+                selected = selected + extra
+                single = doc.entity_ids[0] if len(doc.entity_ids) == 1 else None
+                hints = {chunk.id: single for chunk in extra if single and not prefilter.match(ctx, chunk)[0]}
         if not selected and not internal:
             selected = prefilter.fallback(ctx, doc, chunks, int(settings.get("fallback_chunks", 10)))
             hints = {chunk.id: doc.entity_ids[0] for chunk in selected}
             used_fallback = bool(selected)
         matched = len(selected)
         if not internal:
-            selected = prefilter.cap(ctx, selected, int(settings.get("max_chunks_per_document", 40)))
+            selected = prefilter.cap(ctx, selected, int(settings.get("max_chunks_per_document", 40)), indicator_hints)
         print(f"  mapping     CHUNKS   document={doc.id} total={len(chunks)} matched={matched} "
-              f"sent={len(selected)} fallback={int(used_fallback)}", flush=True)
+              f"sent={len(selected)} fallback={int(used_fallback)} triaged={len(indicator_hints)}", flush=True)
         ctx.store.put_record("mapping_stats", doc.id, {
             "document_id": doc.id, "file_version_id": doc.file_version_id, "run_id": ctx.run_id,
             "chunks": len(chunks), "matched": matched, "sent": len(selected), "fallback": used_fallback})
-        classified = classify.classify(ctx, selected, ocr_subjects=ocr_subjects, subject_hint_for=hints)
+        classified = classify.classify(ctx, selected, ocr_subjects=ocr_subjects, subject_hint_for=hints,
+                                       indicator_hint_for=indicator_hints)
         figures = extract_figures.extract(ctx, classified, doc, internal=internal)
         dict_proposals.propose(ctx, figures)
         write_batch(ctx, doc, "candidates", [asdict(figure) for figure in figures])

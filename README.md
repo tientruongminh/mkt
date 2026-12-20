@@ -37,7 +37,12 @@ Open http://127.0.0.1:8765/live.html and click **Chạy**. After a successful ru
 1. The dashboard at http://127.0.0.1:8765/market-intelligence.html shows the new edition.
 2. `scripts/publish_pages.py` pushes the static site to GitLab Pages (repo `Trang.NguyenTH39/Market-Intelligent-demo`, local clone in `var/pages/`). Only the front end and its JSON are pushed, never code or raw data. To turn this off, set `MI_PUBLISH_PAGES=0`.
 
+3. The report writer (`python -m mi.report`) reads the run and earlier reports and writes the weekly report, quiz and flashcards to `var/live/reports/`. About 8 model calls a week, cached; `MI_REPORT_AI=0` builds it from data only, `MI_REPORT=0` skips it.
+4. The report site is at http://127.0.0.1:8765/v2/index.html and the run checklist at http://127.0.0.1:8765/v2/chay-pipeline.html (start a run there and watch each step tick). GitLab Pages gets the same site under `v2/`.
+
 For a single run without the browser, for example from a scheduler: `python app/server.py --once`. It needs `OPENAI_API_KEY` set in the environment.
+
+To only look at the UI and saved reports (no run dependencies, no API key): `python app/server.py --view`, then open http://127.0.0.1:8765/v2/.
 
 ## Other commands
 
@@ -47,6 +52,10 @@ For a single run without the browser, for example from a scheduler: `python app/
 | `python scripts/make_site.py` | Build the static site in `var/site/`. Only sources with `access: free` in `config/sources.yaml` are included. |
 | `python scripts/publish_pages.py [--no-push]` | Build the site, then commit and push it to the Pages repository |
 | `python -m mi.eval` (run with `src` on `PYTHONPATH`) | Score the pipeline against the golden set |
+| `python -m mi.report --run-dir var/live/runs/<id> --out var/live/reports --kind week [--no-ai]` (with `src` on `PYTHONPATH`) | Write one report (week, month, year or day) from a finished run |
+| `python -m unittest discover tests` | Offline tests for the report writer, server routes, vision reading and AI triage |
+
+AI settings added with the report work (`config/settings.yaml`): `extraction.vision` and `vision_pages_per_document` (scanned pages Tesseract cannot read; their figures always go to human review), `mapping.ai_triage_chunks` (numeric passages the keyword list misses). `MI_VISION_MODEL` picks a vision model if the default gateway model cannot read images.
 
 ## If var/pages is missing (new machine)
 

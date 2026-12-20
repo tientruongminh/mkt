@@ -1,17 +1,17 @@
 {
  "reports": [
   {
-   "id": "2026-W51",
-   "kind": "week",
-   "kind_label": "Tuần",
+   "id": "nen-2026-12",
+   "kind": "base",
+   "kind_label": "Báo cáo nền",
    "number": 1,
-   "title": "Số 1 · Báo cáo nền · Tuần 15–21/12/2026",
+   "title": "Báo cáo nền · Toàn cảnh cạnh tranh tài chính tiêu dùng, tháng 12/2026",
    "published": "21/12/2026",
    "summary": "Toàn cảnh ngành, bản đồ cạnh tranh, hồ sơ 4 đối thủ, 9 câu chuyện, 4 việc cần quyết định, nhật ký 50 nguồn.",
    "files": [
     {
      "label": "Tải PDF",
-     "href": "reports/2026-W51/MI-So1-2026-W51.pdf"
+     "href": "reports/nen-2026-12/MI-BaoCaoNen-2026-12.pdf"
     }
    ],
    "counts": {
@@ -25,6 +25,7 @@
   "day": "Bản tin ngày sẽ được tạo sau mỗi lượt chạy tự động (3 ngày một lần), từ khi pipeline có bước Viết.",
   "week": "Phát hành sáng thứ Hai, tổng hợp 7 ngày trước đó.",
   "month": "Phát hành ngày làm việc đầu tiên của tháng, gộp các báo cáo tuần và bảng so sánh cuối tháng.",
-  "year": "Phát hành tháng 1, tổng kết năm và luận điểm cho từng đối thủ."
+  "year": "Phát hành tháng 1, tổng kết năm và luận điểm cho từng đối thủ.",
+  "base": "Viết một lần làm mốc; các số tuần sau so sánh với bản này."
  }
 }
