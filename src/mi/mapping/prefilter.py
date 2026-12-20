@@ -21,17 +21,18 @@ def match(ctx, chunk):
 _NUMBER = re.compile(r"\d[\d.,]*\s*(?:%|ty|tỷ|trieu|triệu|nghin|nghìn|billion|million|trillion|bn|tn)?", re.I)
 
 
-def _weight(ctx, chunk):
+def _weight(ctx, chunk, extra=None):
     """Passages with several indicator words and numbers, or table rows, come first."""
     _, indicators = match(ctx, chunk)
+    indicators = set(indicators) | set((extra or {}).get(chunk.id, []))
     numbers = len(_NUMBER.findall(chunk.text or ""))
     return (len(indicators) * 3 + min(numbers, 10) + (4 if chunk.kind == "table" else 0))
 
 
-def cap(ctx, chunks, limit):
+def cap(ctx, chunks, limit, extra=None):
     if limit <= 0 or len(chunks) <= limit:
         return chunks
-    keep = set(id(chunk) for chunk in sorted(chunks, key=lambda c: -_weight(ctx, c))[:limit])
+    keep = set(id(chunk) for chunk in sorted(chunks, key=lambda c: -_weight(ctx, c, extra))[:limit])
     return [chunk for chunk in chunks if id(chunk) in keep]
 
 

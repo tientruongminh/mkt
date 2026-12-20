@@ -5,10 +5,13 @@ from dataclasses import asdict
 from mi.mapping.prefilter import match
 
 
-def classify(ctx, chunks, *, ocr_subjects=None, subject_hint_for=None):
+def classify(ctx, chunks, *, ocr_subjects=None, subject_hint_for=None, indicator_hint_for=None):
     classified = []
     for chunk in chunks:
         entities, indicators = match(ctx, chunk)
+        # indicators the AI triage found under other wording (catalogue ids only)
+        indicators = list(dict.fromkeys(indicators + [i for i in (indicator_hint_for or {}).get(chunk.id, [])
+                                                      if i in ctx.reference.indicators]))
         subject_hint = None
         if not entities and chunk.extraction_method == "ocr":
             subject_hint = (ocr_subjects or {}).get(chunk.page_no)

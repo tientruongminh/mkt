@@ -187,7 +187,17 @@ def _record_date(ctx, doc, pdf):
         pass                             # a date is optional; never fail extraction for it
 
 
+def _may_use_vision(ctx, doc):
+    from mi.core.status import SourceType, ValueType
+    return not (doc.is_internal or doc.how_found == "internal" or doc.value_type == ValueType.INTERNAL
+                or doc.source_type == SourceType.INTERNAL or getattr(ctx, "dry_run", False)
+                or not hasattr(getattr(ctx, "llm", None), "complete_vision"))
+
+
 def extract_pdf(ctx, doc, data):
+    from mi.extraction import vision
+    use_vision, vision_budget = vision.settings(ctx)
+    use_vision = use_vision and vision_budget > 0 and _may_use_vision(ctx, doc)
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         _record_date(ctx, doc, pdf)
         outline = pdf.get_toc()
@@ -198,39 +208,62 @@ def extract_pdf(ctx, doc, data):
                 headings.setdefault(page_no, []).append((level, title))
         boilerplate = repeated_blocks(pdf)
         detected = native_tables(ctx, data, pdf.page_count)
+        # Pass 1: native text, then OCR where the page has none; scanned pages OCR cannot read
+        # are rendered for the vision model (read together, in parallel, before pass 2).
+        read, images = [], {}
         for page in pdf:
             number = page.number + 1
             for level, title in headings.get(number, []):
                 section = section[:level - 1] + [title]
             blocks = blocks_from(page)
             native_text = "\n".join(block["text"] for block in blocks)
-            method, warnings, textpage = "pdf_text", [], None
+            method, warnings = "pdf_text", []
             # Judge the page on its own text only, so a repeated menu cannot hide a scanned page.
             own_text = "\n".join(block["text"] for block in blocks if block["text"] not in boilerplate)
             if needs_ocr(page, own_text):
                 textpage, error = ocr_page(ctx, page, doc.claimed.get("language"))
+                ocr_text = ""
                 if error:
                     warnings.append(error)
                 else:
                     ocr_blocks = blocks_from(page, textpage)
-                    if sum(c.isalnum() for b in ocr_blocks for c in b["text"]) > sum(
-                            c.isalnum() for c in native_text):
+                    ocr_text = "\n".join(b["text"] for b in ocr_blocks)
+                    if sum(c.isalnum() for c in ocr_text) > sum(c.isalnum() for c in native_text):
                         blocks, method = ocr_blocks, "ocr"
                         warnings.append("ocr_review")
                     else:
                         warnings.append("ocr_no_improvement")
+                if use_vision and len(images) < vision_budget and (error or method != "ocr" or vision.weak(ocr_text)):
+                    images[page.number] = vision.render(page)
+            read.append((page.number, blocks, method, warnings, list(section)))
+        answers = vision.transcribe(ctx, images, doc.claimed.get("language")) if images else {}
+        for index, blocks, method, warnings, page_section in read:
+            page = pdf[index]
+            width, height = page.rect.width, page.rect.height
+            tables, table_warnings = None, []
+            answer = answers.get(index)
+            if answer is not None:
+                vision_blocks, vision_tables = vision.parse(answer, (width, height))
+                if vision_blocks or vision_tables:
+                    blocks, tables, method = vision_blocks, vision_tables, vision.METHOD
+                    warnings = [w for w in warnings if w != "ocr_review"] + [vision.WARNING]
+                else:
+                    warnings.append("vision_unreadable")
+            elif index in images:
+                warnings.append("vision_failed")
             text = "\n".join(block["text"] for block in blocks)
             if not any(c.isalnum() for c in text):
                 warnings.append("no_readable_text")
-            width, height = page.rect.width, page.rect.height
-            if method == "pdf_text" and page.number in detected:
-                tables, table_warnings = detected[page.number]  # same blocks, read in a worker
-            else:
-                tables, table_warnings = extract_tables(page, blocks, method)
-            yield {"page": asdict(Page(doc.id, number, printed_label(page, blocks, width, height),
-                                      text, method == "ocr")),
-                   "blocks": blocks, "section_path": list(section), "method": method,
-                   "lines": [] if method == "ocr" else list(lines_from(page)),
+            if tables is None:
+                if method == "pdf_text" and index in detected:
+                    tables, table_warnings = detected[index]  # same blocks, read in a worker
+                else:
+                    tables, table_warnings = extract_tables(page, blocks, method)
+            label_blocks = [] if method == vision.METHOD else blocks   # model text has no positions
+            yield {"page": asdict(Page(doc.id, index + 1, printed_label(page, label_blocks, width, height),
+                                      text, method != "pdf_text")),
+                   "blocks": blocks, "section_path": page_section, "method": method,
+                   "lines": list(lines_from(page)) if method == "pdf_text" else [],
                    "warnings": warnings + table_warnings, "tables": tables,
                    "size": (width, height)}
 
